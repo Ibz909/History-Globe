@@ -26,8 +26,8 @@ stop. Status is tracked in `PROGRESS.md`.
 | Branch | Based on | Status |
 |---|---|---|
 | `main` | — | `CLAUDE.md` + `docs/` baseline (48f6cbb) |
-| `feat/phase-1-foundation` | `main` | Phase 1 approved 2026-11-28; **merge into `main` awaiting permission** |
-| `feat/phase-2-design` | `feat/phase-1-foundation` | built 2026-11-28; awaiting design approval |
+| `feat/phase-1-foundation` | `main` | Phase 1 approved 2026-11-28; PR #1; **merge awaiting permission** |
+| `feat/phase-2-design` | `feat/phase-1-foundation` | Phase 2 approved 2026-11-28; PR #2 (stacked on #1); **merge awaiting permission** |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

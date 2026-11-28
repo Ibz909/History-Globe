@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 2 — Design ✅ built, awaiting design approval — 2026-11-28
+## Phase 2 — Design ✅ approved 2026-11-28
 Branch `feat/phase-2-design` (based on `feat/phase-1-foundation`). Nothing merged into `main`;
 nothing pushed.
 
@@ -61,10 +61,12 @@ nothing pushed.
 - The design wasn't tested with a screen reader or in real touch-gesture use, and load timing
   wasn't measured (the browser pane was hidden).
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+- CI's first run failed before it started: `astral-sh/setup-uv@v10` doesn't exist as a tag. It is now
+  pinned to `v10.4.0`.
 
 ### Next step
-Design approval (Phase 2), then permission to merge `feat/phase-1-foundation` and
-`feat/phase-2-design` into `main`, then the Phase 3 plan.
+Waiting for permission to merge PR #1 (Phase 1) and PR #2 (Phase 2) into `main`. The Phase 3 plan
+has been presented.
 
 
 ## Phase 1 — Foundation + map proof of concept ✅ approved 2026-11-28
