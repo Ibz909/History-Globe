@@ -11,7 +11,7 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 - Never claim a test passed or a feature works unless you actually ran/validated it.
 
 ## Workflow
-- Work one phase at a time (SPEC §Phases), each on its own branch `feat/phase-N-<name>`. Merge into `main` only with the owner's explicit permission (phase approval ≠ merge permission). Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
+- Work one phase at a time (SPEC §Phases), each on its own branch `feat/phase-N-<name>`. Push the branch and open a PR (stacked on the previous phase branch while that is unmerged). Merge into `main` only with the owner's explicit permission (phase approval ≠ merge permission). Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
 - After a phase: run typecheck, lint, tests, build (as applicable); update PROGRESS.md (done, files, decisions, commands, results, known issues, next step); give a concise summary; STOP and wait.
 - Ask before changing: stack, visual identity, architecture, licensing, anything destructive or costly.
 - Keep changes focused; no speculative abstractions or empty placeholder files; don't re-read the whole repo.

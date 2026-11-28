@@ -9,6 +9,13 @@ stop. Status is tracked in `PROGRESS.md`.
   phase and the merge.
 - Until a phase is merged, the next phase's branch starts from the previous phase branch, so work
   continues without touching `main`.
+- **GitHub:** each phase branch is pushed to the private repo `Ibz909/History-Globe` and gets a pull
+  request. A phase that builds on an unmerged one is opened as a *stacked* PR, based on the previous
+  phase branch, so its diff shows only that phase. Merging a PR into `main` is the owner's
+  decision; the agent never merges or enables auto-merge without explicit permission.
+- **CI** (`.github/workflows/ci.yml`) runs typecheck, ESLint, Prettier, Vitest and the build
+  (frontend), plus Ruff and Pytest (backend, data-pipeline) on every push and PR. It uses no
+  secrets and deploys nothing. GitHub Actions minutes are free within the private-repo allowance.
 - Small fixes outside a phase use `fix/...` or `docs/...` branches under the same rule.
 - Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `build:`.
 - No pushes, deploys, paid services or licence choices without explicit owner approval. History is
