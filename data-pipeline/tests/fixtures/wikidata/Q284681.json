@@ -1,0 +1,196 @@
+{
+ "id": "Q284681",
+ "labels": {
+  "en": {
+   "language": "en",
+   "value": "Chicago Pile-1"
+  }
+ },
+ "descriptions": {
+  "en": {
+   "language": "en",
+   "value": "world's first nuclear reactor to achieve criticality, part of the Manhattan Project, the Allied effort to create atomic bombs during World War II"
+  }
+ },
+ "aliases": {
+  "en": [
+   {
+    "language": "en",
+    "value": "CP-1"
+   }
+  ]
+ },
+ "sitelinks": {
+  "enwiki": {
+   "site": "enwiki",
+   "title": "Chicago Pile-1",
+   "badges": [
+    "Q17437796"
+   ]
+  }
+ },
+ "claims": {
+  "P625": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P625",
+     "hash": "899345eadcf76814d8ce1f4c63bbfcf7e990c48d",
+     "datavalue": {
+      "value": {
+       "latitude": 41.792222,
+       "longitude": -87.600833,
+       "altitude": null,
+       "precision": 0.001,
+       "globe": "http://www.wikidata.org/entity/Q2"
+      },
+      "type": "globecoordinate"
+     },
+     "datatype": "globe-coordinate"
+    },
+    "type": "statement",
+    "id": "q284681$8F092822-A4E1-48BF-A35A-68B1D5D432D0",
+    "rank": "normal",
+    "references": [
+     {
+      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+      "snaks": {
+       "P143": [
+        {
+         "snaktype": "value",
+         "property": "P143",
+         "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+         "datavalue": {
+          "value": {
+           "entity-type": "item",
+           "numeric-id": 328,
+           "id": "Q328"
+          },
+          "type": "wikibase-entityid"
+         },
+         "datatype": "wikibase-item"
+        }
+       ]
+      },
+      "snaks-order": [
+       "P143"
+      ]
+     }
+    ]
+   }
+  ],
+  "P17": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P17",
+     "hash": "be4c6eafa2984964f04be85667263f5642ba1a72",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 30,
+       "id": "Q30"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "q284681$1BCA1643-CE4E-42B4-9270-ADF5E657EC57",
+    "rank": "normal",
+    "references": [
+     {
+      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+      "snaks": {
+       "P143": [
+        {
+         "snaktype": "value",
+         "property": "P143",
+         "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+         "datavalue": {
+          "value": {
+           "entity-type": "item",
+           "numeric-id": 328,
+           "id": "Q328"
+          },
+          "type": "wikibase-entityid"
+         },
+         "datatype": "wikibase-item"
+        }
+       ]
+      },
+      "snaks-order": [
+       "P143"
+      ]
+     }
+    ]
+   }
+  ],
+  "P31": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P31",
+     "hash": "812d69e3df03179c6a6d74455bdb7f817c16297c",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 3388395,
+       "id": "Q3388395"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q284681$af494cdc-4483-d022-340d-24f2fc9e3680",
+    "rank": "normal"
+   }
+  ],
+  "P729": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P729",
+     "hash": "8f901240ecd2465ef077d2246fede1fdbaa56dc9",
+     "datavalue": {
+      "value": {
+       "time": "+1942-12-02T00:00:00Z",
+       "timezone": 0,
+       "before": 0,
+       "after": 0,
+       "precision": 11,
+       "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+      },
+      "type": "time"
+     },
+     "datatype": "time"
+    },
+    "type": "statement",
+    "id": "Q284681$f23ad4a0-472b-40de-5bac-7515154d38f3",
+    "rank": "normal"
+   }
+  ],
+  "P361": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P361",
+     "hash": "8d43c8b0c43232d2f3476b3f6249a642b0b68d29",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 127050,
+       "id": "Q127050"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q284681$495e41ff-46e1-22df-134f-ed11ead375c5",
+    "rank": "normal"
+   }
+  ]
+ }
+}

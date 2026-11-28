@@ -192,3 +192,27 @@ in Phase 4 must use the astronomical rule instead and must not double-convert.
 ## ADR-019 — CI triggers
 `push` runs only on `main`; branches are covered by their pull-request run. This avoids running
 every check twice.
+
+## ADR-020 — Seed pipeline (Phase 4)
+- **Flow:** `manifest.resolve` (curated names → QIDs, written to `data/manifests/events.toml`), then
+  `pipeline.build`. The build fetches entities, linked labels and location items, then runs
+  normalise, dates, places, categories, dedupe, licence check and validation (Pydantic `Event`).
+  Output is `data/seed/events.json` plus `data/seed/report.md`. Full method: `docs/METHODOLOGY.md`.
+- **Wikidata access:** JSON Action API only (no SPARQL needed so far), batches of 50, ≤ 1 request/s,
+  `maxlag=5`, exponential backoff with `Retry-After` on 429/5xx/maxlag, and redirect resolution.
+  Responses are cached on disk per *field set* (a labels-only copy once stood in for full claims; now
+  fixed and tested). Empty search answers are never cached. A cached rebuild makes 0–2 requests;
+  a cold run about 30.
+- **Committed outputs:** the manifest, the seed JSON (CC0 facts) and the report. Raw responses
+  stay in gitignored `data/raw/`.
+- **Seed (2026-11-28):** 176 events from 192 candidates (16 skipped with reasons, 0 rejected,
+  0 duplicates). Europe 26%. All 6 periods and 12 categories present; 21 events have no derivable
+  continent, mostly voyages, space flights and documents. 61 events are unmapped (no P625).
+- **Schema:** `pipeline/schemas.py`. The pipeline can't emit `verified` or prose, end dates must not
+  precede start dates, coordinates must be in range, categories come from a closed set, and Wikidata
+  facts must cite their source.
+
+## ADR-021 — Shared reference data
+`data/reference/periods.json` (half-open ranges, so the year 500 is Medieval only) and
+`category_classes.json` are read by both the pipeline and, for periods, the frontend. This removes
+the Phase 2 overlap at 500 and stops the two sides drifting apart.

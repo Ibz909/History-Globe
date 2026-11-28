@@ -1,5 +1,13 @@
 /** Date as stored internally: astronomical year (1 BCE = 0) + optional month/day. */
-export type DatePrecision = 'millennium' | 'century' | 'decade' | 'year' | 'month' | 'day';
+export type DatePrecision =
+  | 'hundred-thousand-years'
+  | 'ten-thousand-years'
+  | 'millennium'
+  | 'century'
+  | 'decade'
+  | 'year'
+  | 'month'
+  | 'day';
 export type CalendarModel = 'gregorian' | 'julian' | 'unknown';
 
 export interface HistoricalDate {
@@ -8,6 +16,8 @@ export interface HistoricalDate {
   day: number | null;
   precision: DatePrecision;
   calendar: CalendarModel;
+  /** circa (Wikidata qualifier) or inherently approximate (precision coarser than millennia) */
+  approximate?: boolean;
 }
 
 export type CategoryId =

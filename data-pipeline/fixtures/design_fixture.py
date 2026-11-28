@@ -97,12 +97,11 @@ def build_event(qid: str, entity: dict[str, Any], names: dict[str, str]) -> dict
 
 def main() -> int:
     with WikidataClient() as client:
-        entities = client.entities(list(EVENTS))
+        entities = client.entities(list(EVENTS), props="labels|descriptions|claims").entities
         linked = {
             v["id"] for e in entities.values() for prop in ("P17", "P276") for v in _values(e, prop)
         }
-        linked_entities = client.entities(sorted(linked), props="labels")
-        names = {qid: label for qid, e in linked_entities.items() if (label := _label(e))}
+        names = client.labels(sorted(linked))
 
     events = [build_event(qid, entities[qid], names) for qid in EVENTS]
     missing = [e["id"] for e in events if not e["title"] or not e["start"]]
