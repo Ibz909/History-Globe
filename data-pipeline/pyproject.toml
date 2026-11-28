@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "httpx>=0.29,<0.30",
     "pyshp>=3",
+    "shapely>=2.1,<3",
 ]
 
 [tool.uv]

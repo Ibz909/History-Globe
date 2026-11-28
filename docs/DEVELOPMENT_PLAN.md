@@ -14,7 +14,7 @@ stop. Status is tracked in `PROGRESS.md`.
   phase branch, so its diff shows only that phase. Merging a PR into `main` is the owner's
   decision; the agent never merges or enables auto-merge without explicit permission.
 - **CI** (`.github/workflows/ci.yml`) runs typecheck, ESLint, Prettier, Vitest and the build
-  (frontend), plus Ruff and Pytest (backend, data-pipeline) on every push and PR. It uses no
+  (frontend), plus Ruff and Pytest (backend, data-pipeline) on every PR and on pushes to `main`. It uses no
   secrets and deploys nothing. GitHub Actions minutes are free within the private-repo allowance.
 - Small fixes outside a phase use `fix/...` or `docs/...` branches under the same rule.
 - Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `build:`.
@@ -28,6 +28,7 @@ stop. Status is tracked in `PROGRESS.md`.
 | `main` | — | `CLAUDE.md` + `docs/` baseline (48f6cbb) |
 | `feat/phase-1-foundation` | `main` | Phase 1 approved 2026-11-28; PR #1; **merge awaiting permission** |
 | `feat/phase-2-design` | `feat/phase-1-foundation` | Phase 2 approved 2026-11-28; PR #2 (stacked on #1); **merge awaiting permission** |
+| `feat/phase-3-map-engine` | `feat/phase-2-design` | built 2026-11-28; PR #3 (stacked on #2); awaiting approval |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

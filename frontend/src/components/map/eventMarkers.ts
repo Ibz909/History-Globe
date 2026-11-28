@@ -16,6 +16,7 @@ import type { FeatureCollection, Point } from 'geojson';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { CATEGORIES } from '../../features/events/categories';
 import type { HistoricalEvent } from '../../types/event';
+import { MARKERS_BEFORE_LAYER, visibility } from './basemapStyle';
 
 export const EVENTS_SOURCE = 'events';
 export const EVENT_MARKER_LAYER = 'event-markers';
@@ -88,28 +89,43 @@ export function eventsToGeoJSON(events: readonly HistoricalEvent[]): FeatureColl
   };
 }
 
-export function addEventLayers(map: MapLibreMap, events: readonly HistoricalEvent[], ring: string) {
+/** Markers sit below city and country labels, so they never hide them (labels win collisions). */
+export function addEventLayers(
+  map: MapLibreMap,
+  events: readonly HistoricalEvent[],
+  ring: string,
+  visible: boolean,
+) {
   map.addSource(EVENTS_SOURCE, { type: 'geojson', data: eventsToGeoJSON(events) });
-  map.addLayer({
-    id: EVENT_SELECTED_LAYER,
-    type: 'circle',
-    source: EVENTS_SOURCE,
-    filter: ['==', ['get', 'id'], ''],
-    paint: {
-      'circle-radius': 19,
-      'circle-color': 'rgba(0,0,0,0)',
-      'circle-stroke-color': ring,
-      'circle-stroke-width': 2.5,
+  map.addLayer(
+    {
+      id: EVENT_SELECTED_LAYER,
+      type: 'circle',
+      source: EVENTS_SOURCE,
+      filter: ['==', ['get', 'id'], ''],
+      layout: { visibility: visibility(visible) },
+      paint: {
+        'circle-radius': 19,
+        'circle-color': 'rgba(0,0,0,0)',
+        'circle-stroke-color': ring,
+        'circle-stroke-width': 2.5,
+      },
     },
-  });
-  map.addLayer({
-    id: EVENT_MARKER_LAYER,
-    type: 'symbol',
-    source: EVENTS_SOURCE,
-    layout: {
-      'icon-image': ['concat', 'cat-', ['get', 'category']],
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': false,
+    MARKERS_BEFORE_LAYER,
+  );
+  map.addLayer(
+    {
+      id: EVENT_MARKER_LAYER,
+      type: 'symbol',
+      source: EVENTS_SOURCE,
+      layout: {
+        visibility: visibility(visible),
+        'icon-image': ['concat', 'cat-', ['get', 'category']],
+        'icon-allow-overlap': true,
+        // Markers don't block labels: labels above them are placed regardless.
+        'icon-ignore-placement': true,
+      },
     },
-  });
+    MARKERS_BEFORE_LAYER,
+  );
 }

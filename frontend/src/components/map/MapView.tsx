@@ -1,11 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { AttributionControl, Map as MapLibreMap, addProtocol } from 'maplibre-gl';
-import { Compass, Minus, Plus } from 'lucide-react';
+import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import './maplibreWorker';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { HistoricalEvent } from '../../types/event';
 import { getCategory, isCategoryId } from '../../features/events/categories';
+import type { MapSettings } from '../../store/mapSettings';
 import type { ProjectionMode } from '../../utils/mapUrlState';
 import { IconButton } from '../ui/IconButton';
 import { cx } from '../ui/cx';
@@ -13,8 +22,12 @@ import {
   BASEMAP_SOURCE,
   COUNTRY_FILL_LAYER,
   COUNTRY_LAYER,
+  LAYER_GROUPS,
   buildBasemapStyle,
+  countryFill,
   readMapColors,
+  visibility,
+  type MapColors,
 } from './basemapStyle';
 import {
   EVENT_MARKER_LAYER,
@@ -27,26 +40,32 @@ import {
 const pmtilesProtocol = new Protocol();
 addProtocol('pmtiles', pmtilesProtocol.tile);
 
-export interface SelectedCountry {
-  id: string;
-  name: string | null;
+/** Camera commands the page can give the map. */
+export interface MapHandle {
+  fitBounds: (bbox: [number, number, number, number]) => void;
+  flyTo: (center: [number, number], zoom?: number) => void;
 }
 
 interface MapViewProps {
+  ref?: Ref<MapHandle>;
   initialCenter: [number, number];
   initialZoom: number;
   projection: ProjectionMode;
+  settings: MapSettings;
   selectedCountry: string | null;
   selectedEvent: string | null;
   events: readonly HistoricalEvent[];
-  onViewChange: (center: [number, number], zoom: number) => void;
-  onSelectCountry: (id: string) => void;
-  onSelectEvent: (id: string) => void;
-  onSelectedCountryResolved: (country: SelectedCountry | null) => void;
-  /** Where the floating zoom/compass controls sit (differs between desktop and mobile). */
+  onViewChange?: (center: [number, number], zoom: number) => void;
+  onSelectCountry?: (id: string) => void;
+  onSelectEvent?: (id: string) => void;
+  /** Where the floating map controls sit (differs between desktop and mobile). */
   controlsClassName?: string;
-  /** false for decorative previews (no pan/zoom/hover). */
+  /** false for decorative previews (no pan/zoom/hover, no controls). */
   interactive?: boolean;
+  /** Extra floating controls shown under the zoom buttons (e.g. map settings). */
+  extraControls?: ReactNode;
+  /** Slow idle rotation (decorative previews only); off under prefers-reduced-motion. */
+  autoRotate?: boolean;
 }
 
 interface Tooltip {
@@ -55,6 +74,8 @@ interface Tooltip {
   x: number;
   y: number;
 }
+
+const DEFAULT_VIEW = { center: [15, 30] as [number, number], zoom: 1.6 };
 
 const toMaplibreProjection = (mode: ProjectionMode) => ({
   type: mode === 'globe' ? 'globe' : 'mercator',
@@ -67,6 +88,8 @@ const prop = (f: { properties: Record<string, unknown> } | undefined, key: strin
   return typeof value === 'string' ? value : null;
 };
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const WEBGL_ERROR =
   'Your browser could not start WebGL, which the map needs. Try another browser or enable hardware acceleration.';
 
@@ -78,12 +101,26 @@ function hasWebGL(): boolean {
   }
 }
 
+function applySettings(map: MapLibreMap, settings: MapSettings, colors: MapColors) {
+  for (const [group, layers] of Object.entries(LAYER_GROUPS)) {
+    const on = settings[group as keyof typeof LAYER_GROUPS];
+    for (const layer of layers) {
+      if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', visibility(on));
+    }
+  }
+  map.setPaintProperty(COUNTRY_FILL_LAYER, 'fill-color', countryFill(settings.style, colors));
+}
+
 export function MapView(props: MapViewProps) {
+  const { ref } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const colorsRef = useRef<MapColors | null>(null);
+  const hintId = useId();
   const [ready, setReady] = useState(false);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const [error, setError] = useState<string | null>(() => (hasWebGL() ? null : WEBGL_ERROR));
+  const interactive = props.interactive ?? true;
 
   // Latest props for handlers registered once at map creation.
   const latest = useRef(props);
@@ -91,17 +128,36 @@ export function MapView(props: MapViewProps) {
     latest.current = props;
   });
 
+  const motion = () => !prefersReducedMotion();
+  useImperativeHandle(
+    ref,
+    () => ({
+      fitBounds: (bbox) => {
+        mapRef.current?.fitBounds(bbox, {
+          padding: 48,
+          maxZoom: 6,
+          animate: motion(),
+        });
+      },
+      flyTo: (center, zoom) => {
+        mapRef.current?.flyTo({ center, zoom, animate: motion(), essential: false });
+      },
+    }),
+    [],
+  );
+
   // Create the single map instance.
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !hasWebGL()) return;
 
     const colors = readMapColors();
+    colorsRef.current = colors;
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
         container,
-        style: buildBasemapStyle(window.location.origin, colors),
+        style: buildBasemapStyle(window.location.origin, colors, latest.current.settings),
         center: latest.current.initialCenter,
         zoom: latest.current.initialZoom,
         attributionControl: false,
@@ -120,6 +176,7 @@ export function MapView(props: MapViewProps) {
     // Dev-only handle for debugging and end-to-end checks.
     if (import.meta.env.DEV) (window as Window & { __hgMap?: MapLibreMap }).__hgMap = map;
     map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
+    map.getCanvas().setAttribute('aria-describedby', hintId);
 
     map.on('style.load', () => {
       map.setProjection(toMaplibreProjection(latest.current.projection));
@@ -127,13 +184,13 @@ export function MapView(props: MapViewProps) {
         map,
         latest.current.events,
         getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim(),
+        latest.current.settings.markers,
       );
       addCategoryImages(map)
-        .then(() => {
-          setReady(true);
-        })
         .catch((err: unknown) => {
           console.error(err);
+        })
+        .finally(() => {
           setReady(true);
         });
     });
@@ -144,6 +201,31 @@ export function MapView(props: MapViewProps) {
         setError('Some map data failed to load. Check your connection and reload the page.');
       }
     });
+
+    // Idle rotation for decorative previews (paused while the tab is hidden: rAF stops).
+    let spin = 0;
+    if (latest.current.autoRotate && !prefersReducedMotion()) {
+      let last = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(now - last, 100);
+        last = now;
+        const c = map.getCenter();
+        map.setCenter([c.lng + dt * 0.004, c.lat]); // ~4°/s
+        spin = requestAnimationFrame(step);
+      };
+      map.once('idle', () => {
+        spin = requestAnimationFrame(step);
+      });
+    }
+
+    if (!(latest.current.interactive ?? true)) {
+      return () => {
+        cancelAnimationFrame(spin);
+        map.remove();
+        mapRef.current = null;
+        setReady(false);
+      };
+    }
 
     // Hover: highlight + tooltip; never changes the selection.
     let hoveredId: string | null = null;
@@ -158,13 +240,14 @@ export function MapView(props: MapViewProps) {
       if (hoveredId !== null) map.setFeatureState(countryTarget(hoveredId), { hover: false });
       hoveredId = null;
     };
-    const onEventMarker = (point: { x: number; y: number }) =>
-      map.getLayer(EVENT_MARKER_LAYER)
+    const markerAt = (point: { x: number; y: number }) =>
+      map.getLayer(EVENT_MARKER_LAYER) &&
+      map.getLayoutProperty(EVENT_MARKER_LAYER, 'visibility') !== 'none'
         ? map.queryRenderedFeatures([point.x, point.y], { layers: [EVENT_MARKER_LAYER] })[0]
         : undefined;
 
     map.on('mousemove', (event) => {
-      const marker = onEventMarker(event.point);
+      const marker = markerAt(event.point);
       if (marker) {
         clearHover();
         map.getCanvas().style.cursor = 'pointer';
@@ -204,35 +287,44 @@ export function MapView(props: MapViewProps) {
 
     // Click: an event marker wins over the country beneath it.
     map.on('click', (event) => {
-      const marker = onEventMarker(event.point);
-      const eventId = prop(marker, 'id');
+      const eventId = prop(markerAt(event.point), 'id');
       if (eventId) {
-        latest.current.onSelectEvent(eventId);
+        latest.current.onSelectEvent?.(eventId);
         return;
       }
       const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
         layers: [COUNTRY_FILL_LAYER],
       })[0];
-      if (typeof country?.id === 'string') latest.current.onSelectCountry(country.id);
+      if (typeof country?.id === 'string') latest.current.onSelectCountry?.(country.id);
     });
 
     map.on('moveend', () => {
       const c = map.getCenter();
-      latest.current.onViewChange([c.lng, c.lat], map.getZoom());
+      latest.current.onViewChange?.([c.lng, c.lat], map.getZoom());
     });
 
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(spin);
       map.remove();
       mapRef.current = null;
       setReady(false);
     };
-  }, []);
+  }, [hintId]);
 
   // Projection switch: same camera (centre/zoom/bearing), no data reload.
   useEffect(() => {
     if (ready) mapRef.current?.setProjection(toMaplibreProjection(props.projection));
   }, [ready, props.projection]);
+
+  // Settings: layer visibility + country fill, applied in place (no style reload).
+  const { style, borders, labels, cities, markers } = props.settings;
+  useEffect(() => {
+    const map = mapRef.current;
+    const colors = colorsRef.current;
+    if (ready && map && colors)
+      applySettings(map, { style, borders, labels, cities, markers }, colors);
+  }, [ready, style, borders, labels, cities, markers]);
 
   // Selected event ring.
   useEffect(() => {
@@ -244,58 +336,58 @@ export function MapView(props: MapViewProps) {
       ]);
   }, [ready, props.selectedEvent]);
 
-  // Selected country highlight + resolve its name from the tiles.
+  // Selected country highlight.
   useEffect(() => {
     const map = mapRef.current;
     const id = props.selectedCountry;
-    if (!ready || !map) return;
-    if (!id) {
-      latest.current.onSelectedCountryResolved(null);
-      return;
-    }
+    if (!ready || !map || !id) return;
     map.setFeatureState(countryTarget(id), { selected: true });
-
-    // The name comes from loaded tiles, so it is only found once a tile containing the
-    // country is loaded (it may be off-screen). Until then the panel shows the code.
-    // Phase 6 replaces this with names from the API.
-    const resolve = () => {
-      const [feature] = map.querySourceFeatures(BASEMAP_SOURCE, {
-        sourceLayer: COUNTRY_LAYER,
-        filter: ['==', ['get', 'adm0_a3'], id],
-      });
-      const name = prop(feature, 'name');
-      latest.current.onSelectedCountryResolved({ id, name });
-      return name !== null;
-    };
-    const onIdle = () => {
-      if (resolve()) map.off('idle', onIdle);
-    };
-    if (!resolve()) map.on('idle', onIdle);
-
     return () => {
-      map.off('idle', onIdle);
       map.setFeatureState(countryTarget(id), { selected: false });
     };
   }, [ready, props.selectedCountry]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="hg-map relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" data-testid="map" />
-      <div className={cx('absolute z-10 flex flex-col gap-1.5', props.controlsClassName)}>
-        <IconButton tone="floating" label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
-          <Plus aria-hidden className="size-4" />
-        </IconButton>
-        <IconButton tone="floating" label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
-          <Minus aria-hidden className="size-4" />
-        </IconButton>
-        <IconButton
-          tone="floating"
-          label="Reset north and tilt"
-          onClick={() => mapRef.current?.resetNorthPitch()}
-        >
-          <Compass aria-hidden className="size-4" />
-        </IconButton>
-      </div>
+      <p
+        id={hintId}
+        className="hg-keyhint pointer-events-none absolute bottom-3 left-3 z-10 hidden rounded-sm bg-ink px-2.5 py-1.5 text-xs text-paper"
+      >
+        Arrow keys pan · + and − zoom · Shift + arrows rotate
+      </p>
+      {interactive && (
+        <div className={cx('absolute z-10 flex flex-col gap-1.5', props.controlsClassName)}>
+          <IconButton tone="floating" label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+            <Plus aria-hidden className="size-4" />
+          </IconButton>
+          <IconButton tone="floating" label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+            <Minus aria-hidden className="size-4" />
+          </IconButton>
+          <IconButton
+            tone="floating"
+            label="Reset north and tilt"
+            onClick={() => mapRef.current?.resetNorthPitch()}
+          >
+            <Compass aria-hidden className="size-4" />
+          </IconButton>
+          <IconButton
+            tone="floating"
+            label="Reset view"
+            onClick={() =>
+              mapRef.current?.flyTo({
+                ...DEFAULT_VIEW,
+                bearing: 0,
+                pitch: 0,
+                animate: !prefersReducedMotion(),
+              })
+            }
+          >
+            <RotateCcw aria-hidden className="size-4" />
+          </IconButton>
+          {props.extraControls}
+        </div>
+      )}
       {tooltip && (
         <div
           role="tooltip"

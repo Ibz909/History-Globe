@@ -25,8 +25,19 @@
   --color-land: #ece5d3;
   --color-land-hover: #e2d6b8;
   --color-land-selected: #d6bf8a;
-  --color-map-border: #8f8676;
+  --color-map-border: #80776a;
   --color-map-label: #3a362f;
+  --color-ocean-label: #3b5561;
+  --color-coast: #8aa4ae;
+
+  /* Political style: Natural Earth MAPCOLOR7 classes (neighbours never share a class) */
+  --color-pol-1: #ead9c3;
+  --color-pol-2: #dbe2c6;
+  --color-pol-3: #ecd5d0;
+  --color-pol-4: #e2dbea;
+  --color-pol-5: #efe1b9;
+  --color-pol-6: #d5e3d8;
+  --color-pol-7: #e6d4c4;
 
   /* Event categories (SPEC §6) — always paired with an icon */
   --color-cat-wars: #9e2f2f;

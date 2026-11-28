@@ -31,6 +31,7 @@ const TEXT = 4.5; // WCAG AA body text
 const NON_TEXT = 3; // WCAG AA UI components, graphics, large text
 const surfaces = ['paper', 'paper-raised', 'paper-sunken'];
 const categories = Object.keys(tokens).filter((k) => k.startsWith('cat-'));
+const political = Object.keys(tokens).filter((k) => k.startsWith('pol-'));
 
 describe('design token contrast (WCAG 2.2 AA)', () => {
   it('has all 12 category colours', () => {
@@ -60,9 +61,15 @@ describe('design token contrast (WCAG 2.2 AA)', () => {
     expect(contrast(c, '#ffffff')).toBeGreaterThanOrEqual(TEXT); // white icon inside a marker
   });
 
-  it('map labels are readable on land and ocean', () => {
-    for (const bg of ['land', 'land-hover', 'land-selected', 'ocean']) {
+  it('map labels are readable on every land fill and on the ocean', () => {
+    expect(political).toHaveLength(7);
+    for (const bg of ['land', 'land-hover', 'land-selected', 'ocean', ...political]) {
       expect(contrast(color('map-label'), color(bg))).toBeGreaterThanOrEqual(TEXT);
     }
+    expect(contrast(color('ocean-label'), color('ocean'))).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it('borders are visible on the natural land colour', () => {
+    expect(contrast(color('map-border'), color('land'))).toBeGreaterThanOrEqual(NON_TEXT);
   });
 });

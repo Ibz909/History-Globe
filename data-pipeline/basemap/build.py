@@ -15,6 +15,7 @@ from pathlib import Path
 
 import httpx
 
+from basemap.country_index import country_record
 from basemap.fonts import download_fonts
 from basemap.natural_earth import (
     DATASETS,
@@ -22,6 +23,7 @@ from basemap.natural_earth import (
     USER_AGENT,
     build_layers,
     download,
+    read_records,
     read_version,
     sha256,
     write_geojsonseq,
@@ -33,6 +35,7 @@ FONT_DIR = ROOT / "data" / "raw" / "fonts"
 BUILD_DIR = ROOT / "data" / "build" / "basemap"
 REFERENCE_FILE = ROOT / "data" / "reference" / "natural-earth.json"
 FONTS_REFERENCE_FILE = ROOT / "data" / "reference" / "fonts.json"
+COUNTRY_INDEX = ROOT / "frontend" / "src" / "data" / "countries.json"
 OUTPUT = ROOT / "frontend" / "public" / "map-assets" / "basemap.pmtiles"
 
 
@@ -94,6 +97,25 @@ def main() -> int:
         + "\n",
         encoding="utf-8",
     )
+    countries = sorted(
+        (country_record(g, r) for g, r in read_records(RAW_DIR / "ne_10m_admin_0_countries.zip")),
+        key=lambda c: c["name"],
+    )
+    COUNTRY_INDEX.parent.mkdir(parents=True, exist_ok=True)
+    COUNTRY_INDEX.write_text(
+        json.dumps(
+            {
+                "source": "Natural Earth 5.1.1 admin-0 countries (public domain), "
+                "default worldview",
+                "countries": countries,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"country index: {len(countries)} countries")
     FONTS_REFERENCE_FILE.write_text(json.dumps(font_records, indent=2) + "\n", encoding="utf-8")
     size_mb = OUTPUT.stat().st_size / 1_000_000
     print(f"wrote {OUTPUT.relative_to(ROOT)} ({size_mb:.1f} MB)")

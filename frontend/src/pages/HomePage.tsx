@@ -1,7 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { TopNav } from '../components/layout/TopNav';
-import { MapView } from '../components/map/MapView';
+import { LazyMapView } from '../components/map/LazyMapView';
+import { DEFAULT_MAP_SETTINGS } from '../store/mapSettings';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { Eyebrow } from '../components/ui/Eyebrow';
 import { findFixtureEvent, fixtureEvents } from '../fixtures';
@@ -15,8 +16,6 @@ const STEPS = [
   ['Choose a time', 'Set a year or a period on the timeline, from antiquity to today.'],
   ['Read the story', 'Open an event for its date, place, significance and sources.'],
 ] as const;
-
-const noop = () => undefined;
 
 export function HomePage() {
   return (
@@ -43,19 +42,16 @@ export function HomePage() {
           </div>
           {/* Decorative preview: inert (not focusable or clickable); the map credit stays visible. */}
           <div inert className="aspect-square w-full max-w-[38rem] justify-self-center">
-            <MapView
+            <LazyMapView
               initialCenter={[20, 22]}
               initialZoom={1.75}
               projection="globe"
               selectedCountry={null}
               selectedEvent={null}
               events={fixtureEvents}
-              onViewChange={noop}
-              onSelectCountry={noop}
-              onSelectEvent={noop}
-              onSelectedCountryResolved={noop}
-              controlsClassName="hidden"
+              settings={DEFAULT_MAP_SETTINGS}
               interactive={false}
+              autoRotate
             />
           </div>
         </section>
