@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 4 — Data pipeline ✅ built, awaiting approval — 2026-11-28
+## Phase 4 — Data pipeline ✅ approved 2026-11-28
 Branch `feat/phase-4-data-pipeline` (stacked on `feat/phase-3-map-engine`). PRs #1–#3 are
 unmerged; nothing is merged into `main`.
 
@@ -65,8 +65,8 @@ The smallest are exploration (5), economy (6), space (6), art (8) and science (8
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 4 approval (including your review of `data/manifests/events.toml` and
-`data/seed/report.md`), then permission to merge PRs #1–#4, then the Phase 5 (backend) plan.
+Waiting for permission to merge PRs #1–#4 into `main` (in order). The Phase 5 plan has been
+presented.
 
 
 ## Phase 3 — Map engine ✅ approved 2026-11-28
