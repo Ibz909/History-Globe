@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 3 — Map engine ✅ built, awaiting approval — 2026-11-28
+## Phase 3 — Map engine ✅ approved 2026-11-28
 Branch `feat/phase-3-map-engine` (stacked on `feat/phase-2-design`). PR #1 and PR #2 are still
 unmerged; nothing is merged into `main`.
 
@@ -51,7 +51,8 @@ unmerged; nothing is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 3 approval, then permission to merge PRs #1–#3 into `main` (in order), then the Phase 4 plan.
+Waiting for permission to merge PRs #1–#3 into `main` (in order). The Phase 4 plan has been
+presented.
 
 
 ## Phase 2 — Design ✅ approved 2026-11-28
