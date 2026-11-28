@@ -1,0 +1,51 @@
+{
+  "worldview": "default (de facto)",
+  "max_tile_zoom": 6,
+  "sources": [
+    {
+      "dataset": "ne_10m_admin_0_countries",
+      "url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip",
+      "version": "5.1.1",
+      "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_admin_0_boundary_lines_land",
+      "url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_boundary_lines_land.zip",
+      "version": "5.1.0",
+      "sha256": "16ead035f539c8b6c23650c5845d86ad3556553e7456bdf9b4730210f26aacbe",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_admin_0_boundary_lines_disputed_areas",
+      "url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_boundary_lines_disputed_areas.zip",
+      "version": "5.1.0",
+      "sha256": "d9eedd54bcc222d25a41438dc1c547a4034e787f228ad04273038995bca27301",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_admin_0_disputed_areas",
+      "url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_disputed_areas.zip",
+      "version": "5.1.1",
+      "sha256": "a250c1cf8ab68898399928a1fa1d5c242eb4de6335cb51a7f7a7f12a9f3c8438",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_populated_places_simple",
+      "url": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places_simple.zip",
+      "version": "5.1.2",
+      "sha256": "2963ee08f7743f13f37d5243acd77a2f7a510e26a36c7e04b920f1b381f2b251",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    }
+  ]
+}

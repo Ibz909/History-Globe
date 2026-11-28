@@ -1,0 +1,17 @@
+{
+  "name": "history-globe",
+  "private": true,
+  "description": "Root task runner. Each part keeps its own dependencies.",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "dev": "npm run dev --prefix frontend",
+    "map:data": "cd data-pipeline && uv run python -m basemap.build",
+    "map:glyphs": "npm run glyphs --prefix frontend",
+    "map:build": "npm run map:data && npm run map:glyphs",
+    "typecheck": "npm run typecheck --prefix frontend",
+    "lint": "npm run lint --prefix frontend && npm run format:check --prefix frontend && cd backend && uv run ruff check . && uv run ruff format --check . && cd ../data-pipeline && uv run ruff check . && uv run ruff format --check .",
+    "test": "npm test --prefix frontend && cd backend && uv run pytest -q && cd ../data-pipeline && uv run pytest -q",
+    "build": "npm run build --prefix frontend",
+    "api": "cd backend && uv run uvicorn app.main:app --reload --port 8000"
+  }
+}

@@ -1,0 +1,23 @@
+# Third-party notices
+
+Licences were checked from package metadata or the publisher's site on 2026-11-28.
+
+## Data and fonts
+- **Natural Earth**: public domain. https://www.naturalearthdata.com/
+- **Noto Sans**: SIL Open Font License 1.1, © 2022 The Noto Project Authors. Served as glyph PBFs.
+
+## Frontend runtime (shipped to browsers)
+- MapLibre GL JS 6.20: BSD-3-Clause
+- pmtiles 4.5 (JS): BSD-3-Clause
+- React / React DOM 19.3: MIT
+- React Router 8.5: MIT
+- Tailwind CSS 4.3 (generated CSS): MIT
+
+## Backend runtime
+- FastAPI: MIT · Starlette: BSD-3-Clause · Pydantic / pydantic-settings: MIT · Uvicorn: BSD-3-Clause
+
+## Build tools (not shipped)
+- tippecanoe 2.79: BSD-2-Clause
+- fontnik 0.7.7: BSD-3-Clause
+- pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause
+- Vite, TypeScript, ESLint, Prettier, Vitest, Ruff, Pytest: see each package's licence
