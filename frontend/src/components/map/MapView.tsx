@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  AttributionControl,
-  Map as MapLibreMap,
-  NavigationControl,
-  addProtocol,
-} from 'maplibre-gl';
+import { AttributionControl, Map as MapLibreMap, addProtocol } from 'maplibre-gl';
+import { Compass, Minus, Plus } from 'lucide-react';
 import './maplibreWorker';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { HistoricalEvent } from '../../types/event';
+import { getCategory, isCategoryId } from '../../features/events/categories';
 import type { ProjectionMode } from '../../utils/mapUrlState';
+import { IconButton } from '../ui/IconButton';
+import { cx } from '../ui/cx';
 import {
   BASEMAP_SOURCE,
   COUNTRY_FILL_LAYER,
   COUNTRY_LAYER,
   buildBasemapStyle,
+  readMapColors,
 } from './basemapStyle';
+import {
+  EVENT_MARKER_LAYER,
+  EVENT_SELECTED_LAYER,
+  addCategoryImages,
+  addEventLayers,
+} from './eventMarkers';
 
 // Register the pmtiles:// protocol once per page (module scope is StrictMode-safe).
 const pmtilesProtocol = new Protocol();
@@ -29,14 +36,22 @@ interface MapViewProps {
   initialCenter: [number, number];
   initialZoom: number;
   projection: ProjectionMode;
-  selected: string | null;
+  selectedCountry: string | null;
+  selectedEvent: string | null;
+  events: readonly HistoricalEvent[];
   onViewChange: (center: [number, number], zoom: number) => void;
-  onSelect: (id: string | null) => void;
-  onSelectedResolved: (country: SelectedCountry | null) => void;
+  onSelectCountry: (id: string) => void;
+  onSelectEvent: (id: string) => void;
+  onSelectedCountryResolved: (country: SelectedCountry | null) => void;
+  /** Where the floating zoom/compass controls sit (differs between desktop and mobile). */
+  controlsClassName?: string;
+  /** false for decorative previews (no pan/zoom/hover). */
+  interactive?: boolean;
 }
 
 interface Tooltip {
-  name: string;
+  title: string;
+  detail?: string;
   x: number;
   y: number;
 }
@@ -45,15 +60,11 @@ const toMaplibreProjection = (mode: ProjectionMode) => ({
   type: mode === 'globe' ? 'globe' : 'mercator',
 });
 
-const countryTarget = (id: string) => ({
-  source: BASEMAP_SOURCE,
-  sourceLayer: COUNTRY_LAYER,
-  id,
-});
+const countryTarget = (id: string) => ({ source: BASEMAP_SOURCE, sourceLayer: COUNTRY_LAYER, id });
 
-const featureName = (f: { properties: Record<string, unknown> } | undefined): string | null => {
-  const name = f?.properties.name;
-  return typeof name === 'string' ? name : null;
+const prop = (f: { properties: Record<string, unknown> } | undefined, key: string) => {
+  const value = f?.properties[key];
+  return typeof value === 'string' ? value : null;
 };
 
 const WEBGL_ERROR =
@@ -85,15 +96,17 @@ export function MapView(props: MapViewProps) {
     const container = containerRef.current;
     if (!container || !hasWebGL()) return;
 
+    const colors = readMapColors();
     let map: MapLibreMap;
     try {
       map = new MapLibreMap({
         container,
-        style: buildBasemapStyle(window.location.origin),
+        style: buildBasemapStyle(window.location.origin, colors),
         center: latest.current.initialCenter,
         zoom: latest.current.initialZoom,
         attributionControl: false,
         renderWorldCopies: true,
+        interactive: latest.current.interactive ?? true,
       });
     } catch (err) {
       console.error(err);
@@ -106,12 +119,23 @@ export function MapView(props: MapViewProps) {
     mapRef.current = map;
     // Dev-only handle for debugging and end-to-end checks.
     if (import.meta.env.DEV) (window as Window & { __hgMap?: MapLibreMap }).__hgMap = map;
-    map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
 
     map.on('style.load', () => {
       map.setProjection(toMaplibreProjection(latest.current.projection));
-      setReady(true);
+      addEventLayers(
+        map,
+        latest.current.events,
+        getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim(),
+      );
+      addCategoryImages(map)
+        .then(() => {
+          setReady(true);
+        })
+        .catch((err: unknown) => {
+          console.error(err);
+          setReady(true);
+        });
     });
 
     map.on('error', (event) => {
@@ -124,37 +148,72 @@ export function MapView(props: MapViewProps) {
     // Hover: highlight + tooltip; never changes the selection.
     let hoveredId: string | null = null;
     let frame = 0;
+    const showTooltip = (next: Tooltip | null) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setTooltip(next);
+      });
+    };
     const clearHover = () => {
       if (hoveredId !== null) map.setFeatureState(countryTarget(hoveredId), { hover: false });
       hoveredId = null;
     };
-    map.on('mousemove', COUNTRY_FILL_LAYER, (event) => {
-      const feature = event.features?.[0];
-      const id = feature?.id;
-      if (typeof id !== 'string') return;
+    const onEventMarker = (point: { x: number; y: number }) =>
+      map.getLayer(EVENT_MARKER_LAYER)
+        ? map.queryRenderedFeatures([point.x, point.y], { layers: [EVENT_MARKER_LAYER] })[0]
+        : undefined;
+
+    map.on('mousemove', (event) => {
+      const marker = onEventMarker(event.point);
+      if (marker) {
+        clearHover();
+        map.getCanvas().style.cursor = 'pointer';
+        const category = prop(marker, 'category');
+        showTooltip({
+          title: prop(marker, 'title') ?? '',
+          detail: isCategoryId(category) ? getCategory(category).label : undefined,
+          x: event.point.x,
+          y: event.point.y,
+        });
+        return;
+      }
+      const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
+        layers: [COUNTRY_FILL_LAYER],
+      })[0];
+      const id = country?.id;
+      if (typeof id !== 'string') {
+        clearHover();
+        map.getCanvas().style.cursor = '';
+        showTooltip(null);
+        return;
+      }
       if (id !== hoveredId) {
         clearHover();
         hoveredId = id;
         map.setFeatureState(countryTarget(id), { hover: true });
       }
       map.getCanvas().style.cursor = 'pointer';
-      const name = featureName(feature);
-      const { x, y } = event.point;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        setTooltip(name ? { name, x, y } : null);
-      });
+      const name = prop(country, 'name');
+      showTooltip(name ? { title: name, x: event.point.x, y: event.point.y } : null);
     });
-    map.on('mouseleave', COUNTRY_FILL_LAYER, () => {
+    map.on('mouseout', () => {
       clearHover();
       map.getCanvas().style.cursor = '';
-      cancelAnimationFrame(frame);
-      setTooltip(null);
+      showTooltip(null);
     });
 
-    map.on('click', COUNTRY_FILL_LAYER, (event) => {
-      const id = event.features?.[0]?.id;
-      if (typeof id === 'string') latest.current.onSelect(id);
+    // Click: an event marker wins over the country beneath it.
+    map.on('click', (event) => {
+      const marker = onEventMarker(event.point);
+      const eventId = prop(marker, 'id');
+      if (eventId) {
+        latest.current.onSelectEvent(eventId);
+        return;
+      }
+      const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
+        layers: [COUNTRY_FILL_LAYER],
+      })[0];
+      if (typeof country?.id === 'string') latest.current.onSelectCountry(country.id);
     });
 
     map.on('moveend', () => {
@@ -175,13 +234,23 @@ export function MapView(props: MapViewProps) {
     if (ready) mapRef.current?.setProjection(toMaplibreProjection(props.projection));
   }, [ready, props.projection]);
 
-  // Selection highlight + resolve the selected country's name from the tiles.
+  // Selected event ring.
+  useEffect(() => {
+    if (ready)
+      mapRef.current?.setFilter(EVENT_SELECTED_LAYER, [
+        '==',
+        ['get', 'id'],
+        props.selectedEvent ?? '',
+      ]);
+  }, [ready, props.selectedEvent]);
+
+  // Selected country highlight + resolve its name from the tiles.
   useEffect(() => {
     const map = mapRef.current;
-    const id = props.selected;
+    const id = props.selectedCountry;
     if (!ready || !map) return;
     if (!id) {
-      latest.current.onSelectedResolved(null);
+      latest.current.onSelectedCountryResolved(null);
       return;
     }
     map.setFeatureState(countryTarget(id), { selected: true });
@@ -194,8 +263,8 @@ export function MapView(props: MapViewProps) {
         sourceLayer: COUNTRY_LAYER,
         filter: ['==', ['get', 'adm0_a3'], id],
       });
-      const name = featureName(feature);
-      latest.current.onSelectedResolved({ id, name });
+      const name = prop(feature, 'name');
+      latest.current.onSelectedCountryResolved({ id, name });
       return name !== null;
     };
     const onIdle = () => {
@@ -207,24 +276,40 @@ export function MapView(props: MapViewProps) {
       map.off('idle', onIdle);
       map.setFeatureState(countryTarget(id), { selected: false });
     };
-  }, [ready, props.selected]);
+  }, [ready, props.selectedCountry]);
 
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" data-testid="map" />
+      <div className={cx('absolute z-10 flex flex-col gap-1.5', props.controlsClassName)}>
+        <IconButton tone="floating" label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+          <Plus aria-hidden className="size-4" />
+        </IconButton>
+        <IconButton tone="floating" label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+          <Minus aria-hidden className="size-4" />
+        </IconButton>
+        <IconButton
+          tone="floating"
+          label="Reset north and tilt"
+          onClick={() => mapRef.current?.resetNorthPitch()}
+        >
+          <Compass aria-hidden className="size-4" />
+        </IconButton>
+      </div>
       {tooltip && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute z-10 rounded bg-ink/90 px-2 py-1 text-sm text-paper shadow"
-          style={{ left: tooltip.x + 12, top: tooltip.y + 12 }}
+          className="pointer-events-none absolute z-20 max-w-64 rounded-sm bg-ink px-2.5 py-1.5 text-sm text-paper shadow-float"
+          style={{ left: tooltip.x + 14, top: tooltip.y + 14 }}
         >
-          {tooltip.name}
+          <span className="font-semibold">{tooltip.title}</span>
+          {tooltip.detail && <span className="block text-xs opacity-80">{tooltip.detail}</span>}
         </div>
       )}
       {error && (
         <div
           role="alert"
-          className="absolute inset-x-4 top-4 z-20 mx-auto max-w-md rounded bg-paper px-4 py-3 text-sm text-ink shadow-lg"
+          className="absolute inset-x-4 top-20 z-30 mx-auto max-w-md rounded-md border border-danger/40 bg-paper-raised px-4 py-3 text-sm text-ink shadow-panel"
         >
           {error}
         </div>

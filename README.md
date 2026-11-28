@@ -4,7 +4,7 @@ An interactive historical atlas for exploring world history by place and time, o
 map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
 read-only.
 
-> **Status:** Phase 1 (foundation and map proof of concept). See `docs/PROGRESS.md`.
+> **Status:** Phase 2 (design) awaiting approval. See `docs/PROGRESS.md`.
 
 ## Stack
 React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
@@ -22,7 +22,7 @@ Node 24 must be first on your `PATH` (`node -v` should print v24). For example:
 ```bash
 npm ci --prefix frontend
 (cd backend && uv sync) && (cd data-pipeline && uv sync)
-npm run map:build      # downloads Natural Earth + Noto Sans, builds PMTiles and glyphs (~10 s)
+npm run map:build      # downloads Natural Earth + fonts; builds PMTiles, glyphs, web fonts
 npm run dev            # http://localhost:5173
 ```
 
@@ -41,7 +41,7 @@ docs/            spec, architecture decisions, progress, data sources and licenc
 ```
 
 ## Data and credits
-Map data © Natural Earth (public domain). Fonts: Noto Sans (SIL OFL 1.1). See
+Map data © Natural Earth (public domain). Event facts: Wikidata (CC0). Fonts: Source Serif 4 and Source Sans 3 (SIL OFL 1.1). Icons: Lucide (ISC). See
 `THIRD_PARTY_NOTICES.md` and `docs/DATA_LICENSES.md`. Borders shown are **modern** borders.
 
 The project licence has not been chosen yet.

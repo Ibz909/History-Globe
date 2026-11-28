@@ -39,7 +39,7 @@ no code yet, so a workspace would add tooling without benefit.
 - The map attribution says "Modern borders", so borders are labelled as modern when the user is
   viewing past periods.
 
-## ADR-005 — Labels and glyphs (Phase 1)
+## ADR-005 — Labels and glyphs (Phase 1; fonts superseded by ADR-010)
 - Country labels come from Natural Earth's curated `LABEL_X`/`LABEL_Y` points. This gives one label
   per country, including multi-part countries. `MIN_LABEL` sets the tile minzoom, so small countries
   appear at closer zooms. MapLibre handles collisions, and `labelrank` is the sort key.
@@ -81,3 +81,63 @@ no code yet, so a workspace would add tooling without benefit.
   never shows "year 0", and never uses JS `Date`. It also holds the §7 overlap rule.
 - Digit grouping applies only to years of 5+ digits ("10,000 BCE", but "1066 CE").
 - The Python counterpart and the handling of Wikidata calendar models and precision come in Phase 4.
+
+## ADR-010 — Fonts: Source Serif 4 + Source Sans 3 (Phase 2, approved 2026-11-28)
+- Adobe's OFL 1.1 families, pinned to GitHub release tags (Serif 4.005R, Sans 3.052R).
+  `data-pipeline/basemap/fonts.py` downloads them, extracts the needed files and records URL and
+  SHA-256 in `data/reference/fonts.json`.
+- `npm run fonts` builds map glyph PBFs from static TTFs (fontnik doesn't handle variable fonts):
+  Sans Regular/Semibold, Serif Semibold/Italic. It also copies the variable WOFF2 web fonts.
+  These outputs are gitignored.
+- Glyph stacks use neutral names (`hg-sans-regular` and so on): the PBFs are derived files, and
+  the OFL reserves the name "Source" for Adobe.
+- Noto Sans (the Phase 1 placeholder) has been removed.
+- The web fonts total about 1.1 MB (the serif roman alone is 429 kB, including an optical-size
+  axis). Subsetting comes in the Phase 10 performance pass.
+
+## ADR-011 — Tokens are the single source of truth (Phase 2)
+- `tokens.css` uses `@theme static`, so every variable is emitted. The map reads its colours from
+  the CSS variables at runtime (`readMapColors`), and the category marker images read theirs too,
+  so the map and the UI can't drift apart.
+- `tests/contrast.test.ts` parses the same file and enforces the WCAG AA pairs.
+
+## ADR-012 — Wikidata year numbering (verified 2026-11-28)
+Q31900 (Battle of Marathon) returns different values from the two APIs:
+- The **JSON API** gives `-0490-09-12` (precision day, Julian): **historical** numbering (no year 0),
+  in the calendar model the date was entered in.
+- **SPARQL/RDF** gives `-0489-09-07`: **astronomical** numbering, converted to proleptic Gregorian.
+
+`data-pipeline/wikidata/time.py` parses the JSON form (historical → astronomical: `y ≤ -1 → y + 1`),
+keeps the precision, and records the calendar model. It is covered by tests. Any SPARQL ingestion
+in Phase 4 must use the astronomical rule instead and must not double-convert.
+
+## ADR-013 — Wikidata access (Phase 2)
+- Wikimedia's robot policy rejected a User-Agent without contact details (HTTP 403). The owner
+  approved `HistoryGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29`.
+- The client allows at most one request per second and batches up to 50 entities per call.
+
+## ADR-014 — Design fixture (Phase 2)
+- `data-pipeline/fixtures/design_fixture.py` fetches 18 curated QIDs into
+  `frontend/src/fixtures/designEvents.json`. It includes facts only (label, Wikidata description,
+  dates, coordinates, countries, location names), all CC0. The UI shows a "Sample data" notice
+  wherever this data appears.
+- **Categories** in the fixture are our own editorial classification, not Wikidata facts.
+- **Date choice:** start of a period (P580), then point in time (P585), opening (P1619),
+  launch (P619), and inception (P571) last. When the date property holds several distinct values,
+  the event is flagged `dateDisputed`; Marathon, Vesuvius 79, the Haitian Revolution and the
+  Congress of Vienna are flagged.
+- **No coordinate fallback.** An event without P625 shows as unmapped. A fallback to the location
+  item's point was tried and rejected: it would have put the Wall Street crash on the centre of the
+  USA (SPEC §6: no falsely precise points).
+- Excluded: Q150995 (Peace of Westphalia), because its English label on Wikidata is currently
+  truncated ("Peace of Westph").
+
+## ADR-015 — Event markers (Phase 2)
+- Markers are a GeoJSON source with a symbol layer. Each category image is a coloured disc with
+  a white Lucide icon, drawn from an SVG into an `Image` at load (pixelRatio 2), so a marker is
+  never colour alone.
+- Only the 12 needed icons are imported from `lucide`; importing the full `icons` map added
+  about 500 kB.
+- A clicked marker takes priority over the country beneath it.
+- Selection uses a ring layer filtered by id. Clustering and collision with labels come in
+  Phases 3 and 6.

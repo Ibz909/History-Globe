@@ -1,0 +1,46 @@
+import { Link, NavLink } from 'react-router';
+import { cx } from '../ui/cx';
+import { SampleDataNotice } from '../ui/Notices';
+
+const navLink = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    'inline-flex h-14 items-center border-b-2 px-1 text-sm font-semibold transition-colors',
+    isActive ? 'border-bronze text-ink' : 'border-transparent text-ink-muted hover:text-ink',
+  );
+
+export function Wordmark({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link to="/" className="inline-flex items-baseline gap-2 rounded-sm">
+      <span
+        className={cx(
+          'font-serif font-semibold tracking-tight whitespace-nowrap text-ink',
+          compact ? 'text-lg' : 'text-xl',
+        )}
+      >
+        History Globe
+      </span>
+      {!compact && (
+        <span className="hidden text-xs tracking-[var(--tracking-caps)] text-ink-muted uppercase xl:inline">
+          An atlas of world history
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export function TopNav() {
+  return (
+    <header className="relative z-20 flex h-14 shrink-0 items-center gap-8 border-b border-rule bg-paper px-5">
+      <Wordmark />
+      <nav aria-label="Main" className="flex gap-6">
+        <NavLink to="/explore" className={navLink}>
+          Explore
+        </NavLink>
+        <NavLink to="/design-system" className={navLink}>
+          Design system
+        </NavLink>
+      </nav>
+      <SampleDataNotice className="ml-auto" />
+    </header>
+  );
+}

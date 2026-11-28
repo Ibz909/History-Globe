@@ -15,9 +15,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "glyphs": "node scripts/build-glyphs.mjs"
+    "fonts": "node scripts/build-fonts.mjs"
   },
   "dependencies": {
+    "lucide": "1.83.0",
+    "lucide-react": "1.83.0",
     "maplibre-gl": "6.20.0",
     "pmtiles": "4.5.0",
     "react": "19.3.1",
@@ -29,6 +31,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
+    "@types/geojson": "7946.0.16",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

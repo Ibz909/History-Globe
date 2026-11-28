@@ -11,7 +11,7 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 - Never claim a test passed or a feature works unless you actually ran/validated it.
 
 ## Workflow
-- Work one phase at a time (SPEC §Phases). Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
+- Work one phase at a time (SPEC §Phases), each on its own branch `feat/phase-N-<name>`. Merge into `main` only with the owner's explicit permission (phase approval ≠ merge permission). Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
 - After a phase: run typecheck, lint, tests, build (as applicable); update PROGRESS.md (done, files, decisions, commands, results, known issues, next step); give a concise summary; STOP and wait.
 - Ask before changing: stack, visual identity, architecture, licensing, anything destructive or costly.
 - Keep changes focused; no speculative abstractions or empty placeholder files; don't re-read the whole repo.
@@ -29,7 +29,8 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 ## Commands
 Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`). Run from the repo root.
 - Install: `npm ci --prefix frontend && (cd backend && uv sync) && (cd data-pipeline && uv sync)`
-- Map assets (Natural Earth → PMTiles + glyph PBFs, gitignored): `npm run map:build` (parts: `map:data`, `map:glyphs`)
+- Map + font assets (Natural Earth → PMTiles; Source Serif/Sans → glyph PBFs + WOFF2; gitignored): `npm run map:build` (parts: `map:data`, `map:fonts`)
+- Design fixture (Wikidata, ≤1 req/s): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Dev server: `npm run dev` → http://localhost:5173 · API: `npm run api` → http://localhost:8000/api/v1/health
 - Typecheck: `npm run typecheck`
 - Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`

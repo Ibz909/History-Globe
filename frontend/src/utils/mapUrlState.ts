@@ -1,6 +1,7 @@
 /**
  * Map view state in the URL (the URL is the source of truth).
- *   ?proj=globe|flat&c=<lng>,<lat>&z=<zoom>&sel=<ADM0_A3>
+ *   ?proj=globe|flat&c=<lng>,<lat>&z=<zoom>&sel=<ADM0_A3>&event=<QID>
+ * The right-hand panel shows one thing at a time: a country OR an event.
  */
 export type ProjectionMode = 'globe' | 'flat';
 
@@ -8,19 +9,24 @@ export interface MapUrlState {
   projection: ProjectionMode;
   center: [lng: number, lat: number];
   zoom: number;
-  selected: string | null;
+  /** Selected country (Natural Earth ADM0_A3). */
+  country: string | null;
+  /** Selected event (Wikidata QID). */
+  event: string | null;
 }
 
 export const DEFAULT_MAP_STATE: MapUrlState = {
   projection: 'globe',
   center: [15, 30],
   zoom: 1.6,
-  selected: null,
+  country: null,
+  event: null,
 };
 
 const MAX_LAT = 85;
 const MAX_ZOOM = 12;
 const COUNTRY_CODE = /^[A-Z0-9]{3}$/;
+const QID = /^Q[1-9][0-9]*$/;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const wrapLng = (lng: number) =>
@@ -48,9 +54,12 @@ export function parseMapUrlState(params: URLSearchParams): MapUrlState {
       : DEFAULT_MAP_STATE.zoom;
 
   const sel = params.get('sel')?.toUpperCase() ?? null;
-  const selected = sel && COUNTRY_CODE.test(sel) ? sel : null;
+  const eventParam = params.get('event');
+  const event = eventParam && QID.test(eventParam) ? eventParam : null;
+  // One panel at a time: an event selection wins if both are present.
+  const country = !event && sel && COUNTRY_CODE.test(sel) ? sel : null;
 
-  return { projection, center, zoom, selected };
+  return { projection, center, zoom, country, event };
 }
 
 /** Writes map keys into a copy of `params`, leaving unrelated keys (future filters) untouched. */
@@ -59,7 +68,9 @@ export function writeMapUrlState(params: URLSearchParams, state: MapUrlState): U
   next.set('proj', state.projection);
   next.set('c', `${round(state.center[0], 4)},${round(state.center[1], 4)}`);
   next.set('z', String(round(state.zoom, 2)));
-  if (state.selected) next.set('sel', state.selected);
+  if (state.country) next.set('sel', state.country);
   else next.delete('sel');
+  if (state.event) next.set('event', state.event);
+  else next.delete('event');
   return next;
 }

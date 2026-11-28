@@ -1,0 +1,102 @@
+/*
+ * Design tokens — the single source of truth (docs/DESIGN_SYSTEM.md explains them).
+ * Contrast pairs are checked by tests/contrast.test.ts, which reads this file.
+ */
+@theme static {
+  /* Surfaces */
+  --color-paper: #f7f3ea;
+  --color-paper-raised: #fbf9f4;
+  --color-paper-sunken: #eee8db;
+  --color-rule: #d9d0be;
+
+  /* Text */
+  --color-ink: #23211e;
+  --color-ink-muted: #5c564c;
+  --color-ink-faint: #7d7568; /* non-text and large text only */
+
+  /* Accent and states */
+  --color-bronze: #875f1c;
+  --color-bronze-soft: #c9a961; /* decorative only, never text */
+  --color-focus: #1f5f8b;
+  --color-danger: #9b2c2c;
+
+  /* Map */
+  --color-ocean: #bfd0d6;
+  --color-land: #ece5d3;
+  --color-land-hover: #e2d6b8;
+  --color-land-selected: #d6bf8a;
+  --color-map-border: #8f8676;
+  --color-map-label: #3a362f;
+
+  /* Event categories (SPEC §6) — always paired with an icon */
+  --color-cat-wars: #9e2f2f;
+  --color-cat-politics: #2f4f7f;
+  --color-cat-empires: #7a3e7a;
+  --color-cat-science: #1f6f6a;
+  --color-cat-inventions: #5e6a1f;
+  --color-cat-exploration: #1d6e95;
+  --color-cat-art: #a33e6b;
+  --color-cat-religion: #6b4e9b;
+  --color-cat-disasters: #a2531a;
+  --color-cat-economy: #86650f;
+  --color-cat-social: #3e7d3a;
+  --color-cat-space: #3b3f78;
+
+  /* Type */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.65rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.1rem;
+  --text-3xl: 2.375rem;
+  --text-3xl--line-height: 2.6rem;
+  --text-4xl: 3.25rem;
+  --text-4xl--line-height: 3.4rem;
+  --tracking-caps: 0.08em;
+
+  /* Spacing: Tailwind multiplies this base (p-4 = 1rem) */
+  --spacing: 0.25rem;
+
+  /* Shape: square-ish, editorial — no pill-shaped cards */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  /* Elevation: only floating map UI and panels are raised */
+  --shadow-float: 0 1px 2px rgb(35 33 30 / 0.12), 0 2px 8px rgb(35 33 30 / 0.08);
+  --shadow-panel: 0 1px 2px rgb(35 33 30 / 0.08), 0 12px 32px rgb(35 33 30 / 0.1);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Breakpoints (Tailwind defaults, stated explicitly) */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
