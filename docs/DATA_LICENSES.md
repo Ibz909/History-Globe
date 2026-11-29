@@ -21,3 +21,25 @@
 ## Wikidata
 - **Licence:** CC0 1.0 for all structured data. https://www.wikidata.org/wiki/Wikidata:Licensing
 - **Use (Phase 2):** facts only, for the labelled design fixture. Each event links to its QID page.
+
+## Wikimedia Commons images (Phase 8a)
+- **Which files:** only the image Wikidata links to each event (P18). The licence is read from that
+  file's own Commons metadata (`extmetadata`), never assumed.
+- **Accepted:** public domain (including PD marks), CC0, CC BY (any version or port) and CC BY-SA
+  (any version or port).
+  - CC licences also need a named creator and a licence URL; otherwise the file is rejected,
+    because attribution would be impossible.
+  - **Rejected:** NC, ND, GFDL-only, fair use, unknown or missing metadata. Every rejection is
+    listed with its reason in `data/seed/report.md`.
+- **Recorded per image:** file title, Commons page (source), thumbnail URL and size, creator,
+  credit line, licence name, code and URL, public-domain flag, share-alike flag,
+  attribution-required flag, restrictions (e.g. trademark or personality rights), a plain-text
+  description, and the retrieval time. There are no modifications: Wikimedia's own thumbnail is
+  displayed.
+- **Shown with every image:** creator · licence (linked) · "Wikimedia Commons" (linked to the file
+  page). For CC BY-SA, a note that reuse must credit the creator and keep the same licence. Any
+  restrictions are shown too.
+- **Hotlinking:** images load from `upload.wikimedia.org` (owner decision), so a visitor's browser
+  contacts Wikimedia when an image is shown. This must be stated on the Privacy page (Phase 8b).
+- Metadata text from Commons (creator, description) is HTML. It is converted to plain text and
+  never rendered as HTML.

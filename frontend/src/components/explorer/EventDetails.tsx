@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Crosshair, ExternalLink, ImageOff, MapPin, MapPinOff } from 'lucide-react';
+import { Crosshair, ExternalLink, MapPin, MapPinOff } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { ImageFigure } from './ImageFigure';
 import type { HistoricalEvent } from '../../types/event';
 import { calendarNote, formatEventDate, formatHistoricalDate } from '../../utils/eventDates';
 import { CategoryBadge } from '../ui/CategoryBadge';
@@ -83,15 +84,7 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
         )}
       </header>
 
-      <figure className="space-y-1.5">
-        <div className="flex aspect-[16/9] items-center justify-center bg-paper-sunken text-ink-muted">
-          <ImageOff aria-hidden className="size-6" />
-          <span className="sr-only">No image yet</span>
-        </div>
-        <figcaption className="text-xs text-ink-muted">
-          No image yet. Images will show their creator, licence and source here.
-        </figcaption>
-      </figure>
+      <ImageFigure image={loading ? undefined : event.image} />
 
       {event.wikidataDescription && (
         <section className="space-y-1">

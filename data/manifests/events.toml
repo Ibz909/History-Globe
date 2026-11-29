@@ -1129,3 +1129,1700 @@ qid = "Q36204"
 label = "2011 Tōhoku earthquake and tsunami"
 description = "megathrust earthquake off the east coast of Japan"
 category = "disasters"
+
+[[events]]
+qid = "Q76026"
+label = "Greco-Persian Wars"
+description = "series of conflicts between the Achaemenid Empire of Persia and poleis of the Hellenic world in the fifth century BCE"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q178850"
+label = "Battle of Salamis"
+description = "480 BCE naval battle fought between an alliance of Greek city-states and the Persian Empire"
+category = "wars"
+
+[[events]]
+qid = "Q204636"
+label = "Battle of Plataea"
+description = "479 BCE land battle during the second Persian invasion of Greece"
+category = "wars"
+
+[[events]]
+qid = "Q6271"
+label = "Second Punic War"
+description = "second war between the Roman Republic and Carthage, fought between 218 and 201 BCE"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q271873"
+label = "Battle of the Trebia"
+description = "first major battle of the Second Punic War"
+category = "wars"
+
+[[events]]
+qid = "Q207250"
+label = "Battle of Lake Trasimene"
+description = "217 BCE battle of the Second Punic War"
+category = "wars"
+
+[[events]]
+qid = "Q6334"
+label = "Third Punic War"
+description = "war between the Roman Republic and Carthage between 149 and 146 BCE"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1333898"
+label = "Battle of Fei River"
+description = "383 battle where the Former Qin Empire (Di tribe) was decisively defeated by the Eastern Jin (Sima Jin)"
+category = "wars"
+
+[[events]]
+qid = "Q1349891"
+label = "Battle of Gaixia"
+description = "battle"
+category = "empires"
+
+[[events]]
+qid = "Q213074"
+label = "Battle of the Hydaspes"
+description = "battle fought by Alexander the Great in 326 BCE against King Porus of the Paurava kingdom on the banks of the Hydaspes River (Jhelum River) in the Punjab near Bhera"
+category = "wars"
+
+[[events]]
+qid = "Q205887"
+label = "Battle of Carrhae"
+description = "ancient battle between Roman Republic and Parthian Empire in 53 BCE near modern Harran, Turkey"
+category = "wars"
+
+[[events]]
+qid = "Q849474"
+label = "Battle of Qarqar"
+description = "battle of the Assyrian conquest of Aram in 853 BCE"
+category = "wars"
+
+[[events]]
+qid = "Q1160074"
+label = "Siege of Lachish"
+description = "siege"
+category = "wars"
+
+[[events]]
+qid = "Q319124"
+label = "Battle of Ipsus"
+description = "battle"
+category = "empires"
+
+[[events]]
+qid = "Q630781"
+label = "Battle of Raphia"
+description = "217 BCE battle"
+category = "wars"
+
+[[events]]
+qid = "Q608727"
+label = "Battle of Baekgang"
+description = "7th-century battle in Korea"
+category = "wars"
+
+[[events]]
+qid = "Q51649"
+label = "First Crusade"
+description = "1096–1099 Christian conquest of the Holy Land"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q456993"
+label = "Siege of Jerusalem"
+description = "1099 battle during which the Crusaders captured Jerusalem from the Fatimid Caliphate"
+category = "religion"
+why = "several sieges share the label; this is 1099"
+
+[[events]]
+qid = "Q51655"
+label = "Third Crusade"
+description = "attempt by European leaders to reconquer the Holy Land from Ayyubid"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q815116"
+label = "Siege of Acre"
+description = "1189–1191 Ayyubid   siege of Acre"
+category = "wars"
+why = "several sieges share the label; this is 1189–1191"
+
+[[events]]
+qid = "Q51656"
+label = "Fourth Crusade"
+description = "armed expedition against Constantinople"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1750892"
+label = "Siege of Constantinople"
+description = "1204 siege"
+category = "empires"
+
+[[events]]
+qid = "Q2092093"
+label = "Mongol invasions and conquests"
+description = "series of Mongol invasions and conquests (1206–1405)"
+category = "empires"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q570204"
+label = "Battle of the Kalka River"
+description = "1223 middle ages battle"
+category = "wars"
+
+[[events]]
+qid = "Q705874"
+label = "Battle of Mohi"
+description = "1241 battle during the Mongol invasion of Hungary"
+category = "wars"
+
+[[events]]
+qid = "Q159512"
+label = "Battle of Legnica"
+description = "1241 battle between Polish and Mongol forces"
+category = "wars"
+
+[[events]]
+qid = "Q209387"
+label = "Battle of Ankara"
+description = "battle near Ankara on 20 July 1402, between the Timurid Empire and the Ottoman Sultanate"
+category = "empires"
+
+[[events]]
+qid = "Q1369379"
+label = "Battle of Bạch Đằng"
+description = "1288 middle ages battle"
+category = "wars"
+why = "three battles share the label; this is 1288"
+
+[[events]]
+qid = "Q504172"
+label = "Battle of Guadalete"
+description = "711 battle between the Visigothic Kingdom and the Umayyad Caliphate; decisive Umayyad victory leads to the fall of the Visigothic Kingdom and the Umayyad conquest of the peninsula"
+category = "empires"
+
+[[events]]
+qid = "Q273069"
+label = "Battle of Lechfeld"
+description = "German war victory over Hungary in August, 955"
+category = "wars"
+
+[[events]]
+qid = "Q26493"
+label = "Battle of Dandanaqan"
+description = "1040 battle of the Seljuk-Ghaznavid Wars"
+category = "empires"
+
+[[events]]
+qid = "Q730553"
+label = "Battle of Myriokephalon"
+description = "1176 battle"
+category = "wars"
+
+[[events]]
+qid = "Q219697"
+label = "Battle of Las Navas de Tolosa"
+description = "1212 battle between Iberian Christian armies and an Almohad Muslim army"
+category = "wars"
+
+[[events]]
+qid = "Q15473934"
+label = "Siege of Kaifeng (1232)"
+description = "capture of Kaifeng, the capital of the Jurchen Jin Dynasty, by the Mongol Empire"
+category = "wars"
+
+[[events]]
+qid = "Q1078359"
+label = "Battle of Yamen"
+description = "1279 battle"
+category = "empires"
+
+[[events]]
+qid = "Q968676"
+label = "Battle of Dan-no-ura"
+description = "sea battle of the Genpei War, occurring at Dan-no-ura on April 25, 1185"
+category = "wars"
+
+[[events]]
+qid = "Q212220"
+label = "Battle of Nicopolis"
+description = "Ottoman victory and raising of the siege of the fortress of Nicopolis in September 1396"
+category = "wars"
+
+[[events]]
+qid = "Q32832"
+label = "Battle of Varna"
+description = "1444 battle"
+category = "wars"
+
+[[events]]
+qid = "Q1788393"
+label = "Battle of Shiroyama"
+description = "1877 last stand of the Samurai"
+category = "wars"
+
+[[events]]
+qid = "Q4110453"
+label = "Capture of Malacca"
+description = "1511 Portuguese military conquest"
+category = "empires"
+
+[[events]]
+qid = "Q745110"
+label = "Battle of Chaldiran"
+description = "1514 battle during the Ottoman–Persian Wars"
+category = "wars"
+
+[[events]]
+qid = "Q3635360"
+label = "Battle of Haldighati"
+description = "1576 battle of the Mughal-Rajput Wars"
+category = "wars"
+
+[[events]]
+qid = "Q385677"
+label = "Battle of Myeongnyang"
+description = "1597 fought during the Japanese invasions of Korea"
+category = "wars"
+
+[[events]]
+qid = "Q1259218"
+label = "Third Battle of Panipat"
+description = "1761 battle in India between the Durrani and Maratha empires"
+category = "wars"
+
+[[events]]
+qid = "Q1752752"
+label = "Battle of Mbwila"
+description = "1665 battle between Portugal and the Kingdom of the Congo"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q537923"
+label = "Battle of Ridaniya"
+description = "1517 battle"
+category = "empires"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2888038"
+label = "Battle of Otumba"
+description = "1520 battle during the Spanish conquest of the Aztecs"
+category = "wars"
+
+[[events]]
+qid = "Q589285"
+label = "Battle of Tondibi"
+description = "1591 battle"
+category = "empires"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1547791"
+label = "Pueblo Revolt"
+description = "1680 Indigenous Pueblo uprising against Spanish colonizers"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q207576"
+label = "First Turkish Siege of Vienna"
+description = "First attempt by the Ottoman Empire to capture the city of Vienna, Austria"
+category = "wars"
+why = "the 1529 siege is labelled First Turkish Siege of Vienna"
+
+[[events]]
+qid = "Q428369"
+label = "Battle of Nagashino"
+description = "1575 battle in Japan"
+category = "wars"
+
+[[events]]
+qid = "Q2001581"
+label = "1707 Hōei earthquake"
+description = "earthquake in Japan"
+category = "disasters"
+
+[[events]]
+qid = "Q1348869"
+label = "1783 Calabrian earthquakes"
+description = "earthquake in Calabria, Italy in 1783"
+category = "disasters"
+
+[[events]]
+qid = "Q40949"
+label = "American Revolutionary War"
+description = "1775–1783 war between Great Britain and the Thirteen Colonies, which won independence as the United States of America"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q778010"
+label = "Battles of Lexington and Concord"
+description = "first military engagements of the American Revolutionary War (1775)"
+category = "wars"
+
+[[events]]
+qid = "Q142107808"
+label = "Battle of Saratoga"
+description = "1896 battle"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q459447"
+label = "Siege of Yorktown"
+description = "siege, part of American Revolutionary War"
+category = "wars"
+
+[[events]]
+qid = "Q127912"
+label = "United States Declaration of Independence"
+description = "1776 assertion of colonial America's independence from Great Britain"
+category = "politics"
+
+[[events]]
+qid = "Q6534"
+label = "French Revolution"
+description = "A period of political and societal change in France from 1789 to 1799"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q193547"
+label = "Reign of Terror"
+description = "1793–94 period of political violence during the French Revolution"
+category = "politics"
+notice = true
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q78994"
+label = "Napoleonic Wars"
+description = "1803–1815 wars involving the French Empire"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q134114"
+label = "Battle of Austerlitz"
+description = "1805 battle during the War of the Third Coalition"
+category = "wars"
+
+[[events]]
+qid = "Q184320"
+label = "Battle of Borodino"
+description = "1812 battle during the French invasion of Russia"
+category = "wars"
+
+[[events]]
+qid = "Q151005"
+label = "Battle of Leipzig"
+description = "major battle during the War of the Sixth Coalition against Napoleon (1813)"
+category = "wars"
+
+[[events]]
+qid = "Q3588"
+label = "European Revolutions of 1848"
+description = "series of political upheavals throughout Europe in 1848–49"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1145411"
+label = "Grito de Dolores"
+description = "call to arms triggering the Mexican War of Independence"
+category = "politics"
+
+[[events]]
+qid = "Q68750"
+label = "Mexican War of Independence"
+description = "armed conflict which ended the rule of Spain in the territory of New Spain"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1425658"
+label = "Battle of Chacabuco"
+description = "1817 battle of the Spanish American wars of independence"
+category = "wars"
+
+[[events]]
+qid = "Q1073849"
+label = "Battle of Maipú"
+description = "battle of the Chilean War of Independence"
+category = "wars"
+
+[[events]]
+qid = "Q388210"
+label = "Battle of Carabobo"
+description = "1821 decisive battle of the Venezuelan War of Independence"
+category = "wars"
+
+[[events]]
+qid = "Q1402751"
+label = "Battle of Pichincha"
+description = "battle of the Ecuadorian War of Independence on the slopes of the Pichincha volcano overlooking Quito, resulting in a final victory for the independence movement a"
+category = "wars"
+
+[[events]]
+qid = "Q1508820"
+label = "Battle of Junín"
+description = "1825 battle during the Peruvian War of Independence"
+category = "wars"
+
+[[events]]
+qid = "Q152004"
+label = "War of the Pacific"
+description = "war between Chile and a Bolivian-Peruvian alliance, 1879-1884"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q58947"
+label = "Paraguayan War"
+description = "large-scale conflict in South America (1864–1870)"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1519167"
+label = "Lei Áurea"
+description = "1888 law abolishing slavery in Brazil"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1061228"
+label = "Battle of Puebla"
+description = "1862 part of the French intervention in Mexico"
+category = "wars"
+
+[[events]]
+qid = "Q214426"
+label = "Mexican Revolution"
+description = "nationwide armed struggle in Mexico (1910–1920)"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q11264"
+label = "Cuban Revolution"
+description = "revolution in Cuba starting in 1953 culminating in 1959"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2153101"
+label = "Battle of Santa Clara"
+description = "1958 battle in Cuba"
+category = "wars"
+
+[[events]]
+qid = "Q193155"
+label = "Louisiana Purchase"
+description = "1803 acquisition by the U.S. of France's claim to the territory of Louisiana"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q505802"
+label = "Lewis and Clark Expedition"
+description = "American overland expedition to the Pacific coast"
+category = "exploration"
+
+[[events]]
+qid = "Q235344"
+label = "Battle of the Alamo"
+description = "1836 major battle of the Texas Revolution"
+category = "wars"
+
+[[events]]
+qid = "Q8676"
+label = "American Civil War"
+description = "1861–1865 civil war in the United States between the North and the South over the enslavement of African-Americans"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q543165"
+label = "Battle of Fort Sumter"
+description = "bombardment of Fort Sumter, immediate cause and first battle of the American Civil War"
+category = "wars"
+
+[[events]]
+qid = "Q719252"
+label = "Battle of Antietam"
+description = "1862 major battle of the American Civil War"
+category = "wars"
+
+[[events]]
+qid = "Q391358"
+label = "Emancipation Proclamation"
+description = "executive order issued by president Abraham Lincoln on January 1, 1863 that freed southern slaves"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q631489"
+label = "Klondike Gold Rush"
+description = "C.E.1890s migration"
+category = "economy"
+
+[[events]]
+qid = "Q477519"
+label = "1886 Charleston earthquake"
+description = "earthquake in South Carolina, United States"
+category = "disasters"
+
+[[events]]
+qid = "Q228911"
+label = "Anglo-Zulu War"
+description = "war between the British Empire and the Zulu Kingdom fought in the Zulu lands in South Africa in 1879"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1123353"
+label = "Battle of Rorke's Drift"
+description = "battle in the Anglo-Zulu War, specifically the defence of the mission station of Rorke's Drift"
+category = "wars"
+
+[[events]]
+qid = "Q31944"
+label = "Mahdist War"
+description = "British colonial war"
+category = "wars"
+
+[[events]]
+qid = "Q815159"
+label = "Siege of Khartoum"
+description = "1885 offensive by Mahdist Forces against British and Egyptian troops"
+category = "wars"
+
+[[events]]
+qid = "Q989115"
+label = "First Italo-Ethiopian War"
+description = "1895-1896 war between the Ethiopian Empire and the Kingdom of Italy"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q94916"
+label = "Second Italo-Ethiopian War"
+description = "1935-1936 war between Italy and Ethiopia"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q170850"
+label = "Anglo-Zanzibar War"
+description = "colonial war by the United Kingdom in East-Africa"
+category = "wars"
+
+[[events]]
+qid = "Q356920"
+label = "War of the Golden Stool"
+description = "final war of the Anglo-Ashanti wars"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q476855"
+label = "Mau Mau rebellion"
+description = "an armed anti-colonial insurgency in British Kenya (1952–1960) in which the Kenya Land and Freedom Army, primarily composed of Kikuyu, Meru, and Embu fighters, fought against British colonial authorities and African loyalists"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q200790"
+label = "Algerian War"
+description = "war between France and the Algerian independence movement from 1954 to 1962"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1773926"
+label = "Congo Crisis"
+description = "1960–1965 war fought in the Congo"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1780216"
+label = "Angolan War of Independence"
+description = "conflict in Angola between 1961 and 1975"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q387647"
+label = "Year of Africa"
+description = "1960, year of the independence of 17 African countries"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q829875"
+label = "Nigerian Civil War"
+description = "violent conflict within Nigeria"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q191703"
+label = "Organisation of African Unity"
+description = "international organization"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+note = "organisation; date = founding 1963"
+
+[[events]]
+qid = "Q1798567"
+label = "1985 Mexico City earthquake"
+description = "September 19th, 1985 earthquake in Mexico City, Mexico"
+category = "disasters"
+
+[[events]]
+qid = "Q191282"
+label = "First Opium War"
+description = "war between Great Britain and China in the 19th century"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q192408"
+label = "Taiping Rebellion"
+description = "Qing Dynasty era rebellion (1851–1864)"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q418151"
+label = "Second Opium War"
+description = "1856–1860 war between British–French forces and China"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q178687"
+label = "First Sino-Japanese War"
+description = "1894–1895 war between the Qing dynasty and the Empire of Japan over influence in Joseon, fought chiefly in Joseon"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q150229"
+label = "Boxer Rebellion"
+description = "anti-imperialist uprising which took place in China 1899-1901"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q159950"
+label = "Russo-Japanese War"
+description = "conflict between the Russian and Japanese empires from 1904 to 1905"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q208127"
+label = "Battle of Tsushima"
+description = "major naval battle between Russia and Japan during the Russo-Japanese War"
+category = "wars"
+
+[[events]]
+qid = "Q190517"
+label = "Xinhai Revolution"
+description = "revolution in China that overthrew the Qing dynasty and established the Republic of China"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q279790"
+label = "May Fourth Movement"
+description = "Chinese cultural and political movement beginning with protests on 4 May 1919 in Beijing"
+category = "social"
+
+[[events]]
+qid = "Q46333"
+label = "Long March"
+description = "1934–1935 military campaign undertaken by the Chinese Red Army"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q242099"
+label = "Mukden incident"
+description = "dynamite explosion on railway line near Mukden (Shenyang) in 1931"
+category = "politics"
+
+[[events]]
+qid = "Q1332160"
+label = "Indonesian National Revolution"
+description = "armed conflict and diplomatic struggle between Indonesia and the Dutch Empire"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q422082"
+label = "Philippine Revolution"
+description = "1896–1898 conflict against Spanish colonial authorities"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q604897"
+label = "Battle of Dien Bien Phu"
+description = "The decisive battle of the First Indochina War"
+category = "wars"
+
+[[events]]
+qid = "Q8663"
+label = "Korean War"
+description = "war between North and South Korea, 1950–1953"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q82542"
+label = "Tet Offensive"
+description = "1968 military campaign during the Vietnam War"
+category = "wars"
+
+[[events]]
+qid = "Q371394"
+label = "Bangladesh Liberation War"
+description = "conflict that led to the independence of the majority-Bengali country"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q82664"
+label = "Iran–Iraq War"
+description = "1980-1988 war between Iran and Iraq"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q37643"
+label = "Gulf War"
+description = "1990–1991 conflict between Iraq and a 42-country coalition"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q3591483"
+label = "1815 eruption of Mount Tambora"
+description = "catastrophic volcanic eruption in present-day Indonesia"
+category = "disasters"
+
+[[events]]
+qid = "Q462195"
+label = "1976 Tangshan earthquake"
+description = "earthquake that occurred in 1976 Tangshan, Hebei, China"
+category = "disasters"
+
+[[events]]
+qid = "Q31191031"
+label = "1991 eruption of Mount Pinatubo"
+description = "volcanic eruption in the Philippines in 1991"
+category = "disasters"
+
+[[events]]
+qid = "Q152033"
+label = "2008 Sichuan earthquake"
+description = "earthquake in China"
+category = "disasters"
+
+[[events]]
+qid = "Q714320"
+label = "1999 Jiji earthquake"
+description = "earthquake in Chi-chi, Nantou, Taiwan"
+category = "disasters"
+
+[[events]]
+qid = "Q186050"
+label = "Green Revolution"
+description = "period of high agricultural technology transfer in the 1950s and 1960s"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+note = "check it is dated"
+
+[[events]]
+qid = "Q361"
+label = "World War I"
+description = "1914–1918 global conflict"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q190712"
+label = "First Battle of the Marne"
+description = "1914 First World War battle"
+category = "wars"
+
+[[events]]
+qid = "Q153858"
+label = "Battle of Tannenberg"
+description = "1914 battle between Russia and Germany"
+category = "wars"
+
+[[events]]
+qid = "Q130847"
+label = "Battle of Verdun"
+description = "1916 battle on the Western Front during the First World War"
+category = "wars"
+
+[[events]]
+qid = "Q156554"
+label = "Battle of Jutland"
+description = "1916 naval battle during World War I"
+category = "wars"
+
+[[events]]
+qid = "Q221967"
+label = "Brusilov Offensive"
+description = "1916 battle on the Eastern Front during World War I"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q426227"
+label = "Third Battle of Ypres"
+description = "Battle in the First World War"
+category = "wars"
+
+[[events]]
+qid = "Q1130507"
+label = "Hundred Days Offensive"
+description = "1918 military campaign during World War I"
+category = "wars"
+
+[[events]]
+qid = "Q253224"
+label = "Armistice of Compiègne"
+description = "armistice during First World War between Allies and Germany"
+category = "politics"
+
+[[events]]
+qid = "Q8736"
+label = "Treaty of Versailles"
+description = "most important of the peace treaties of the First World War which ended the state of war between Germany and the Allied Powers"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q239060"
+label = "Arab Revolt"
+description = "uprising against the ruling Ottoman Turks during World War I"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q362"
+label = "World War II"
+description = "1939–1945 global conflict"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q150812"
+label = "1939 Invasion of Poland"
+description = "German, Soviet, and Slovak attack on and takeover of Poland that marked the start of World War II"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q154720"
+label = "Battle of Britain"
+description = "air battle waged between German and British air forces in 1940"
+category = "wars"
+
+[[events]]
+qid = "Q52418"
+label = "Attack on Pearl Harbor"
+description = "1941 Japanese surprise attack on the U.S"
+category = "wars"
+
+[[events]]
+qid = "Q173034"
+label = "Battle of Midway"
+description = "1942 World War II naval battle"
+category = "wars"
+
+[[events]]
+qid = "Q153376"
+label = "Second Battle of El Alamein"
+description = "1942 major turning point in the Western Desert Campaign of the Second World War"
+category = "wars"
+
+[[events]]
+qid = "Q130861"
+label = "Battle of Kursk"
+description = "World War II battle that took place in 1943"
+category = "wars"
+
+[[events]]
+qid = "Q16470"
+label = "Normandy landings"
+description = "1944 landing operations of the Allied invasion of Normandy"
+category = "wars"
+
+[[events]]
+qid = "Q383614"
+label = "Battle of Kohima"
+description = "1944 battle around Kohima, Nagaland, India"
+category = "wars"
+
+[[events]]
+qid = "Q192660"
+label = "Battle of Okinawa"
+description = "1945 major battle of the Pacific War"
+category = "wars"
+
+[[events]]
+qid = "Q488"
+label = "atomic bombings of Hiroshima and Nagasaki"
+description = "1945 use of nuclear weapons against Japan in World War II"
+category = "wars"
+notice = true
+
+[[events]]
+qid = "Q151860"
+label = "Siege of Leningrad"
+description = "8 September 1941 – 27 January 1944 blockade of Leningrad by the Axis"
+category = "wars"
+notice = true
+
+[[events]]
+qid = "Q217145"
+label = "Guadalcanal campaign"
+description = "1942-1943 series of battles fought on and around Guadalcanal as part of World War II"
+category = "wars"
+
+[[events]]
+qid = "Q207165"
+label = "Battle of the Coral Sea"
+description = "1942 major naval battle in the Pacific Theater of World War II"
+category = "wars"
+
+[[events]]
+qid = "Q2299343"
+label = "Kokoda Track campaign"
+description = "part of the Pacific War of World War II"
+category = "wars"
+
+[[events]]
+qid = "Q696557"
+label = "Bombing of Darwin"
+description = "Japanese attack on Darwin, Australia during World War II"
+category = "wars"
+
+[[events]]
+qid = "Q161227"
+label = "Yalta Conference"
+description = "1945 WWII Allied discussion of post-war reorganization"
+category = "politics"
+
+[[events]]
+qid = "Q6540361"
+label = "surrender of Japan"
+description = "end of World War II, 2 September 1945"
+category = "politics"
+
+[[events]]
+qid = "Q151349"
+label = "Berlin Blockade"
+description = "blockade on Berlin imposed by the USSR from 1948 to 1949"
+category = "politics"
+
+[[events]]
+qid = "Q164348"
+label = "Hungarian Revolution of 1956"
+description = "1956 revolution in Hungary"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q162401"
+label = "Prague Spring"
+description = "period of liberalisation in Czechoslovakia from 5 January to 21 August 1968"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q108529701"
+label = "construction of the Berlin Wall"
+description = "event on August 3, 1961, where the German Democratic Republic built the Berlin Wall"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q5167679"
+label = "dissolution of the Soviet Union"
+description = "process leading to the late-1991 breakup of the USSR"
+category = "politics"
+
+[[events]]
+qid = "Q182817"
+label = "Velvet Revolution"
+description = "democratization process in Czechoslovakia in 1989"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q11146"
+label = "Maastricht Treaty"
+description = "Founding treaty of the European Union, signed in 1992 and effective from 1993"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q33761"
+label = "Arab Spring"
+description = "protests and revolutions in the Arab world in the 2010s"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q46959"
+label = "Tunisian revolution"
+description = "intensive campaign of civil resistance in Tunisia"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1932"
+label = "space race"
+description = "competition to explore space between USA and USSR"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q190555"
+label = "Sputnik 2"
+description = "Soviet artificial satellite that took the dog Laika to the space"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q49901"
+label = "Explorer 1"
+description = "first satellite of the United States"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1159927"
+label = "Luna 2"
+description = "first spacecraft to reach the surface of the Moon"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q942814"
+label = "Luna 3"
+description = "lunar probe, first-ever mission to photograph the far side of the Moon"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q623903"
+label = "Mercury-Redstone 3"
+description = "first United States human spaceflight, on May 5, 1961"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q498533"
+label = "Mercury-Atlas 6"
+description = "first American orbital spaceflight"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q722791"
+label = "Voskhod 2"
+description = "Soviet crewed spacecraft"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q747769"
+label = "Gemini 4"
+description = "second crewed space flight in NASA's Project Gemini"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1159933"
+label = "Luna 9"
+description = "lander in the Soviet Union's Luna programme"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q184201"
+label = "Apollo 8"
+description = "second crewed flight of the United States Apollo program"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q182252"
+label = "Apollo 13"
+description = "failed Moon landing and seventh crewed flight of the United States Apollo program"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q211761"
+label = "Salyut 1"
+description = "first space station launched by the Soviet Union"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q190776"
+label = "Skylab"
+description = "space station launched and operated by NASA"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q217634"
+label = "Voyager 1"
+description = "1993 live EP by British group The Verve"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q922668"
+label = "Mir"
+description = "urban-type settlement in Belarus"
+category = "space"
+
+[[events]]
+qid = "Q2513"
+label = "Hubble Space Telescope"
+description = "NASA and ESA space telescope (launched 1990)"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q25271"
+label = "International Space Station"
+description = "modular space station in low Earth orbit"
+category = "space"
+
+[[events]]
+qid = "Q378417"
+label = "Shenzhou 5"
+description = "first human spaceflight mission of the Chinese space program"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q49011"
+label = "Chandrayaan-1"
+description = "India's first lunar exploration mission"
+category = "space"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q3537645"
+label = "transit of Venus, 1769"
+description = "transit of Venus across the Sun visible from Earth in 1769"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+note = "check item is the event"
+
+[[events]]
+qid = "Q154844"
+label = "Michelson–Morley experiment"
+description = "attempt to detect the relative motion of matter through the stationary luminiferous aether"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q65041294"
+label = "Eddington experiment"
+description = "1919 observational test which confirmed Einstein's theory of general relativity"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q127050"
+label = "Manhattan Project"
+description = "World War II American R&D program that produced the first nuclear weapons"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q192446"
+label = "Human Genome Project"
+description = "research program for sequencing the human genome"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q48584"
+label = "Rosetta Stone"
+description = "ancient Egyptian stele with inscriptions in three writing systems"
+category = "science"
+# no coordinates on Wikidata: will be unmapped
+note = "object; check a discovery date exists"
+
+[[events]]
+qid = "Q217043"
+label = "Olduvai Gorge"
+description = "archaeological site in Tanzania"
+category = "science"
+note = "site; skip unless an event"
+
+[[events]]
+qid = "Q375044"
+label = "Stockton and Darlington Railway"
+description = "English railway company, 1825 to 1863"
+category = "inventions"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2144114"
+label = "Rainhill Trials"
+description = "locomotive motive power competition (1829)"
+category = "inventions"
+
+[[events]]
+qid = "Q2395922"
+label = "transatlantic telegraph cable"
+description = "undersea cable"
+category = "inventions"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q243"
+label = "Eiffel Tower"
+description = "tower located on the Champ de Mars in Paris, France"
+category = "inventions"
+
+[[events]]
+qid = "Q44440"
+label = "Golden Gate Bridge"
+description = "suspension bridge on the San Francisco Bay"
+category = "inventions"
+
+[[events]]
+qid = "Q58767"
+label = "Trans-Siberian railway"
+description = "railway line between Moscow, the Russian Far East and the Sea of Japan"
+category = "inventions"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q172822"
+label = "Hoover Dam"
+description = "hydroelectric dam on the Colorado River, United States"
+category = "inventions"
+
+[[events]]
+qid = "Q12514"
+label = "Three Gorges Dam"
+description = "hydroelectric dam that spans the Yangtze River by the town of Sandouping, China"
+category = "inventions"
+
+[[events]]
+qid = "Q10257"
+label = "Channel Tunnel"
+description = "rail tunnel beneath the English Channel between France and Great Britain"
+category = "inventions"
+
+[[events]]
+qid = "Q12495"
+label = "Burj Khalifa"
+description = "skyscraper in Dubai, United Arab Emirates"
+category = "inventions"
+
+[[events]]
+qid = "Q8429"
+label = "1968 Summer Olympics"
+description = "Games of the XIX Olympiad, in Mexico City, Mexico"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q8470"
+label = "1988 Summer Olympics"
+description = "Games of the XXIV Olympiad, in Seoul, South Korea"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q8567"
+label = "2008 Summer Olympics"
+description = "Games of the XXIX Olympiad, in Beijing, China"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q176883"
+label = "2010 FIFA World Cup"
+description = "19th FIFA World Cup, held in South Africa"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q132515"
+label = "1950 FIFA World Cup"
+description = "4th FIFA World Cup, held in Brazil"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1119956"
+label = "Expo '70"
+description = "1970 World's fair held in Osaka, Japan"
+category = "art"
+
+[[events]]
+qid = "Q991162"
+label = "Woodstock"
+description = "city in McHenry County, Illinois, United States"
+category = "art"
+
+[[events]]
+qid = "Q2663784"
+label = "Festival of Britain"
+description = "national exhibition in the United Kingdom, 1951"
+category = "art"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q825865"
+label = "Pan-African Congress"
+description = "series of meetings to address the issues facing Africa as a result of European colonization of most of the continent"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+note = "check which congress"
+
+[[events]]
+qid = "Q45178"
+label = "Sydney Opera House"
+description = "multi-venue performing arts centre in Sydney, New South Wales, Australia"
+category = "art"
+
+[[events]]
+qid = "Q205751"
+label = "Venice Biennale"
+description = "biennial art exhibit in Venice, Italy"
+category = "art"
+note = "check founding date"
+
+[[events]]
+qid = "Q184332"
+label = "First Council of Ephesus"
+description = "ecumenical council in Ephesus in June–July 431, convened by Emperor Theodosius II"
+category = "religion"
+
+[[events]]
+qid = "Q187201"
+label = "Second Council of Nicaea"
+description = "ecumenical council of the Eastern Orthodox Church and the Catholic Church (787 AD)"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q154001"
+label = "Council of Constance"
+description = "Catholic ecumenical council (1414–1418) held in Constance that ended the Western Schism and condemned Jan Hus"
+category = "religion"
+
+[[events]]
+qid = "Q154577"
+label = "Peace of Augsburg"
+description = "1555 peace treaty"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1233121"
+label = "Pilgrimage of Grace"
+description = "1536 uprising against Henry VIII in England"
+category = "religion"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1225170"
+label = "Magellan-Elcano expedition"
+description = "16th-century Spanish maritime expedition"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2881842"
+label = "second voyage of James Cook"
+description = "exploration voyage from 1772 to 1775"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2750283"
+label = "third voyage of James Cook"
+description = "Royal Navy exploration voyage to the North Pacific from 1776 to 1780"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q589331"
+label = "Burke and Wills expedition"
+description = "Australian exploration expedition in 1860–61 led by Robert O'Hara Burke and William John Wills"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q66666935"
+label = "Kon-Tiki expedition"
+description = "research expedition by Thor Heyerdahl"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q975593"
+label = "British Antarctic Expedition (1907–1909)"
+description = "Antarctic expedition"
+category = "exploration"
+
+[[events]]
+qid = "Q973919"
+label = "Terra Nova Expedition"
+description = "Antarctic research expedition (1910–1913)"
+category = "exploration"
+
+[[events]]
+qid = "Q1964751"
+label = "Nansen's Fram expedition (1893–1896)"
+description = "1893–1896 attempt by Fridtjof Nansen to reach the North Pole"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+note = "check which Fram expedition"
+
+[[events]]
+qid = "Q695566"
+label = "Panic of 1873"
+description = "financial crisis"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q844449"
+label = "Panic of 1907"
+description = "three-week financial crisis in the United States"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q695052"
+label = "hyperinflation in the Weimar Republic"
+description = "occurrence of hyperinflation in early 20th century Germany"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q316817"
+label = "1973 oil crisis"
+description = "1973 petroleum shortage"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q80880"
+label = "1997 Asian financial crisis"
+description = "financial crisis in many East/Southeast Asian countries starting in 1997"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q896666"
+label = "2007–2008 financial crisis"
+description = "global financial crisis triggered by bursting of the United States housing bubble and the devaluation of housing-related securities"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q4576"
+label = "Marshall Plan"
+description = "American initiative for foreign aid to Western Europe following World War II"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q194284"
+label = "General Agreement on Tariffs and Trade"
+description = "multilateral agreement regulating international trade"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q181574"
+label = "North American Free Trade Agreement"
+description = "trade bloc"
+category = "economy"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q4825132"
+label = "1967 Australian referendum (Aboriginals)"
+description = "Successful proposal to give the Commonwealth power to make special laws for Aboriginal people and to count them for the purposes of the Constitution"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1501525"
+label = "Mabo v Queensland (No 2)"
+description = "legal case heard in the High Court of Australia in 1992"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q538790"
+label = "Freedom Riders"
+description = "U.S. activists who rode interstate buses in interracial groups to show the continuing prevalence of segregation"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+why = "the event is labelled Freedom Riders; first match was a film"
+
+[[events]]
+qid = "Q1061891"
+label = "Selma to Montgomery marches"
+description = "1965 march for African-American citizens to exercise their constitutional right to vote"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q12444025"
+label = "Indian independence movement"
+description = "Indian national movement seeking to end British rule (1857–1947)"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+note = "check dated"
+
+[[events]]
+qid = "Q1992677"
+label = "Quit India Movement"
+description = "political and social movement in British India during World War II"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1182666"
+label = "Defiance Campaign"
+description = "1951 anti-apartheid initiative by the African National Congress"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1639868"
+label = "Rivonia Trial"
+description = "South Africa trial which imprisoned Nelson Mandela"
+category = "social"
+
+[[events]]
+qid = "Q1274389"
+label = "People Power Revolution"
+description = "series of popular demonstrations in the Philippines in 1986 that overthrew Ferdinand Marcos"
+category = "social"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q1545405"
+label = "New Zealand Wars"
+description = "1845–1872 armed conflicts in New Zealand"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q2888589"
+label = "Battle of Gate Pa"
+description = "1864 battle"
+category = "wars"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q722402"
+label = "1931 Hawke's Bay earthquake"
+description = "earthquake"
+category = "disasters"
+
+[[events]]
+qid = "Q151850"
+label = "February 2011 Christchurch earthquake"
+description = "February 2011 earthquake in Christchurch, New Zealand"
+category = "disasters"
+
+[[events]]
+qid = "Q838278"
+label = "Black Saturday bushfires"
+description = "bushfires that occurred in February 2009 in Victoria, Australia"
+category = "disasters"
+
+[[events]]
+qid = "Q569545"
+label = "Operation Crossroads"
+description = "pair of nuclear weapon tests conducted by the United States at Bikini Atoll in mid-1946"
+category = "science"
+
+[[events]]
+qid = "Q10931943"
+label = "Overthrow of the Hawaiian Kingdom"
+description = "overthrow of government"
+category = "politics"
+# no coordinates on Wikidata: will be unmapped
+
+[[events]]
+qid = "Q794210"
+label = "Aztec Triple Alliance"
+description = "last confederation of indigenous states on the Valley of Mexico"
+category = "empires"
+note = "check founding date"
+
+[[events]]
+qid = "Q2339983"
+label = "Battle of the Maule"
+description = "1471 battle between the Mapuche and Inca Empire"
+category = "wars"
+note = "check exists"
+
+[[events]]
+qid = "Q582948"
+label = "Norse colonization of North America"
+description = "viking settlement begun in the 10th century"
+category = "exploration"
+# no coordinates on Wikidata: will be unmapped
+note = "check dated"
+
+[[events]]
+qid = "Q28231691"
+label = "Campanian Ignimbrite eruption"
+description = "VEI 7 Volcanic eruption around 40,000 years BP"
+category = "disasters"
+
+[[events]]
+qid = "Q2745099"
+label = "Oruanui eruption"
+description = "world's most recent supereruption, of Taupo Volcano, New Zealand"
+category = "disasters"

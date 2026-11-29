@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import importer
-from app.models import Event, EventLocation, Source
+from app.models import Event, EventImage, EventLocation, Source
 
 SEED = json.loads(importer.SEED.read_text())
 
@@ -27,6 +27,8 @@ def test_import_matches_seed(db: Session) -> None:
     assert events == len(SEED["events"])
     assert locations == sum(len(e["locations"]) for e in SEED["events"])
     assert sources == sum(len(e["sources"]) for e in SEED["events"])
+    images = db.scalar(select(func.count()).select_from(EventImage)) or 0
+    assert images == sum(len(e["images"]) for e in SEED["events"])
 
 
 def test_reimport_is_idempotent(session_factory: sessionmaker[Session]) -> None:

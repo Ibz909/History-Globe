@@ -60,7 +60,10 @@ def write_report(
     duplicates: list[str],
     redirects: dict[str, str],
     generated: str,
+    image_rejections: list[dict[str, str]] | None = None,
+    images_found: int = 0,
 ) -> None:
+    image_rejections = image_rejections or []
     cov = coverage(records)
     cont_period: Counter[tuple[str, str]] = Counter(
         (r["continent"] or "unknown", r["period"]) for r in records
@@ -68,7 +71,11 @@ def write_report(
     cont_cat: Counter[tuple[str, str]] = Counter(
         (r["continent"] or "unknown", r["category"]) for r in records
     )
-    rows = CONTINENTS + (["unknown"] if cov["continent"]["unknown"] else [])
+    rows = (
+        CONTINENTS
+        + (["Antarctica"] if cov["continent"]["Antarctica"] else [])
+        + (["unknown"] if cov["continent"]["unknown"] else [])
+    )
     lines = [
         "# Seed dataset report",
         "",
@@ -89,6 +96,9 @@ def write_report(
         f"{sum(r['start']['approximate'] for r in records)}",
         f"- Without coordinates (unmapped): {sum(not r['locations'] for r in records)}",
         f"- With a content notice: {sum(r['content_notice'] for r in records)}",
+        f"- Images: {sum(bool(r['images']) for r in records)} kept of {images_found} found on "
+        f"Wikidata ({len(image_rejections)} rejected by the licence policy or missing); "
+        f"{sum(1 for r in records for i in r['images'] if i['share_alike'])} are CC BY-SA",
         "",
         "## Continent by period",
         *_table(rows, PERIODS, cont_period),
@@ -135,6 +145,9 @@ def write_report(
         "",
         f"### Unmapped (no coordinates on Wikidata) ({sum(not r['locations'] for r in records)})",
         *[f"- {r['id']} {r['title']}" for r in records if not r["locations"]],
+        "",
+        f"### Images not used ({len(image_rejections)})",
+        *[f"- {x['qid']} `{x['file']}`: {x['reason']}" for x in image_rejections],
         "",
         f"### Rejected ({len(rejected)})",
         *[f"- {x['qid']} {x['label']}: {x['reason']}" for x in rejected],

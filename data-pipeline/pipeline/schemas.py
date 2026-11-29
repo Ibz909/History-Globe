@@ -120,6 +120,33 @@ class Source(Strict):
     retrieved: str | None = None
 
 
+class Image(Strict):
+    """A Wikimedia Commons image whose licence passed the policy in pipeline/commons.py."""
+
+    file: str = Field(pattern=r"^File:")
+    page_url: str = Field(pattern=r"^https://commons\.wikimedia\.org/")
+    thumb_url: str = Field(pattern=r"^https://(upload|thumb)\.wikimedia\.org/[^?]+$")
+    width: int = Field(ge=0)
+    height: int = Field(ge=0)
+    creator: str = Field(min_length=1)
+    credit: str
+    licence: str = Field(min_length=1)
+    licence_code: str
+    licence_url: str | None
+    public_domain: bool
+    share_alike: bool
+    attribution_required: bool
+    restrictions: str
+    description: str
+    retrieved: str
+
+    @model_validator(mode="after")
+    def licence_is_usable(self) -> Image:
+        if not self.public_domain and not self.licence_url:
+            raise ValueError("a non-PD image needs a licence URL")
+        return self
+
+
 class Event(Strict):
     id: str
     wikidata_id: str
@@ -147,6 +174,7 @@ class Event(Strict):
     participants: list[Linked]
     related: list[Related]
     content_notice: bool
+    images: list[Image]
     sources: list[Source] = Field(min_length=1)
     licence: Literal["CC0-1.0"]
     status: Status

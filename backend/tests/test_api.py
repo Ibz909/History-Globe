@@ -221,3 +221,64 @@ def test_production_requires_verified_only() -> None:
     with pytest.raises(ValueError):
         Settings(environment="production", visible_statuses=["imported", "verified"])
     Settings(environment="production", visible_statuses=["verified"])
+
+
+# --- images (Phase 8a) ------------------------------------------------------------------------
+
+
+def test_event_images_carry_their_credit(client: TestClient) -> None:
+    with_image = [e for e in SEED if e["images"]]
+    assert with_image, "the seed should contain licensed images"
+    for e in with_image[:25]:
+        body = client.get(f"/api/v1/events/{e['id']}").json()
+        assert len(body["images"]) == len(e["images"])
+        img = body["images"][0]
+        assert img["creator"] and img["licence"]
+        assert img["thumb_url"].startswith(
+            ("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")
+        )
+        assert "?" not in img["thumb_url"]  # tracking parameters stripped
+        assert img["public_domain"] or img["licence_url"]
+        assert img["page_url"].startswith("https://commons.wikimedia.org/")
+
+
+def test_database_refuses_unlicensed_or_foreign_images(db) -> None:  # type: ignore[no-untyped-def]
+    import datetime as dt
+
+    import sqlalchemy.exc
+
+    from app.models import EventImage
+
+    base = dict(
+        event_id=SEED[0]["id"],
+        position=9,
+        file="File:X.jpg",
+        page_url="https://commons.wikimedia.org/wiki/File:X.jpg",
+        width=1,
+        height=1,
+        creator="A",
+        credit="",
+        licence="CC BY 4.0",
+        licence_code="cc-by-4.0",
+        share_alike=False,
+        attribution_required=True,
+        restrictions="",
+        description="",
+        retrieved=dt.datetime.now(dt.UTC),
+    )
+    for bad in (
+        {
+            "thumb_url": "https://example.com/x.jpg",
+            "licence_url": "https://x",
+            "public_domain": False,
+        },
+        {
+            "thumb_url": "https://upload.wikimedia.org/x.jpg",
+            "licence_url": None,
+            "public_domain": False,
+        },
+    ):
+        db.add(EventImage(**base, **bad))
+        with pytest.raises(sqlalchemy.exc.IntegrityError):
+            db.flush()
+        db.rollback()

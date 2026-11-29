@@ -21,7 +21,26 @@ from pipeline.paths import CANDIDATES, MANIFEST, RAW_WIKIDATA
 from wikidata.client import WikidataClient
 
 # Descriptions that suggest a label match picked the wrong kind of item.
-SUSPECT = ("video game", "scientific article", "album", "painting", "family name", "film", "song")
+SUSPECT = (
+    "video game",
+    "arcade",
+    "scientific article",
+    "scholarly article",
+    "album",
+    "painting",
+    "print in",
+    "commemorative coin",
+    "episode",
+    "family name",
+    "film",
+    "song",
+    "novel",
+)
+
+
+def _suspect(hit: dict[str, Any]) -> bool:
+    description = (hit.get("description") or "").casefold()
+    return any(word in description for word in SUSPECT)
 
 
 def _norm(text: str) -> str:
@@ -42,7 +61,11 @@ def _search_cached(client: WikidataClient, text: str) -> list[dict[str, Any]]:
 def pick(hits: list[dict[str, Any]], text: str) -> dict[str, Any] | None:
     """Exact label match first, then an alias match; never a disambiguation page."""
     want = _norm(text)
-    usable = [h for h in hits if "disambiguation" not in (h.get("description") or "").casefold()]
+    usable = [
+        h
+        for h in hits
+        if "disambiguation" not in (h.get("description") or "").casefold() and not _suspect(h)
+    ]
     for hit in usable:
         if _norm(hit.get("label") or "") == want:
             return hit
@@ -99,7 +122,7 @@ def main() -> int:
         claims = entities.get(qid, {}).get("claims", {})
         has_date = any(p in claims for p in DATE_PROPS)
         has_coords = "P625" in claims
-        if any(w in (hit.get("description") or "").casefold() for w in SUSPECT):
+        if _suspect(hit):
             problems.append(f"{qid} '{hit.get('label')}' description looks like a non-event")
         if not has_date:
             problems.append(f"{qid} '{hit.get('label')}' has no supported date property")

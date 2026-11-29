@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import time
 from collections.abc import Callable
@@ -22,9 +23,17 @@ import httpx
 
 USER_AGENT = "HistoryGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29"
 API_URL = "https://www.wikidata.org/w/api.php"
+COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php"
+# Commons file metadata we read for licensing and attribution (SPEC §8).
+EXTMETADATA = (
+    "LicenseShortName|License|LicenseUrl|Artist|Credit|AttributionRequired|Restrictions|"
+    "ImageDescription|ObjectName|UsageTerms|Copyrighted"
+)
 MIN_INTERVAL_S = 1.0
 MAX_ATTEMPTS = 5
 BATCH = 50  # wbgetentities limit
+# API error codes that mean "busy, try later" rather than "your request is wrong".
+RETRYABLE_API_ERRORS = {"maxlag", "cirrussearch-too-busy-error", "ratelimited"}
 
 
 class WikidataError(RuntimeError):
@@ -62,7 +71,7 @@ class WikidataClient:
         self._http.close()
 
     # -- HTTP -------------------------------------------------------------------------------
-    def _get(self, params: dict[str, str]) -> dict[str, Any]:
+    def _get(self, params: dict[str, str], url: str = API_URL) -> dict[str, Any]:
         params = {**params, "format": "json", "maxlag": "5"}
         for attempt in range(1, MAX_ATTEMPTS + 1):
             wait = self._last + MIN_INTERVAL_S - time.monotonic()
@@ -70,7 +79,7 @@ class WikidataClient:
                 self._sleep(wait)
             retry_after: float | None = None
             try:
-                response = self._http.get(API_URL, params=params)
+                response = self._http.get(url, params=params)
                 self.requests += 1
                 self._last = time.monotonic()
                 if response.status_code == 429 or response.status_code >= 500:
@@ -79,15 +88,15 @@ class WikidataClient:
                 response.raise_for_status()
                 data: dict[str, Any] = response.json()
                 error = data.get("error")
-                if error and error.get("code") == "maxlag":
+                if error and error.get("code") in RETRYABLE_API_ERRORS:
                     retry_after = _retry_after(response) or 5.0
-                    raise WikidataError("maxlag")
+                    raise WikidataError(f"busy: {error.get('code')}")
                 if error:
                     raise WikidataError(f"API error: {error}")  # not retryable
                 return data
             except (httpx.TransportError, WikidataError) as exc:
                 retryable = isinstance(exc, httpx.TransportError) or str(exc).startswith(
-                    ("HTTP", "maxlag")
+                    ("HTTP", "busy")
                 )
                 if not retryable or attempt == MAX_ATTEMPTS:
                     raise
@@ -179,6 +188,67 @@ class WikidataClient:
             for qid, e in fetched.entities.items()
             if (label := e.get("labels", {}).get("en", {}).get("value"))
         }
+
+    def commons_imageinfo(
+        self, files: list[str], width: int = 960, *, refresh: bool = False
+    ) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+        """Commons imageinfo (thumbnail + licence metadata) per file name, cached on disk.
+
+        Returns ({file: imageinfo}, {file: retrieved}); missing files are absent.
+        """
+        info: dict[str, dict[str, Any]] = {}
+        retrieved: dict[str, str] = {}
+        todo: list[str] = []
+        for name in dict.fromkeys(files):
+            path = self._commons_path(name)
+            if path and path.exists() and not refresh:
+                cached = json.loads(path.read_text(encoding="utf-8"))
+                if cached.get("imageinfo"):
+                    info[name] = cached["imageinfo"]
+                    retrieved[name] = cached["retrieved"]
+            else:
+                todo.append(name)
+        for i in range(0, len(todo), BATCH):
+            batch = todo[i : i + BATCH]
+            data = self._get(
+                {
+                    "action": "query",
+                    "titles": "|".join(f"File:{n}" for n in batch),
+                    "prop": "imageinfo",
+                    "iiprop": "url|size|extmetadata",
+                    "iiurlwidth": str(width),
+                    "iiextmetadatafilter": EXTMETADATA,
+                    "iiextmetadatalanguage": "en",
+                    "formatversion": "2",
+                },
+                url=COMMONS_API_URL,
+            )
+            now = dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
+            by_title = {
+                page.get("title", ""): page for page in data.get("query", {}).get("pages", [])
+            }
+            normalized = {n["from"]: n["to"] for n in data.get("query", {}).get("normalized", [])}
+            for name in batch:
+                title = normalized.get(f"File:{name}", f"File:{name}")
+                page = by_title.get(title, {})
+                ii = (page.get("imageinfo") or [None])[0]
+                path = self._commons_path(name)
+                if path:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(
+                        json.dumps({"retrieved": now, "imageinfo": ii}, ensure_ascii=False),
+                        encoding="utf-8",
+                    )
+                if ii:
+                    info[name] = ii
+                    retrieved[name] = now
+        return info, retrieved
+
+    def _commons_path(self, name: str) -> Path | None:
+        if not self._cache:
+            return None
+        digest = hashlib.sha1(name.encode("utf-8")).hexdigest()
+        return self._cache.parent / "commons" / "imageinfo" / f"{digest}.json"
 
     def search(self, text: str, limit: int = 5) -> list[dict[str, Any]]:
         """Label search (used only to resolve curated names to QIDs)."""

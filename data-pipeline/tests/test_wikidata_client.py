@@ -100,3 +100,19 @@ def test_cache_is_per_field_set(tmp_path: Path) -> None:
     client.entities(["Q1"], props="labels")
     client.entities(["Q1"], props="claims")
     assert calls["n"] == 2  # a labels-only copy must not answer a claims request
+
+
+def test_search_busy_error_is_retried() -> None:
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(
+                200, json={"error": {"code": "cirrussearch-too-busy-error", "info": "busy"}}
+            )
+        return httpx.Response(200, json={"search": [{"id": "Q1"}]})
+
+    client, sleeps = _client(handler)
+    assert client.search("x") == [{"id": "Q1"}]
+    assert calls["n"] == 2 and sleeps
