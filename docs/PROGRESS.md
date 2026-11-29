@@ -1,5 +1,48 @@
 # Progress
 
+## Phase 7 — Timeline + playback (MVP) ✅ built, awaiting approval — 2026-11-29
+Branch `feat/phase-7-timeline` (stacked on `feat/phase-6-map-data`). PRs #1–#6 are unmerged; nothing
+is merged into `main`.
+
+### Done
+- **Zoomable timeline:** wheel, buttons and keys to zoom and pan; opens on 3000 BCE – today;
+  "+N earlier/later" jumps; adaptive ticks on round historical years (never year 0); multi-year
+  events as bars; selection marked; period bands.
+- **Range selection on the timeline:** drag across the track or move the two keyboard sliders
+  (spoken as "500 BCE"). It writes the same URL `from`/`to` as the filter panel, and the chip and
+  count update with it.
+- **Playback:** play/pause, restart, step back/forward, speed (½×–4×), During period / Cumulative,
+  and a step readout with its event count. It runs over the chosen range or the visible span, in
+  round steps (… "200 BCE – 1 BCE" → "1 CE – 199 CE" → "200 CE – 399 CE"). Data is filtered
+  client-side with no requests per step; any filter change stops it.
+- **Mobile:** compact timeline with step/play/readout; mode and speed in the expanded sheet; 44 px
+  targets.
+
+### Validation (all run 2026-11-29)
+| Check | Result |
+|---|---|
+| Frontend | Vitest **105/105**: ticks (no year 0 across 64 zoom/position combos, round historical labels, single-year zoom, grouped deep time), view maths, playback steps (round years, BCE → CE crossing, every year covered exactly once), modes (multi-year, cumulative, **client rule = API overlap rule on the real seed**), RTL for range handles (BCE spoken, keys, delayed commit) and playback controls. Typecheck and lint pass |
+| Backend / pipeline | unchanged; 43/43 and 30/30 |
+| Browser, desktop | step through 3000 BCE → "200 BCE – 1 BCE" (2 events) → "1 CE – 199 CE" (3) → "200 CE – 399 CE" (4); Cumulative at 399 CE = 22. **Both 22 and 4 equal counts computed from the seed.** Drag 995–1502 CE → URL, sliders, chip, 15 matches; slider key → 1020 CE; Haitian Revolution drawn as a bar; wheel zoom keeps 1800 CE under the cursor; "+2 earlier" → view to 73,297 BCE; console clean |
+| Browser, mobile 375×812 | compact controls (44 px), playback advances 1700 → 1710 CE, track with bars and dots |
+
+### Known issues and limitations
+- **Reduced motion:** Play stays available (user-started, pausable); stepping is the no-auto-advance
+  alternative. I did not test with a screen reader or real reduced-motion system settings; the logic
+  is unit-tested and the camera never moves during playback.
+- **Pinch-zoom on the timeline** isn't implemented; touch users zoom with the buttons. Mouse wheel and
+  trackpad gestures work.
+- Pointer-drag tests ran through the browser tool, which reports "page navigated" when the URL
+  updates; the results were confirmed from page state.
+- The timeline marks every event individually; very large datasets would need aggregation into
+  density bars (Phase 8+).
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Phase 7 approval, which completes the **MVP**. Then permission to merge PRs #1–#7 into `main`, then
+the Phase 8 plan (pages, collections, imagery).
+
+
 ## Phase 6 — Map + data ✅ approved 2026-11-29
 Branch `feat/phase-6-map-data` (stacked on `feat/phase-5-backend`). PRs #1–#5 are unmerged; nothing
 is merged into `main`.
@@ -41,8 +84,7 @@ is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Waiting for permission to merge PRs #1–#6 into `main` (in order). The Phase 7 plan has been
-presented.
+Phase 7 (see above).
 
 
 ## Phase 5 — Backend ✅ approved 2026-11-29

@@ -134,6 +134,18 @@ under every colour-vision deficiency, which is why the icon and label carry the 
   dates when sources differ, and related events with their relation (Part of, Includes, Came
   after, Followed by).
 
+## Timeline and playback (Phase 7)
+- **Layout, top to bottom:**
+  1. Controls row: restart, step back, play/pause (floating style), step forward; the serif readout
+     of the current step plus its event count; the mode toggle; the speed select; "Show whole
+     range"; on the right, the visible span and zoom buttons.
+  2. Period bands (uppercase, ink-muted).
+  3. The track: a bar lane on top, a dot lane below, the chosen range shaded in bronze-soft at 35%,
+     ink handles, and the playhead as an ink-bordered band. Events outside the current step are
+     dimmed to 25%.
+  4. The axis.
+- On mobile, the compact track has step/play/step and the readout; mode and speed sit in the sheet.
+
 ## Content rules shown in the UI
 - Prose that hasn't been written is shown as a labelled **Placeholder**, never as invented text.
 - Dates come from Wikidata at their own precision. The Julian calendar is noted for day-precise
