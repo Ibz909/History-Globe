@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 8a — Richer data (dataset + images) ✅ built, awaiting approval — 2026-11-29
+## Phase 8a — Richer data (dataset + images) ✅ approved — 2026-11-29
 Branch `feat/phase-8a-data` (stacked on `feat/phase-7-timeline`). PRs #1–#7 are unmerged; nothing is
 merged into `main`.
 
@@ -41,7 +41,7 @@ merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 8a approval, then Phase 8b (event and country pages, collections and journeys, supporting
+Approved by the owner 2026-11-29. Next: plan Phase 8b (event and country pages, collections and journeys, supporting
 pages). PRs #1–#8 are waiting for merge permission.
 
 
