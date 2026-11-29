@@ -51,3 +51,16 @@ export function overlapsRange(
 ): boolean {
   return start <= rangeEnd && (end ?? start) >= rangeStart;
 }
+
+/**
+ * Parse a year typed by a person ("500" + "BCE") into an astronomical year.
+ * Returns null for empty input; throws RangeError for anything that is not a whole year ≥ 1.
+ */
+export function parseYearInput(text: string, era: Era): AstronomicalYear | null {
+  const trimmed = text.trim().replace(/[,\s]/g, '');
+  if (trimmed === '') return null;
+  if (!/^\d{1,7}$/.test(trimmed)) throw new RangeError('Enter a whole year, e.g. 500');
+  const year = Number(trimmed);
+  if (year < 1) throw new RangeError('There is no year 0: use 1 BCE or 1 CE');
+  return fromHistorical({ year, era });
+}

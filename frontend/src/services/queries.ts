@@ -1,19 +1,26 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { EventFilters } from '../features/filters/filterUrlState';
 import { api } from './api';
 
 const STATIC = { staleTime: 5 * 60_000 }; // the API sends max-age=300 too
+// While new filter results load, keep showing the previous ones (no empty flash).
+const FILTERED = { ...STATIC, placeholderData: keepPreviousData };
 
 export const useMetadata = () =>
   useQuery({ queryKey: ['metadata'], queryFn: ({ signal }) => api.metadata(signal), ...STATIC });
 
-export const useEvents = () =>
-  useQuery({ queryKey: ['events'], queryFn: ({ signal }) => api.events(signal), ...STATIC });
-
-export const useEventPoints = () =>
+export const useEvents = (filters: EventFilters) =>
   useQuery({
-    queryKey: ['events', 'geojson'],
-    queryFn: ({ signal }) => api.eventPoints(signal),
-    ...STATIC,
+    queryKey: ['events', filters],
+    queryFn: ({ signal }) => api.events(filters, signal),
+    ...FILTERED,
+  });
+
+export const useEventPoints = (filters: EventFilters) =>
+  useQuery({
+    queryKey: ['events', 'geojson', filters],
+    queryFn: ({ signal }) => api.eventPoints(filters, signal),
+    ...FILTERED,
   });
 
 export const useEvent = (id: string | null) =>
@@ -24,10 +31,26 @@ export const useEvent = (id: string | null) =>
     ...STATIC,
   });
 
-export const useCountryEvents = (id: string | null) =>
+export const useRelated = (id: string | null) =>
   useQuery({
-    queryKey: ['country-events', id],
-    queryFn: ({ signal }) => api.countryEvents(id ?? '', signal),
+    queryKey: ['related', id],
+    queryFn: ({ signal }) => api.related(id ?? '', signal),
     enabled: id !== null,
+    ...STATIC,
+  });
+
+export const useCountryEvents = (id: string | null, filters: EventFilters) =>
+  useQuery({
+    queryKey: ['country-events', id, filters],
+    queryFn: ({ signal }) => api.countryEvents(id ?? '', filters, signal),
+    enabled: id !== null,
+    ...FILTERED,
+  });
+
+export const useSearch = (q: string) =>
+  useQuery({
+    queryKey: ['search', q],
+    queryFn: ({ signal }) => api.search(q, signal),
+    enabled: q.trim().length >= 2,
     ...STATIC,
   });

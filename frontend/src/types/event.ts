@@ -58,4 +58,7 @@ export interface HistoricalEvent {
   status?: string;
   historicalContext?: string[];
   wikipediaUrl?: string;
+  participants?: string[];
+  /** Other dates on record when sources disagree (dateDisputed). */
+  dateVariants?: HistoricalDate[];
 }

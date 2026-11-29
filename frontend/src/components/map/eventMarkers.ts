@@ -13,7 +13,7 @@ import {
   Waves,
 } from 'lucide';
 import type { FeatureCollection, Point } from 'geojson';
-import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
+import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { CATEGORIES } from '../../features/events/categories';
 import { MARKERS_BEFORE_LAYER, visibility } from './basemapStyle';
 
@@ -82,24 +82,77 @@ export function setEventData(map: MapLibreMap, data: FeatureCollection<Point> | 
   void map.getSource<GeoJSONSource>(EVENTS_SOURCE)?.setData(data ?? EMPTY);
 }
 
+/** Clusters dissolve above this zoom; selecting an event flies to EVENT_FOCUS_ZOOM (higher). */
+export const CLUSTER_MAX_ZOOM = 4;
+export const EVENT_FOCUS_ZOOM = 5;
+export const EVENT_CLUSTER_LAYER = 'event-clusters';
+export const EVENT_CLUSTER_COUNT_LAYER = 'event-cluster-count';
+
+const NOT_CLUSTER: FilterSpecification = ['!', ['has', 'point_count']];
+
+/**
+ * Event layers, below city and country labels (markers never hide labels). Nearby events
+ * cluster into numbered ink circles when zoomed out; single events show their category icon.
+ */
 export function addEventLayers(
   map: MapLibreMap,
   data: FeatureCollection<Point> | null,
-  ring: string,
+  colors: { ink: string; paper: string },
   visible: boolean,
 ) {
-  map.addSource(EVENTS_SOURCE, { type: 'geojson', data: data ?? EMPTY });
+  map.addSource(EVENTS_SOURCE, {
+    type: 'geojson',
+    data: data ?? EMPTY,
+    cluster: true,
+    clusterRadius: 36,
+    clusterMaxZoom: CLUSTER_MAX_ZOOM,
+  });
+  const layout: { visibility: 'visible' | 'none' } = { visibility: visibility(visible) };
+  map.addLayer(
+    {
+      id: EVENT_CLUSTER_LAYER,
+      type: 'circle',
+      source: EVENTS_SOURCE,
+      filter: ['has', 'point_count'],
+      layout,
+      paint: {
+        'circle-color': colors.ink,
+        'circle-radius': ['step', ['get', 'point_count'], 13, 5, 16, 15, 20],
+        'circle-stroke-color': colors.paper,
+        'circle-stroke-width': 2,
+      },
+    },
+    MARKERS_BEFORE_LAYER,
+  );
+  map.addLayer(
+    {
+      id: EVENT_CLUSTER_COUNT_LAYER,
+      type: 'symbol',
+      source: EVENTS_SOURCE,
+      filter: ['has', 'point_count'],
+      layout: {
+        ...layout,
+        'text-field': ['get', 'point_count_abbreviated'],
+        'text-font': ['hg-sans-semibold'],
+        'text-size': 12,
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+      },
+      paint: { 'text-color': colors.paper },
+    },
+    MARKERS_BEFORE_LAYER,
+  );
   map.addLayer(
     {
       id: EVENT_SELECTED_LAYER,
       type: 'circle',
       source: EVENTS_SOURCE,
-      filter: ['==', ['get', 'id'], ''],
-      layout: { visibility: visibility(visible) },
+      filter: selectedEventFilter(null),
+      layout,
       paint: {
         'circle-radius': 19,
         'circle-color': 'rgba(0,0,0,0)',
-        'circle-stroke-color': ring,
+        'circle-stroke-color': colors.ink,
         'circle-stroke-width': 2.5,
       },
     },
@@ -110,8 +163,9 @@ export function addEventLayers(
       id: EVENT_MARKER_LAYER,
       type: 'symbol',
       source: EVENTS_SOURCE,
+      filter: NOT_CLUSTER,
       layout: {
-        visibility: visibility(visible),
+        ...layout,
         'icon-image': ['concat', 'cat-', ['get', 'category']],
         'icon-allow-overlap': true,
         // Markers don't block labels: labels above them are placed regardless.
@@ -120,4 +174,8 @@ export function addEventLayers(
     },
     MARKERS_BEFORE_LAYER,
   );
+}
+
+export function selectedEventFilter(id: string | null): FilterSpecification {
+  return ['all', NOT_CLUSTER, ['==', ['get', 'id'], id ?? '']] as FilterSpecification;
 }

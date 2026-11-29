@@ -70,3 +70,22 @@ export interface ApiMetadata {
 export interface ApiErrorBody {
   error: { code: string; message: string; details: unknown };
 }
+
+export interface ApiRelated {
+  relation: 'part_of' | 'follows' | 'followed_by' | 'has_part';
+  event: ApiEventSummary;
+}
+
+export interface ApiCountrySummary {
+  id: string;
+  name: string;
+  continent: string;
+  subregion: string;
+  event_count: number;
+}
+
+export interface ApiSearchResults {
+  query: string;
+  countries: ApiCountrySummary[];
+  events: ApiEventSummary[];
+}

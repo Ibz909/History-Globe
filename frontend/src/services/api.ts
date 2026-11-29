@@ -1,10 +1,13 @@
 import type { FeatureCollection, Point } from 'geojson';
+import { toApiQuery, type EventFilters } from '../features/filters/filterUrlState';
 import type {
   ApiErrorBody,
   ApiEventDetail,
   ApiEventSummary,
   ApiMetadata,
   ApiPage,
+  ApiRelated,
+  ApiSearchResults,
 } from '../types/api';
 
 const BASE = '/api/v1';
@@ -40,6 +43,11 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
+function withLimit(filters: EventFilters, limit: number): string {
+  const query = toApiQuery(filters);
+  return query ? `${query}&limit=${limit}` : `limit=${limit}`;
+}
+
 export interface EventPointProps {
   id: string;
   title: string;
@@ -50,12 +58,23 @@ export interface EventPointProps {
 
 export const api = {
   metadata: (signal?: AbortSignal) => get<ApiMetadata>('/metadata', signal),
-  // The seed has fewer than 200 events, so one page is the whole set for now (Phase 6 adds filters).
-  events: (signal?: AbortSignal) => get<ApiPage<ApiEventSummary>>('/events?limit=200', signal),
-  eventPoints: (signal?: AbortSignal) =>
-    get<FeatureCollection<Point, EventPointProps>>('/events/geojson', signal),
+  // 200 is the API's page maximum; the seed is smaller. A larger dataset will page (Phase 8).
+  events: (filters: EventFilters, signal?: AbortSignal) =>
+    get<ApiPage<ApiEventSummary>>(`/events?${withLimit(filters, 200)}`, signal),
+  eventPoints: (filters: EventFilters, signal?: AbortSignal) =>
+    get<FeatureCollection<Point, EventPointProps>>(
+      `/events/geojson?${toApiQuery(filters)}`,
+      signal,
+    ),
   event: (id: string, signal?: AbortSignal) =>
     get<ApiEventDetail>(`/events/${encodeURIComponent(id)}`, signal),
-  countryEvents: (id: string, signal?: AbortSignal) =>
-    get<ApiPage<ApiEventSummary>>(`/countries/${encodeURIComponent(id)}/events?limit=200`, signal),
+  related: (id: string, signal?: AbortSignal) =>
+    get<ApiRelated[]>(`/events/${encodeURIComponent(id)}/related`, signal),
+  countryEvents: (id: string, filters: EventFilters, signal?: AbortSignal) =>
+    get<ApiPage<ApiEventSummary>>(
+      `/countries/${encodeURIComponent(id)}/events?${withLimit(filters, 200)}`,
+      signal,
+    ),
+  search: (q: string, signal?: AbortSignal) =>
+    get<ApiSearchResults>(`/search?${new URLSearchParams({ q }).toString()}`, signal),
 };

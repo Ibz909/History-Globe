@@ -13,6 +13,11 @@ interface CountryDetailsProps {
   events: readonly HistoricalEvent[];
   onSelectEvent: (id: string) => void;
   onZoomTo: (country: Country) => void;
+  /** Filter the map/list to this country (null when it is already the active filter). */
+  onFilter: ((country: Country) => void) | null;
+  loading: boolean;
+  /** True when other filters (period, category…) narrow the list below. */
+  filtered: boolean;
 }
 
 /** SPEC §6: keep the modern state, events within its present borders and earlier polities apart. */
@@ -22,6 +27,9 @@ export function CountryDetails({
   events,
   onSelectEvent,
   onZoomTo,
+  onFilter,
+  loading,
+  filtered,
 }: CountryDetailsProps) {
   const name = country?.name ?? null;
   const here = events; // already this country's events (from /countries/{id}/events)
@@ -65,13 +73,16 @@ export function CountryDetails({
           >
             Zoom to
           </Button>
-          <Button disabled icon={<Filter aria-hidden className="size-4" />}>
-            Filter to this country
+          <Button
+            disabled={!country || onFilter === null}
+            icon={<Filter aria-hidden className="size-4" />}
+            onClick={() => {
+              if (country && onFilter) onFilter(country);
+            }}
+          >
+            {onFilter === null ? 'Filtered to this country' : 'Filter to this country'}
           </Button>
         </div>
-        <p className="text-xs text-ink-muted">
-          Filtering by country arrives with the filters in the next phase.
-        </p>
       </header>
 
       <section className="space-y-2">
@@ -81,8 +92,17 @@ export function CountryDetails({
 
       <section className="space-y-2">
         <h3 className="text-lg">Events within its present-day borders</h3>
-        {here.length === 0 ? (
-          <EmptyState>No events here in the current dataset yet.</EmptyState>
+        {filtered && (
+          <p className="text-xs text-ink-muted">Showing events that match the active filters.</p>
+        )}
+        {loading ? (
+          <p className="text-sm text-ink-muted">Loading events…</p>
+        ) : here.length === 0 ? (
+          <EmptyState>
+            {filtered
+              ? 'No events here match the active filters.'
+              : 'No events here in the current dataset yet.'}
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-rule border-y border-rule">
             {here.map((e) => (

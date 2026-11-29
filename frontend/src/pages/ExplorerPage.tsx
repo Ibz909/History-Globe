@@ -1,54 +1,89 @@
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { useShallow } from 'zustand/react/shallow';
 import { CountryDetails } from '../components/explorer/CountryDetails';
 import { EventDetails } from '../components/explorer/EventDetails';
 import { EventList } from '../components/explorer/EventList';
 import { FilterPanel } from '../components/explorer/FilterPanel';
+import { GlobalSearch } from '../components/explorer/GlobalSearch';
 import { MobileSheet } from '../components/explorer/MobileSheet';
+import { RelatedEvents } from '../components/explorer/RelatedEvents';
 import { SidePanel } from '../components/explorer/SidePanel';
 import { Timeline } from '../components/explorer/Timeline';
 import { TopNav, Wordmark } from '../components/layout/TopNav';
-import type { MapHandle } from '../components/map/MapView';
 import { LazyMapView } from '../components/map/LazyMapView';
 import { MapSettingsMenu } from '../components/map/MapSettingsMenu';
-import { CountrySearch } from '../components/explorer/CountrySearch';
+import type { MapHandle } from '../components/map/MapView';
+import { Button } from '../components/ui/Button';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconButton } from '../components/ui/IconButton';
 import { DataNotice, EmptyState } from '../components/ui/Notices';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
-import { useShallow } from 'zustand/react/shallow';
-import { fromDetail, fromSummary } from '../features/events/adapters';
-import { useCountryEvents, useEvent, useEventPoints, useEvents } from '../services/queries';
 import { useCountries, type Country } from '../features/countries/countryIndex';
+import { fromDetail, fromSummary } from '../features/events/adapters';
+import {
+  NO_FILTERS,
+  hasFilters,
+  parseFilters,
+  writeFilters,
+  type EventFilters,
+} from '../features/filters/filterUrlState';
+import {
+  useCountryEvents,
+  useEvent,
+  useEventPoints,
+  useEvents,
+  useRelated,
+} from '../services/queries';
 import { selectMapSettings, useMapSettings } from '../store/mapSettings';
+import type { ApiEventSummary } from '../types/api';
+import type { CategoryId } from '../types/event';
+import { eventDateText } from '../utils/eventDates';
 import {
   parseMapUrlState,
   writeMapUrlState,
   type MapUrlState,
   type ProjectionMode,
 } from '../utils/mapUrlState';
-import { eventDateText } from '../utils/eventDates';
 
 const PROJECTIONS = [
   { value: 'flat', label: '2D Map' },
   { value: 'globe', label: '3D Globe' },
 ] as const satisfies readonly { value: ProjectionMode; label: string }[];
 
+const SHEET_VIEWS = [
+  { value: 'list', label: 'List' },
+  { value: 'filters', label: 'Filters' },
+] as const;
+
 export function ExplorerPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlState = useMemo(() => parseMapUrlState(searchParams), [searchParams]);
+  const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [initialView] = useState(() => ({ center: urlState.center, zoom: urlState.zoom }));
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [sheetView, setSheetView] = useState<'list' | 'filters'>('list');
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mapRef = useRef<MapHandle>(null);
   const settings = useMapSettings(useShallow(selectMapSettings));
   const countries = useCountries();
-  const eventsQuery = useEvents();
-  const pointsQuery = useEventPoints();
-  const events = useMemo(() => eventsQuery.data?.items.map(fromSummary) ?? [], [eventsQuery.data]);
 
+  // --- data (all filtered views follow the URL filters) ---------------------------------------
+  const eventsQuery = useEvents(filters);
+  const pointsQuery = useEventPoints(filters);
+  const allEventsQuery = useEvents(NO_FILTERS); // category counts for the whole dataset
+  const events = useMemo(() => eventsQuery.data?.items.map(fromSummary) ?? [], [eventsQuery.data]);
+  const categoryCounts = useMemo(() => {
+    const counts: Partial<Record<CategoryId, number>> = {};
+    for (const e of allEventsQuery.data?.items ?? []) {
+      counts[e.category] = (counts[e.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [allEventsQuery.data]);
+
+  // --- URL updates ----------------------------------------------------------------------------
   const update = useCallback(
     (patch: Partial<MapUrlState>) => {
       setSearchParams((prev) => writeMapUrlState(prev, { ...parseMapUrlState(prev), ...patch }), {
@@ -57,6 +92,16 @@ export function ExplorerPage() {
     },
     [setSearchParams],
   );
+  // Filter changes are history entries (Back undoes a filter); camera moves are not.
+  const updateFilters = useCallback(
+    (patch: Partial<EventFilters>) => {
+      setSearchParams((prev) => writeFilters(prev, { ...parseFilters(prev), ...patch }));
+    },
+    [setSearchParams],
+  );
+  const resetFilters = useCallback(() => {
+    setSearchParams((prev) => writeFilters(prev, NO_FILTERS));
+  }, [setSearchParams]);
 
   // Camera changes are frequent: debounce URL writes and use replace (no history spam).
   const viewTimer = useRef<number | undefined>(undefined);
@@ -76,6 +121,7 @@ export function ExplorerPage() {
     [],
   );
 
+  // --- selection ------------------------------------------------------------------------------
   const selectCountry = useCallback(
     (id: string) => {
       update({ country: id, event: null });
@@ -83,23 +129,62 @@ export function ExplorerPage() {
     },
     [update],
   );
+  // Flying to a point is queued until after the next render: opening the side panel narrows the
+  // map, and a flight started before that resize lands off-centre.
+  const [pendingFocus, setPendingFocus] = useState<{ point: [number, number] } | null>(null);
+  useEffect(() => {
+    if (!pendingFocus) return;
+    const frame = requestAnimationFrame(() => {
+      mapRef.current?.focusEvent(pendingFocus.point);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [pendingFocus]);
+
+  /** Select an event; `point` (when known and the selection came from outside the map) flies there. */
   const selectEvent = useCallback(
-    (id: string) => {
+    (id: string, point?: [number, number] | null) => {
       update({ event: id, country: null });
+      setSheetExpanded(true);
+      if (point) setPendingFocus({ point });
+    },
+    [update],
+  );
+  const selectEventFromList = useCallback(
+    (id: string) => {
+      const e = events.find((x) => x.id === id);
+      const loc = e?.locations[0];
+      selectEvent(id, loc ? [loc.lng, loc.lat] : null);
+    },
+    [events, selectEvent],
+  );
+  const [pendingFit, setPendingFit] = useState<{ bbox: Country['bbox'] } | null>(null);
+  useEffect(() => {
+    if (!pendingFit) return;
+    const frame = requestAnimationFrame(() => {
+      mapRef.current?.fitBounds(pendingFit.bbox);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [pendingFit]);
+  const goToCountry = useCallback(
+    (c: Country) => {
+      update({ country: c.id, event: null });
+      setPendingFit({ bbox: c.bbox }); // after the panel opens, for the same reason as above
+      setMobileSearchOpen(false);
       setSheetExpanded(true);
     },
     [update],
   );
-  // Search result: select it and fly there (fitBounds on the "zoom to" box).
-  const goToCountry = useCallback(
-    (c: Country) => {
-      update({ country: c.id, event: null });
-      mapRef.current?.fitBounds(c.bbox);
+  const goToEvent = useCallback(
+    (e: ApiEventSummary) => {
+      selectEvent(e.id, e.location ? [e.location.lng, e.location.lat] : null);
       setMobileSearchOpen(false);
     },
-    [update],
+    [selectEvent],
   );
-
   const clearSelection = useCallback(() => {
     update({ country: null, event: null });
   }, [update]);
@@ -114,22 +199,45 @@ export function ExplorerPage() {
     };
   }, [clearSelection]);
 
+  // --- panels ---------------------------------------------------------------------------------
   const eventQuery = useEvent(urlState.event);
+  const relatedQuery = useRelated(urlState.event);
   // Show the list summary at once; the full record replaces it when it arrives.
   const event = eventQuery.data
     ? fromDetail(eventQuery.data)
     : (events.find((e) => e.id === urlState.event) ?? null);
   const country = urlState.country;
-  const countryEventsQuery = useCountryEvents(country);
+  const countryInfo = (country && countries?.find((c) => c.id === country)) || null;
+  const countryName = countryInfo?.name ?? null;
+  const countryEventsQuery = useCountryEvents(country, { ...filters, country: null });
   const countryEvents = useMemo(
     () => countryEventsQuery.data?.items.map(fromSummary) ?? [],
     [countryEventsQuery.data],
   );
-  const countryInfo = (country && countries?.find((c) => c.id === country)) || null;
-  const countryName = countryInfo?.name ?? null;
+  const nameOf = useCallback(
+    (id: string) => countries?.find((c) => c.id === id)?.name ?? id,
+    [countries],
+  );
 
   const details = event ? (
-    <EventDetails event={event} loading={eventQuery.isPending} />
+    <EventDetails
+      event={event}
+      loading={eventQuery.isPending}
+      onShowOnMap={() => {
+        const loc = event.locations[0];
+        if (loc) setPendingFocus({ point: [loc.lng, loc.lat] });
+      }}
+      related={
+        <RelatedEvents
+          related={relatedQuery.data}
+          loading={relatedQuery.isPending}
+          onSelectEvent={(id) => {
+            const r = relatedQuery.data?.find((x) => x.event.id === id)?.event;
+            selectEvent(id, r?.location ? [r.location.lng, r.location.lat] : null);
+          }}
+        />
+      }
+    />
   ) : urlState.event ? (
     <EmptyState>
       {eventQuery.isError ? 'This event is not available.' : 'Loading the event…'}
@@ -139,43 +247,58 @@ export function ExplorerPage() {
       code={country}
       country={countryInfo}
       events={countryEvents}
-      onSelectEvent={selectEvent}
+      loading={countryEventsQuery.isPending}
+      filtered={hasFilters({ ...filters, country: null })}
+      onSelectEvent={selectEventFromList}
       onZoomTo={(c) => mapRef.current?.fitBounds(c.bbox)}
+      onFilter={
+        filters.country === country
+          ? null
+          : (c) => {
+              updateFilters({ country: c.id });
+            }
+      }
     />
   ) : null;
 
-  const projectionToggle = (
-    <SegmentedControl
-      label="Map projection"
-      options={PROJECTIONS}
-      value={urlState.projection}
-      onChange={(projection) => {
-        update({ projection });
-      }}
+  const total = eventsQuery.data?.total ?? null;
+  const loadingResults = eventsQuery.isFetching && eventsQuery.isPlaceholderData;
+  const noMatches = total === 0 && hasFilters(filters);
+
+  const filterPanel = (onCollapse?: () => void) => (
+    <FilterPanel
+      filters={filters}
+      onChange={updateFilters}
+      onReset={resetFilters}
+      total={total}
+      loading={loadingResults}
+      categoryCounts={categoryCounts}
+      countryName={nameOf}
+      onCollapse={onCollapse}
     />
+  );
+
+  const search = (autoFocus?: boolean) => (
+    <GlobalSearch onSelectCountry={goToCountry} onSelectEvent={goToEvent} autoFocus={autoFocus} />
   );
 
   return (
     <div className="hg-explorer flex h-dvh flex-col overflow-hidden bg-paper">
       <h1 className="sr-only">Explore — History Globe</h1>
       <div className="hidden lg:block">
-        <TopNav />
+        <TopNav search={<div className="w-96">{search()}</div>} />
       </div>
 
       <div className="relative flex min-h-0 flex-1">
         {/* Desktop: collapsible left panel */}
         {filtersOpen ? (
           <aside
-            aria-label="Search and filters"
+            aria-label="Filters"
             className="hidden w-80 shrink-0 border-r border-rule bg-paper-raised lg:block"
           >
-            <FilterPanel
-              events={events}
-              countrySearch={<CountrySearch onSelect={goToCountry} />}
-              onCollapse={() => {
-                setFiltersOpen(false);
-              }}
-            />
+            {filterPanel(() => {
+              setFiltersOpen(false);
+            })}
           </aside>
         ) : (
           <div className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-rule bg-paper-raised pt-3 lg:flex">
@@ -188,12 +311,12 @@ export function ExplorerPage() {
               <ChevronRight aria-hidden className="size-4" />
             </IconButton>
             <IconButton
-              label="Search"
+              label={hasFilters(filters) ? 'Filters (active)' : 'Filters'}
               onClick={() => {
                 setFiltersOpen(true);
               }}
             >
-              <Search aria-hidden className="size-4" />
+              <SlidersHorizontal aria-hidden className="size-4" />
             </IconButton>
           </div>
         )}
@@ -211,7 +334,9 @@ export function ExplorerPage() {
             eventPoints={pointsQuery.data ?? null}
             onViewChange={handleViewChange}
             onSelectCountry={selectCountry}
-            onSelectEvent={selectEvent}
+            onSelectEvent={(id) => {
+              selectEvent(id);
+            }}
             controlsClassName="right-3 top-16 lg:top-4 lg:right-4"
           />
 
@@ -220,7 +345,7 @@ export function ExplorerPage() {
             <Wordmark compact />
             <DataNotice short className="ml-auto" />
             <IconButton
-              label={mobileSearchOpen ? 'Close country search' : 'Find a country'}
+              label={mobileSearchOpen ? 'Close search' : 'Search countries and events'}
               aria-expanded={mobileSearchOpen}
               onClick={() => {
                 setMobileSearchOpen((o) => !o);
@@ -231,12 +356,19 @@ export function ExplorerPage() {
           </div>
           {mobileSearchOpen && (
             <div className="absolute inset-x-0 top-14 z-30 border-b border-rule bg-paper-raised p-3 shadow-panel lg:hidden">
-              <CountrySearch onSelect={goToCountry} autoFocus />
+              {search(true)}
             </div>
           )}
 
           <div className="absolute top-[4.25rem] left-3 z-10 lg:top-4 lg:left-1/2 lg:-translate-x-1/2">
-            {projectionToggle}
+            <SegmentedControl
+              label="Map projection"
+              options={PROJECTIONS}
+              value={urlState.projection}
+              onChange={(projection) => {
+                update({ projection });
+              }}
+            />
           </div>
 
           {(eventsQuery.isError || pointsQuery.isError) && (
@@ -258,7 +390,19 @@ export function ExplorerPage() {
             </div>
           )}
 
-          {/* Mobile: bottom sheet with peek, compact timeline and details */}
+          {noMatches && (
+            <div
+              role="status"
+              className="absolute inset-x-3 top-32 z-10 mx-auto flex max-w-md items-center justify-between gap-3 rounded-md border border-rule bg-paper-raised px-4 py-3 text-sm shadow-panel lg:top-16"
+            >
+              <span>No events match these filters.</span>
+              <Button variant="quiet" onClick={resetFilters}>
+                Reset filters
+              </Button>
+            </div>
+          )}
+
+          {/* Mobile: bottom sheet with peek, compact timeline, details / list / filters */}
           <div className="lg:hidden">
             <MobileSheet
               expanded={sheetExpanded}
@@ -280,8 +424,8 @@ export function ExplorerPage() {
                   </span>
                 ) : (
                   <span className="text-sm text-ink-muted">
-                    <span className="font-semibold text-ink">{events.length}</span> events · browse
-                    by date
+                    <span className="font-semibold text-ink">{total ?? '…'}</span>{' '}
+                    {hasFilters(filters) ? 'matching events' : 'events'} · browse or filter
                   </span>
                 )
               }
@@ -290,7 +434,7 @@ export function ExplorerPage() {
                   compact
                   events={events}
                   selectedEvent={event?.id ?? null}
-                  onSelectEvent={selectEvent}
+                  onSelectEvent={selectEventFromList}
                 />
               }
             >
@@ -306,7 +450,24 @@ export function ExplorerPage() {
                   {details}
                 </div>
               ) : (
-                <EventList events={events} onSelectEvent={selectEvent} />
+                <div className="space-y-3">
+                  <SegmentedControl
+                    label="Show"
+                    options={SHEET_VIEWS}
+                    value={sheetView}
+                    onChange={setSheetView}
+                    className="shadow-none"
+                  />
+                  {sheetView === 'filters' ? (
+                    <div className="-mx-4">{filterPanel()}</div>
+                  ) : events.length > 0 ? (
+                    <EventList events={events} onSelectEvent={selectEventFromList} />
+                  ) : (
+                    <EmptyState>
+                      {noMatches ? 'No events match these filters.' : 'Loading events…'}
+                    </EmptyState>
+                  )}
+                </div>
               )}
             </MobileSheet>
           </div>
@@ -323,7 +484,11 @@ export function ExplorerPage() {
       </div>
 
       <div className="hidden lg:block">
-        <Timeline events={events} selectedEvent={event?.id ?? null} onSelectEvent={selectEvent} />
+        <Timeline
+          events={events}
+          selectedEvent={event?.id ?? null}
+          onSelectEvent={selectEventFromList}
+        />
       </div>
     </div>
   );

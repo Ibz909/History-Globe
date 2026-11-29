@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { cx } from '../ui/cx';
 import { DataNotice } from '../ui/Notices';
@@ -28,7 +29,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function TopNav() {
+export function TopNav({ search }: { search?: ReactNode }) {
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center gap-8 border-b border-rule bg-paper px-5">
       <Wordmark />
@@ -40,7 +41,10 @@ export function TopNav() {
           Design system
         </NavLink>
       </nav>
-      <DataNotice className="ml-auto" />
+      <div className="ml-auto flex items-center gap-4">
+        {search}
+        <DataNotice />
+      </div>
     </header>
   );
 }
