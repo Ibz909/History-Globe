@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 6 — Map + data ✅ built, awaiting approval — 2026-11-29
+## Phase 6 — Map + data ✅ approved 2026-11-29
 Branch `feat/phase-6-map-data` (stacked on `feat/phase-5-backend`). PRs #1–#5 are unmerged; nothing
 is merged into `main`.
 
@@ -41,8 +41,8 @@ is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 6 approval, then permission to merge PRs #1–#6, then the Phase 7 plan (timeline + playback,
-which completes the MVP).
+Waiting for permission to merge PRs #1–#6 into `main` (in order). The Phase 7 plan has been
+presented.
 
 
 ## Phase 5 — Backend ✅ approved 2026-11-29
