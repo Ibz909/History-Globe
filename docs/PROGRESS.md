@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 7 — Timeline + playback (MVP) ✅ built, awaiting approval — 2026-11-29
+## Phase 7 — Timeline + playback (MVP) ✅ approved 2026-11-29 — **MVP complete**
 Branch `feat/phase-7-timeline` (stacked on `feat/phase-6-map-data`). PRs #1–#6 are unmerged; nothing
 is merged into `main`.
 
@@ -39,8 +39,8 @@ is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 7 approval, which completes the **MVP**. Then permission to merge PRs #1–#7 into `main`, then
-the Phase 8 plan (pages, collections, imagery).
+Waiting for permission to merge PRs #1–#7 into `main` (in order). The Phase 8 plan has been
+presented.
 
 
 ## Phase 6 — Map + data ✅ approved 2026-11-29
