@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 5 — Backend ✅ built, awaiting approval — 2026-11-29
+## Phase 5 — Backend ✅ approved 2026-11-29
 Branch `feat/phase-5-backend` (stacked on `feat/phase-4-data-pipeline`). PRs #1–#4 are unmerged;
 nothing is merged into `main`.
 
@@ -48,8 +48,8 @@ nothing is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Phase 5 approval, then permission to merge PRs #1–#5, then the Phase 6 plan (map + data: filters,
-search, panels, states).
+Waiting for permission to merge PRs #1–#5 into `main` (in order). The Phase 6 plan has been
+presented.
 
 
 ## Phase 4 — Data pipeline ✅ approved 2026-11-28
