@@ -18,6 +18,7 @@
     "fonts": "node scripts/build-fonts.mjs"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.4",
     "lucide": "1.83.0",
     "lucide-react": "1.83.0",
     "maplibre-gl": "6.20.0",

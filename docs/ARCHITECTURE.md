@@ -116,7 +116,7 @@ in Phase 4 must use the astronomical rule instead and must not double-convert.
   approved `HistoryGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29`.
 - The client allows at most one request per second and batches up to 50 entities per call.
 
-## ADR-014 — Design fixture (Phase 2)
+## ADR-014 — Design fixture (Phase 2; removed in Phase 5, replaced by API data)
 - `data-pipeline/fixtures/design_fixture.py` fetches 18 curated QIDs into
   `frontend/src/fixtures/designEvents.json`. It includes facts only (label, Wikidata description,
   dates, coordinates, countries, location names), all CC0. The UI shows a "Sample data" notice
@@ -216,3 +216,58 @@ every check twice.
 `data/reference/periods.json` (half-open ranges, so the year 500 is Medieval only) and
 `category_classes.json` are read by both the pipeline and, for periods, the frontend. This removes
 the Phase 2 overlap at 500 and stops the two sides drifting apart.
+
+## ADR-022 — Local database (Phase 5)
+- **Colima** (MIT) runs Docker on macOS. `docker-compose.yml` runs one `db` service, bound to
+  127.0.0.1 only, with a named volume and a healthcheck. Credentials come from the repo-root `.env`,
+  which is gitignored; `.env.example` holds placeholders only.
+- **Image:** the upstream `postgis/postgis` image is amd64-only. Locally, `db/Dockerfile` builds the
+  official multi-arch `postgres:18-bookworm` plus `postgresql-18-postgis-3` from PGDG (verified:
+  PostgreSQL 18, PostGIS 3.7.0). CI (amd64) uses `postgis/postgis:18-3.7` as a service container.
+  Same major versions on both.
+
+## ADR-023 — Schema (Phase 5)
+- **Tables:** `categories`, `countries` (Natural Earth index: label point, zoom box, aliases, trigram
+  index), `events`, `event_locations` (Point 4326, GiST), `event_countries`, `sources`,
+  `import_runs`. Only what Phase 5 needs; collections, histories and boundaries come later.
+- **Events:** dates are integer columns (start/end year, month, day, precision, calendar,
+  approximate), never SQL `date`. B-tree indexes on `start_year` and on
+  `COALESCE(end_year, start_year)` serve the overlap rule. A check constraint enforces end ≥ start,
+  and another the allowed statuses.
+- **Search:** `search_text` (title, aliases, description, place names) with a `tsvector` column
+  (GIN) and a trigram GIN index.
+- **Migrations:** Alembic, starting at revision `0001`. The tests run downgrade-to-base then
+  upgrade every session, to prove the migration reverses cleanly.
+
+## ADR-024 — Seed import (Phase 5)
+- `python -m app.importer` is command-line only, never an HTTP endpoint. It validates the seed with
+  strict Pydantic models (unknown fields fail), then loads categories, countries and events in one
+  transaction.
+- Re-runs are idempotent. Events missing from the seed are removed.
+- **Review decisions survive re-imports.** An event whose status is `verified`, `disputed`,
+  `pending_review` or `rejected` keeps that status and any reviewed prose. Tested.
+
+## ADR-025 — API (Phase 5)
+- **Endpoints:** `/api/v1` health, metadata, categories, countries (list, detail, events), events
+  (list, geojson, detail, related), search (grouped) and timeline/density. OpenAPI is at
+  `/api/v1/docs`.
+- **Filters:** `from`/`to` use the SPEC §7 overlap rule; also `country`, `continent`, `category`
+  (repeatable), `q` (full-text + substring + trigram) and `bbox`. A bbox with west > east is split
+  at 180°.
+- **Limits and safety:** `limit` ≤ 200 (≤ 5000 for geojson), `q` ≤ 100 characters, query string
+  ≤ 2 KB (414), GET only, CORS restricted, parameterised queries only, and one error shape
+  `{error: {code, message, details}}`. Internal details are never exposed outside development.
+- **Caching:** `Cache-Control: public, max-age=300` on GET responses; `/health` is `no-store`.
+  Consequence: after a re-import, a browser may show the old data for up to 5 minutes.
+- **Visibility:** `HG_VISIBLE_STATUSES` decides what is served. Development shows unverified
+  imports, with an "Unverified data" notice in the app. **Production refuses to start unless it is
+  `["verified"]`** (CLAUDE.md), so nothing is public until the owner verifies it.
+
+## ADR-026 — Frontend data (Phase 5)
+- TanStack Query hooks (`services/queries.ts`) over a small fetch client that maps the API error
+  shape to `ApiError`. Adapters convert API records to the UI's event type, so components stay
+  data-source agnostic.
+- Markers use `/events/geojson`, one feature per location, updated in place with `setData`.
+- The Vite dev and preview servers proxy `/api` to port 8000.
+- The Phase 2 fixture and its script are removed.
+- The timeline keeps its fixed range until Phase 7; events before it are counted as "+N earlier".

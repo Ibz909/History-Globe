@@ -5,11 +5,13 @@ import { LazyMapView } from '../components/map/LazyMapView';
 import { DEFAULT_MAP_SETTINGS } from '../store/mapSettings';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { Eyebrow } from '../components/ui/Eyebrow';
-import { findFixtureEvent, fixtureEvents } from '../fixtures';
+import { useMemo } from 'react';
+import { fromSummary } from '../features/events/adapters';
+import { useEventPoints, useEvents } from '../services/queries';
 import { eventDateText } from '../utils/eventDates';
 
-// Three fixture events spread across time and continents (design preview only).
-const FEATURED = ['Q31900', 'Q593267', 'Q302519'].map(findFixtureEvent).filter((e) => e !== null);
+// Three events spread across time and continents (editorial pick; shown only if present).
+const FEATURED_IDS = ['Q31900', 'Q593267', 'Q302519'];
 
 const STEPS = [
   ['Choose a place', 'Spin the globe or switch to a flat map and select any country.'],
@@ -18,6 +20,16 @@ const STEPS = [
 ] as const;
 
 export function HomePage() {
+  const { data } = useEvents();
+  const points = useEventPoints();
+  const featured = useMemo(
+    () =>
+      FEATURED_IDS.flatMap((id) => {
+        const e = data?.items.find((x) => x.id === id);
+        return e ? [fromSummary(e)] : [];
+      }),
+    [data],
+  );
   return (
     <div className="min-h-dvh bg-paper">
       <TopNav />
@@ -48,7 +60,7 @@ export function HomePage() {
               projection="globe"
               selectedCountry={null}
               selectedEvent={null}
-              events={fixtureEvents}
+              eventPoints={points.data ?? null}
               settings={DEFAULT_MAP_SETTINGS}
               interactive={false}
               autoRotate
@@ -60,10 +72,10 @@ export function HomePage() {
           <div className="mx-auto max-w-7xl px-5 py-12">
             <div className="mb-6 flex items-baseline justify-between gap-4">
               <h2 className="text-2xl">From the atlas</h2>
-              <p className="text-xs text-ink-muted">Sample events · design preview</p>
+              <p className="text-xs text-ink-muted">Unverified Wikidata imports</p>
             </div>
             <ol className="grid gap-x-10 border-t border-ink md:grid-cols-3">
-              {FEATURED.map((e) => (
+              {featured.map((e) => (
                 <li key={e.id} className="border-b border-rule py-5">
                   <Link to={`/explore?event=${e.id}`} className="group block space-y-2">
                     <CategoryBadge category={e.category} size="sm" />

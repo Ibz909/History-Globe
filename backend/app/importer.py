@@ -1,0 +1,306 @@
+"""Import the seed dataset into PostGIS (command line only; never exposed over HTTP).
+
+    uv run python -m app.importer [data/seed/events.json]
+
+* Validates every input file first (strict schemas below), so drift from the pipeline's format
+  fails loudly instead of importing half-understood data.
+* One transaction: categories, countries (Natural Earth index), events and their locations,
+  countries and sources. Any error rolls everything back.
+* Idempotent: re-running with the same seed gives the same database. Events no longer in the seed
+  are removed.
+* Review decisions are never overwritten: an existing event whose status is not `imported`
+  (verified, disputed, pending_review, rejected) keeps its status and its prose fields.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from typing import Any, Literal
+
+from geoalchemy2.elements import WKTElement
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from app.config import ROOT
+from app.database import SessionLocal
+from app.models import Category, Country, Event, EventCountry, EventLocation, ImportRun, Source
+
+SEED = ROOT / "data" / "seed" / "events.json"
+COUNTRIES = ROOT / "frontend" / "src" / "data" / "countries.json"
+CATEGORIES = ROOT / "data" / "reference" / "categories.json"
+REVIEW_STATUSES = {"verified", "disputed", "pending_review", "rejected"}
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SeedDate(Strict):
+    year: int
+    month: int | None = None
+    day: int | None = None
+    precision: str
+    calendar: Literal["gregorian", "julian", "unknown"]
+    approximate: bool = False
+
+
+class SeedLinked(Strict):
+    qid: str
+    label: str
+
+
+class SeedRelated(SeedLinked):
+    relation: str
+
+
+class SeedLocation(Strict):
+    lng: float = Field(ge=-180, le=180)
+    lat: float = Field(ge=-90, le=90)
+    precision: str
+    source: str
+
+
+class SeedCountryRef(Strict):
+    id: str
+    name: str
+    wikidata: str
+
+
+class SeedSource(Strict):
+    kind: str
+    url: str
+    licence: str
+    use: str
+    retrieved: str | None = None
+
+
+class SeedEvent(Strict):
+    id: str
+    wikidata_id: str
+    title: str
+    alt_names: list[str]
+    description: str | None
+    summary: None
+    significance: None
+    start: SeedDate
+    end: SeedDate | None
+    date_property: str
+    date_uncertain: bool
+    date_variants: list[SeedDate]
+    earliest: SeedDate | None
+    latest: SeedDate | None
+    category: str
+    suggested_categories: list[str]
+    instance_of: list[SeedLinked]
+    locations: list[SeedLocation]
+    location_names: list[str]
+    modern_countries: list[SeedCountryRef]
+    historical_context: list[SeedLinked]
+    continent: str | None
+    period: str
+    participants: list[SeedLinked]
+    related: list[SeedRelated]
+    content_notice: bool
+    sources: list[SeedSource]
+    licence: str
+    status: Literal["imported", "pending_review", "disputed"]
+    retrieved: str
+
+
+class SeedFile(Strict):
+    generated: str
+    notice: str
+    licence: str
+    events: list[SeedEvent]
+
+
+class SeedCountry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    name: str
+    nameLong: str
+    aliases: list[str]
+    type: str
+    sovereign: str
+    continent: str
+    region: str
+    subregion: str
+    wikidata: str | None
+    label: tuple[float, float]
+    bbox: tuple[float, float, float, float]
+
+
+def _ts(value: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(value)
+
+
+def _point(lng: float, lat: float) -> WKTElement:
+    return WKTElement(f"POINT({lng} {lat})", srid=4326)
+
+
+def import_categories(session: Session) -> int:
+    data = json.loads(CATEGORIES.read_text(encoding="utf-8"))["categories"]
+    for order, c in enumerate(data):
+        session.merge(Category(id=c["id"], label=c["label"], icon=c["icon"], sort_order=order))
+    return len(data)
+
+
+def import_countries(session: Session) -> int:
+    raw = json.loads(COUNTRIES.read_text(encoding="utf-8"))["countries"]
+    countries = [SeedCountry.model_validate(c) for c in raw]
+    for c in countries:
+        session.merge(
+            Country(
+                id=c.id,
+                name=c.name,
+                name_long=c.nameLong,
+                aliases=c.aliases,
+                type=c.type,
+                sovereign=c.sovereign,
+                continent=c.continent,
+                region=c.region,
+                subregion=c.subregion,
+                wikidata=c.wikidata,
+                label_point=_point(*c.label),
+                bbox_west=c.bbox[0],
+                bbox_south=c.bbox[1],
+                bbox_east=c.bbox[2],
+                bbox_north=c.bbox[3],
+                search_text=" ".join([c.name, c.nameLong, c.id, *c.aliases]),
+            )
+        )
+    return len(countries)
+
+
+def _date_fields(prefix: str, d: SeedDate | None) -> dict[str, Any]:
+    if d is None:
+        return {
+            f"{prefix}_year": None,
+            f"{prefix}_month": None,
+            f"{prefix}_day": None,
+            f"{prefix}_precision": None,
+            f"{prefix}_calendar": None,
+            f"{prefix}_approximate": None,
+        }
+    return {
+        f"{prefix}_year": d.year,
+        f"{prefix}_month": d.month,
+        f"{prefix}_day": d.day,
+        f"{prefix}_precision": d.precision,
+        f"{prefix}_calendar": d.calendar,
+        f"{prefix}_approximate": d.approximate,
+    }
+
+
+def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -> dict[str, int]:
+    existing = {e.id: e for e in session.scalars(select(Event))}
+    kept_review = 0
+    for s in seed.events:
+        search_text = " ".join(
+            [s.title, *s.alt_names, s.description or "", *s.location_names]
+        ).strip()
+        fields: dict[str, Any] = {
+            "title": s.title,
+            "alt_names": s.alt_names,
+            "description": s.description,
+            **_date_fields("start", s.start),
+            **_date_fields("end", s.end),
+            "date_property": s.date_property,
+            "date_uncertain": s.date_uncertain,
+            "date_variants": [d.model_dump() for d in s.date_variants],
+            "earliest": s.earliest.model_dump() if s.earliest else None,
+            "latest": s.latest.model_dump() if s.latest else None,
+            "category_id": s.category,
+            "suggested_categories": s.suggested_categories,
+            "instance_of": [x.model_dump() for x in s.instance_of],
+            "location_names": s.location_names,
+            "historical_context": [x.model_dump() for x in s.historical_context],
+            "participants": [x.model_dump() for x in s.participants],
+            "related": [x.model_dump() for x in s.related],
+            "continent": s.continent,
+            "period": s.period,
+            "content_notice": s.content_notice,
+            "licence": s.licence,
+            "retrieved": _ts(s.retrieved),
+            "search_text": search_text,
+            "search_vector": func.to_tsvector("simple", search_text),
+        }
+        event = existing.get(s.id)
+        if event is None:
+            event = Event(id=s.id, status=s.status, summary=None, significance=None, **fields)
+            session.add(event)
+        else:
+            for key, value in fields.items():
+                setattr(event, key, value)
+            if event.status in REVIEW_STATUSES:
+                kept_review += 1  # owner's decision (and any reviewed prose) stays
+            else:
+                event.status = s.status
+        event.locations = [
+            EventLocation(position=i, geom=_point(loc.lng, loc.lat))
+            for i, loc in enumerate(s.locations)
+        ]
+        event.sources = [
+            Source(
+                kind=src.kind,
+                url=src.url,
+                licence=src.licence,
+                use=src.use,
+                retrieved=_ts(src.retrieved) if src.retrieved else None,
+            )
+            for src in s.sources
+        ]
+        session.flush()
+        session.execute(delete(EventCountry).where(EventCountry.event_id == s.id))
+        for c in s.modern_countries:
+            if c.id in known_countries:
+                session.add(EventCountry(event_id=s.id, country_id=c.id))
+
+    stale = set(existing) - {s.id for s in seed.events}
+    if stale:
+        session.execute(delete(Event).where(Event.id.in_(stale)))
+    return {"events": len(seed.events), "removed": len(stale), "kept_review_status": kept_review}
+
+
+def run(seed_path: Path = SEED, session: Session | None = None) -> dict[str, int]:
+    seed = SeedFile.model_validate_json(seed_path.read_text(encoding="utf-8"))
+    own = session is None
+    session = session or SessionLocal()
+    try:
+        categories = import_categories(session)
+        countries = import_countries(session)
+        session.flush()
+        known = set(session.scalars(select(Country.id)))
+        unknown_categories = {e.category for e in seed.events} - set(
+            session.scalars(select(Category.id))
+        )
+        if unknown_categories:
+            raise ValueError(f"seed uses unknown categories: {sorted(unknown_categories)}")
+        counts = import_events(session, seed, known)
+        session.add(
+            ImportRun(
+                source_file=str(
+                    seed_path.relative_to(ROOT) if seed_path.is_relative_to(ROOT) else seed_path
+                ),
+                seed_generated=_ts(seed.generated),
+                events=counts["events"],
+                countries=countries,
+            )
+        )
+        session.commit()
+        return {"categories": categories, "countries": countries, **counts}
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        if own:
+            session.close()
+
+
+if __name__ == "__main__":
+    path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else SEED
+    print(run(path))

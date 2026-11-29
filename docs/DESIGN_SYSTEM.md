@@ -87,7 +87,7 @@ under every colour-vision deficiency, which is why the icon and label carry the 
 - **Controls:** `Button` (primary / secondary / quiet, md 36 px / lg 44 px), `IconButton` (44 px
   touch, 40 px desktop, always labelled), `SegmentedControl` (radiogroup with arrow-key roving
   focus), `SearchField`, `ToggleChip` (aria-pressed), `FilterChip` (with remove).
-- **Content:** `CategoryBadge`, `Eyebrow`, `PlaceholderText`, `EmptyState`, `SampleDataNotice`.
+- **Content:** `CategoryBadge`, `Eyebrow`, `PlaceholderText`, `EmptyState`, `DataNotice` ("Unverified data" while unreviewed records are served).
 - **Focus:** a 2 px `focus` outline with a 2 px offset on every interactive element.
 
 ## Layouts

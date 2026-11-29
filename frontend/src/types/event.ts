@@ -39,7 +39,7 @@ export interface EventLocation {
   lat: number;
 }
 
-/** Subset of the SPEC §6 event model that the Phase 2 fixture carries. */
+/** The SPEC §6 event fields the UI uses (adapted from API records in features/events/adapters). */
 export interface HistoricalEvent {
   id: string;
   wikidataId: string;
@@ -53,4 +53,9 @@ export interface HistoricalEvent {
   locationNames: string[];
   modernCountries: string[];
   sourceUrl: string;
+  /** Present for API data (Phase 5+). */
+  contentNotice?: boolean;
+  status?: string;
+  historicalContext?: string[];
+  wikipediaUrl?: string;
 }

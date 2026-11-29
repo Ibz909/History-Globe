@@ -1,0 +1,23 @@
+# Local development database only (never used for deployment).
+# Start: npm run db:up · Stop: npm run db:down · Credentials come from .env (see .env.example).
+services:
+  db:
+    build: ./db # postgres:18 + PostGIS from PGDG (multi-arch; see db/Dockerfile)
+    image: history-globe-db:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${HG_DB_NAME:-history_globe}
+      POSTGRES_USER: ${HG_DB_USER:-history_globe}
+      POSTGRES_PASSWORD: ${HG_DB_PASSWORD:?Set HG_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${HG_DB_PORT:-5432}:5432" # this machine only
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

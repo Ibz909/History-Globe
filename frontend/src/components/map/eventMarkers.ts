@@ -13,9 +13,8 @@ import {
   Waves,
 } from 'lucide';
 import type { FeatureCollection, Point } from 'geojson';
-import type { Map as MapLibreMap } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { CATEGORIES } from '../../features/events/categories';
-import type { HistoricalEvent } from '../../types/event';
 import { MARKERS_BEFORE_LAYER, visibility } from './basemapStyle';
 
 export const EVENTS_SOURCE = 'events';
@@ -76,27 +75,20 @@ export async function addCategoryImages(map: MapLibreMap): Promise<void> {
   );
 }
 
-export function eventsToGeoJSON(events: readonly HistoricalEvent[]): FeatureCollection<Point> {
-  return {
-    type: 'FeatureCollection',
-    features: events.flatMap((event) =>
-      event.locations.map((loc) => ({
-        type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [loc.lng, loc.lat] },
-        properties: { id: event.id, title: event.title, category: event.category },
-      })),
-    ),
-  };
+const EMPTY: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
+
+/** Replace the marker data in place (no layer or style reload). */
+export function setEventData(map: MapLibreMap, data: FeatureCollection<Point> | null) {
+  void map.getSource<GeoJSONSource>(EVENTS_SOURCE)?.setData(data ?? EMPTY);
 }
 
-/** Markers sit below city and country labels, so they never hide them (labels win collisions). */
 export function addEventLayers(
   map: MapLibreMap,
-  events: readonly HistoricalEvent[],
+  data: FeatureCollection<Point> | null,
   ring: string,
   visible: boolean,
 ) {
-  map.addSource(EVENTS_SOURCE, { type: 'geojson', data: eventsToGeoJSON(events) });
+  map.addSource(EVENTS_SOURCE, { type: 'geojson', data: data ?? EMPTY });
   map.addLayer(
     {
       id: EVENT_SELECTED_LAYER,

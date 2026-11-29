@@ -37,15 +37,42 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  python:
+  data-pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      matrix:
-        project: [backend, data-pipeline]
     defaults:
       run:
-        working-directory: ${{ matrix.project }}
+        working-directory: data-pipeline
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        # amd64 runner: the upstream PostGIS image works here (local dev builds db/Dockerfile).
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-throwaway # disposable CI container, not a secret
+          POSTGRES_DB: history_globe
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d history_globe"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      HG_ENVIRONMENT: test
+      HG_DATABASE_URL: postgresql+psycopg://ci:ci-only-throwaway@127.0.0.1:5432/history_globe
+      HG_TEST_DATABASE_URL: postgresql+psycopg://ci:ci-only-throwaway@127.0.0.1:5432/history_globe_test
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published

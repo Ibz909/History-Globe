@@ -1,0 +1,17 @@
+{
+  "notice": "Event categories (SPEC §6). Shared by the backend; the frontend's CATEGORIES must match (checked by a test). Icons are Lucide names.",
+  "categories": [
+    { "id": "wars", "label": "Wars & conflicts", "icon": "Swords" },
+    { "id": "politics", "label": "Politics & government", "icon": "Landmark" },
+    { "id": "empires", "label": "Empires & civilisations", "icon": "Crown" },
+    { "id": "science", "label": "Science & discoveries", "icon": "FlaskConical" },
+    { "id": "inventions", "label": "Inventions & technology", "icon": "Cog" },
+    { "id": "exploration", "label": "Exploration & migration", "icon": "Compass" },
+    { "id": "art", "label": "Art & culture", "icon": "Palette" },
+    { "id": "religion", "label": "Religion & philosophy", "icon": "BookOpen" },
+    { "id": "disasters", "label": "Natural disasters", "icon": "Waves" },
+    { "id": "economy", "label": "Economy & trade", "icon": "Coins" },
+    { "id": "social", "label": "Social movements", "icon": "Megaphone" },
+    { "id": "space", "label": "Space exploration", "icon": "Rocket" }
+  ]
+}

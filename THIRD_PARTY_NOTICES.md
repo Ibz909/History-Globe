@@ -15,9 +15,16 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - Tailwind CSS 4.3 (generated CSS): MIT
 - Lucide icons (`lucide`, `lucide-react` 1.83): ISC
 - Zustand 5.1: MIT
+- TanStack Query 5.108: MIT
 
 ## Backend runtime
 - FastAPI: MIT · Starlette: BSD-3-Clause · Pydantic / pydantic-settings: MIT · Uvicorn: BSD-3-Clause
+- SQLAlchemy 2.1, Alembic 1.20, GeoAlchemy2 0.21: MIT
+- psycopg 3.3: LGPL-3.0 (used unmodified as a library; not redistributed)
+
+## Database (server software, run locally; not distributed)
+- PostgreSQL 18: PostgreSQL Licence · PostGIS 3.7: GPL-2.0-or-later
+- Local runtime: Colima (MIT), Docker CLI and Compose (Apache-2.0)
 
 ## Build tools (not shipped)
 - tippecanoe 2.79: BSD-2-Clause

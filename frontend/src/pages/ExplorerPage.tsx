@@ -15,10 +15,11 @@ import { MapSettingsMenu } from '../components/map/MapSettingsMenu';
 import { CountrySearch } from '../components/explorer/CountrySearch';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconButton } from '../components/ui/IconButton';
-import { SampleDataNotice } from '../components/ui/Notices';
+import { DataNotice, EmptyState } from '../components/ui/Notices';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useShallow } from 'zustand/react/shallow';
-import { findFixtureEvent, fixtureEvents } from '../fixtures';
+import { fromDetail, fromSummary } from '../features/events/adapters';
+import { useCountryEvents, useEvent, useEventPoints, useEvents } from '../services/queries';
 import { useCountries, type Country } from '../features/countries/countryIndex';
 import { selectMapSettings, useMapSettings } from '../store/mapSettings';
 import {
@@ -44,6 +45,9 @@ export function ExplorerPage() {
   const mapRef = useRef<MapHandle>(null);
   const settings = useMapSettings(useShallow(selectMapSettings));
   const countries = useCountries();
+  const eventsQuery = useEvents();
+  const pointsQuery = useEventPoints();
+  const events = useMemo(() => eventsQuery.data?.items.map(fromSummary) ?? [], [eventsQuery.data]);
 
   const update = useCallback(
     (patch: Partial<MapUrlState>) => {
@@ -110,18 +114,31 @@ export function ExplorerPage() {
     };
   }, [clearSelection]);
 
-  const event = findFixtureEvent(urlState.event);
+  const eventQuery = useEvent(urlState.event);
+  // Show the list summary at once; the full record replaces it when it arrives.
+  const event = eventQuery.data
+    ? fromDetail(eventQuery.data)
+    : (events.find((e) => e.id === urlState.event) ?? null);
   const country = urlState.country;
+  const countryEventsQuery = useCountryEvents(country);
+  const countryEvents = useMemo(
+    () => countryEventsQuery.data?.items.map(fromSummary) ?? [],
+    [countryEventsQuery.data],
+  );
   const countryInfo = (country && countries?.find((c) => c.id === country)) || null;
   const countryName = countryInfo?.name ?? null;
 
   const details = event ? (
-    <EventDetails event={event} />
+    <EventDetails event={event} loading={eventQuery.isPending} />
+  ) : urlState.event ? (
+    <EmptyState>
+      {eventQuery.isError ? 'This event is not available.' : 'Loading the event…'}
+    </EmptyState>
   ) : country ? (
     <CountryDetails
       code={country}
       country={countryInfo}
-      events={fixtureEvents}
+      events={countryEvents}
       onSelectEvent={selectEvent}
       onZoomTo={(c) => mapRef.current?.fitBounds(c.bbox)}
     />
@@ -153,7 +170,7 @@ export function ExplorerPage() {
             className="hidden w-80 shrink-0 border-r border-rule bg-paper-raised lg:block"
           >
             <FilterPanel
-              events={fixtureEvents}
+              events={events}
               countrySearch={<CountrySearch onSelect={goToCountry} />}
               onCollapse={() => {
                 setFiltersOpen(false);
@@ -191,7 +208,7 @@ export function ExplorerPage() {
             projection={urlState.projection}
             selectedCountry={country}
             selectedEvent={event?.id ?? null}
-            events={fixtureEvents}
+            eventPoints={pointsQuery.data ?? null}
             onViewChange={handleViewChange}
             onSelectCountry={selectCountry}
             onSelectEvent={selectEvent}
@@ -201,7 +218,7 @@ export function ExplorerPage() {
           {/* Mobile top bar (over the map) */}
           <div className="absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-rule bg-paper/95 px-3 lg:hidden">
             <Wordmark compact />
-            <SampleDataNotice short className="ml-auto" />
+            <DataNotice short className="ml-auto" />
             <IconButton
               label={mobileSearchOpen ? 'Close country search' : 'Find a country'}
               aria-expanded={mobileSearchOpen}
@@ -221,6 +238,25 @@ export function ExplorerPage() {
           <div className="absolute top-[4.25rem] left-3 z-10 lg:top-4 lg:left-1/2 lg:-translate-x-1/2">
             {projectionToggle}
           </div>
+
+          {(eventsQuery.isError || pointsQuery.isError) && (
+            <div
+              role="alert"
+              className="absolute inset-x-3 top-32 z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-md border border-danger/40 bg-paper-raised px-4 py-3 text-sm shadow-panel lg:top-16"
+            >
+              <span>Event data couldn’t be loaded. The map still works.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  void eventsQuery.refetch();
+                  void pointsQuery.refetch();
+                }}
+                className="h-9 shrink-0 font-semibold text-focus underline underline-offset-2"
+              >
+                Try again
+              </button>
+            </div>
+          )}
 
           {/* Mobile: bottom sheet with peek, compact timeline and details */}
           <div className="lg:hidden">
@@ -244,15 +280,15 @@ export function ExplorerPage() {
                   </span>
                 ) : (
                   <span className="text-sm text-ink-muted">
-                    <span className="font-semibold text-ink">{fixtureEvents.length}</span> sample
-                    events · browse by date
+                    <span className="font-semibold text-ink">{events.length}</span> events · browse
+                    by date
                   </span>
                 )
               }
               footer={
                 <Timeline
                   compact
-                  events={fixtureEvents}
+                  events={events}
                   selectedEvent={event?.id ?? null}
                   onSelectEvent={selectEvent}
                 />
@@ -270,7 +306,7 @@ export function ExplorerPage() {
                   {details}
                 </div>
               ) : (
-                <EventList events={fixtureEvents} onSelectEvent={selectEvent} />
+                <EventList events={events} onSelectEvent={selectEvent} />
               )}
             </MobileSheet>
           </div>
@@ -287,11 +323,7 @@ export function ExplorerPage() {
       </div>
 
       <div className="hidden lg:block">
-        <Timeline
-          events={fixtureEvents}
-          selectedEvent={event?.id ?? null}
-          onSelectEvent={selectEvent}
-        />
+        <Timeline events={events} selectedEvent={event?.id ?? null} onSelectEvent={selectEvent} />
       </div>
     </div>
   );

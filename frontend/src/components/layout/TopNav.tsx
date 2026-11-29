@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router';
 import { cx } from '../ui/cx';
-import { SampleDataNotice } from '../ui/Notices';
+import { DataNotice } from '../ui/Notices';
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   cx(
@@ -40,7 +40,7 @@ export function TopNav() {
           Design system
         </NavLink>
       </nav>
-      <SampleDataNotice className="ml-auto" />
+      <DataNotice className="ml-auto" />
     </header>
   );
 }
