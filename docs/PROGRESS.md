@@ -1,19 +1,92 @@
 # Progress
 
-## Phase 9 — Advanced geography 🔎 licence check done, awaiting your choice — 2026-12-02
-Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`). Terrain style dropped (owner,
-2026-12-02: optional, large, mostly cosmetic).
+## Phase 9 — Advanced geography 🔎 built, awaiting approval — 2026-12-02
+Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`), PR #10 (stacked on #9).
+Terrain style dropped (owner, 2026-12-02: optional, large, mostly cosmetic). Nothing is merged.
 
-### Done so far
-- Licences checked on each project's own site (nothing downloaded). Results and sources:
-  `docs/DATA_SOURCES.md` § Historical geography candidates.
-  - Acceptable: **Cliopatria** (CC BY 4.0, polities 3400 BCE–2024 CE), **Pleiades** (CC BY 3.0,
-    ancient places), **OpenHistoricalMap** (CC0, uneven coverage).
-  - Rejected: historical-basemaps (GPL-3.0), CShapes 2.0 (CC BY-NC-SA 4.0).
-  - Routes: no licensed dataset found; deferred.
+### Done
+- **Licences checked** on each project's own site: Cliopatria (CC BY 4.0) and Pleiades (CC BY 3.0)
+  used; historical-basemaps (GPL-3.0) and CShapes 2.0 (CC BY-NC-SA) rejected; OpenHistoricalMap
+  acceptable but not used; routes deferred (no licensed dataset). `docs/DATA_SOURCES.md`.
+- **Historical borders layer** in the explorer (not a separate view), off by default. Switched on
+  in Map settings; kept in the URL (`hist=1`), so shared links and journeys keep it.
+  - Shows the states of **one year**: the selected event's start year, else the playback step,
+    else the start of the time range. With none: "Choose a year on the timeline to see borders".
+    Outside 3400 BCE – 2024 CE it says Cliopatria has nothing for that year.
+  - Legend: "Borders c. 1066 CE (approximate)", where the year came from, "Modern borders,
+    dimmed", and a link to Sources. Bottom-left on desktop (above a journey bar), under the
+    projection toggle on mobile.
+  - Modern land turns blank, modern names and cities hide, modern borders dim to 35 %. Hovering a
+    polity names it with its span; land with no recorded state says "Modern country · no state
+    recorded here for this year".
+  - Clicking a polity opens a small card: name, years of that territory, Wikidata link, and the
+    modern country under the click (opens its panel). Closes on Escape, ×, or when the map moves.
+- **Ancient place names** (Pleiades): 11,337 settlements, each for the span of its dated
+  attestations, shown up to AD 640 from zoom 3.5; dot and name are one symbol, so dense areas thin
+  out.
+- **Pipeline** `npm run map:history` (`data-pipeline/history/`): downloads with the project
+  User-Agent into `data/raw/{cliopatria,pleiades}` (gitignored), records URLs, versions and SHA-256
+  in `data/reference/historical-geography.json`, converts years, keeps top-level Cliopatria rows
+  (10,515 of 13,246), and builds `history.pmtiles` with tippecanoe. Also part of `map:build`.
+- **Docs:** DATA_LICENSES (both datasets, with every change made), THIRD_PARTY_NOTICES, Sources,
+  Methodology and Licensing pages, METHODOLOGY §9, ADR-039, CLAUDE.md commands.
+
+### Decisions
+- **Year conventions (checked against the data):** Pleiades documents "There is no year zero";
+  Cliopatria's README says "negative for BCE" and its dates agree (Han from −206 = 206 BCE,
+  Augustus from −27). Both are converted with BCE − 1 to astronomical years. Cliopatria has five
+  rows that end at 0 right before rows starting at 1; 0 is kept as 1 BCE, so the spans stay
+  contiguous.
+- **Nesting:** Cliopatria lists groupings ("(Kingdom of England)" = England + Normandy + Maine in
+  1066) and their members again with `MemberOf`. Only top-level rows are drawn.
+- **No dropped rows** in the tiles (a dropped row would erase a state for its years); geometry is
+  coarser below z6 instead (`--low-detail=10`).
+- Ancient places stop at AD 640 because Pleiades ends Late Antiquity there; many of its places are
+  attested later, which would put Roman names on medieval maps.
+
+### Files
+`data-pipeline/history/{__init__,years,cliopatria,pleiades,build}.py`,
+`data-pipeline/tests/test_history.py`, `data/reference/historical-geography.json`,
+`frontend/src/features/map/historicalBorders.ts`,
+`frontend/src/components/explorer/HistoricalLegend.tsx`, changes in `basemapStyle.ts`,
+`MapView.tsx`, `MapSettingsMenu.tsx`, `ExplorerPage.tsx`, `mapUrlState.ts`, the three info pages,
+`frontend/tests/{historicalBorders,historicalLegend}.test.*`, `mapUrlState.test.ts`, `package.json`.
+
+### Validation (all run 2026-12-02)
+- `npm run typecheck` ✅ · `npm run lint` ✅ (ESLint, Prettier, Ruff)
+- `npm test` ✅ — Vitest 136/136 (22 files, 4 new), backend Pytest 52/52, pipeline Pytest 48/48
+  (7 new)
+- `npm run build` ✅ (only the existing MapLibre chunk-size warning)
+- `npm run map:history` ✅ — 10,515 polity rows, 11,337 places, `history.pmtiles` 17.3 MB
+- Browser (desktop and 375 px), with the API and DB running:
+  - 1066 range over Europe: Kingdom of England, Holy Roman Empire, Duchy of Aquitaine "nominally
+    subject to Kingdom of France", Castile, Aragon, Papal States, Pisa, Genoa …; modern names
+    hidden, borders dimmed.
+  - 44 BCE: Roman Republic, Ptolemaic Kingdom, Parthian Empire (data confirmed in the build);
+    Pleiades names (Col. Lugdunum, Poseidonia/Paestum, Carthago Nova …) thinned by collision.
+    Clicking Greece (and a scripted click on Italy) opened the Roman Republic card (c. 44 BCE –
+    43 BCE, Wikidata Q17167, "Greece today").
+  - Fall of Constantinople selected → "Borders c. 1453 CE"; Crusades journey step 3 with `hist=1` →
+    "Borders c. 1099 CE", flies to Jerusalem, legend above the journey bar.
+  - Map settings toggle off → `hist` removed, layers hidden, modern names and land colour back.
+  - Mobile: legend under the projection toggle; the settings panel now scrolls (it was cut off by
+    the bottom sheet once the new row was added).
+
+### Known issues and limitations
+- Low-zoom tiles are about 1 MB each (every era is in them); a world view with the layer on loads
+  several MB once. Splitting tiles by era would cut this if it matters (Phase 10 performance).
+- Polity fills reuse the 7 pale political-map colours; neighbours can share a colour (unlike
+  Natural Earth, Cliopatria has no map-colouring classes), so outlines carry the separation.
+- Cliopatria coverage varies: some land has no state for a year (e.g. north-west Italy in 44 BCE),
+  shown blank. These are the dataset's choices, not corrected here.
+- Pleiades place titles are its own (mostly ancient, a few modern, e.g. "Wasserbillig"); ranks
+  for label priority use the number of dated attestations, a display order only.
+- The polity card is mouse/touch only; the same facts (name, years) are not yet reachable by
+  keyboard, though the legend and event panel are.
 
 ### Next step
-Owner decides which datasets to use; then build.
+Owner reviews Phase 9 (open `/explore?hist=1&event=Q83224`, or switch on Map settings → Historical
+borders). On approval: Phase 10.
 
 ## Phase 8b — Pages, collections and journeys ✅ approved — 2026-12-02
 Branch `feat/phase-8b-pages` (stacked on `feat/phase-8a-data`). PRs #1–#8 are unmerged; nothing is

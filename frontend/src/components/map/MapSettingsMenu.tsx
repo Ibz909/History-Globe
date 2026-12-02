@@ -18,8 +18,13 @@ const TOGGLES = [
   ['markers', 'Event markers'],
 ] as const;
 
+interface MapSettingsMenuProps {
+  /** Historical borders: part of the URL (shareable), unlike the preferences below. */
+  historical?: { on: boolean; onChange: (on: boolean) => void };
+}
+
 /** Disclosure panel (non-modal). Preferences are saved in this browser only. */
-export function MapSettingsMenu() {
+export function MapSettingsMenu({ historical }: MapSettingsMenuProps = {}) {
   const [open, setOpen] = useState(false);
   const settings = useMapSettings(useShallow(selectMapSettings));
   const update = useMapSettings((s) => s.set);
@@ -66,7 +71,7 @@ export function MapSettingsMenu() {
         id={panelId}
         hidden={!open}
         aria-label="Map settings"
-        className="absolute top-0 right-full z-30 mr-2 w-72 rounded-md border border-rule bg-paper-raised p-4 shadow-panel"
+        className="absolute top-0 right-full z-30 mr-2 max-h-[max(14rem,calc(100dvh-27rem))] w-72 overflow-y-auto overscroll-contain rounded-md border border-rule bg-paper-raised p-4 shadow-panel"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg">Map settings</h2>
@@ -105,11 +110,29 @@ export function MapSettingsMenu() {
               {label}
             </label>
           ))}
-          <label className="flex h-10 items-center gap-3 text-sm text-ink-muted">
-            <input type="checkbox" disabled className="size-4" />
-            Historical borders <span className="text-xs">(available later)</span>
-          </label>
         </fieldset>
+        {historical && (
+          <fieldset className="mt-3 border-t border-rule pt-3">
+            <legend className="sr-only">Historical layers</legend>
+            <label className="flex min-h-10 items-start gap-3 text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={historical.on}
+                onChange={(e) => {
+                  historical.onChange(e.target.checked);
+                }}
+                className="mt-0.5 size-4 accent-[var(--color-ink)]"
+              />
+              <span>
+                Historical borders
+                <span className="block text-xs text-ink-muted">
+                  States in the chosen year (Cliopatria), ancient places (Pleiades). Kept in the
+                  link.
+                </span>
+              </span>
+            </label>
+          </fieldset>
+        )}
         <div className="mt-3 flex items-center justify-between border-t border-rule pt-3">
           <p className="text-xs text-ink-muted">Saved in this browser.</p>
           <Button variant="quiet" onClick={reset}>

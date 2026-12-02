@@ -1,6 +1,6 @@
 /**
  * Map view state in the URL (the URL is the source of truth).
- *   ?proj=globe|flat&c=<lng>,<lat>&z=<zoom>&sel=<ADM0_A3>&event=<QID>
+ *   ?proj=globe|flat&c=<lng>,<lat>&z=<zoom>&sel=<ADM0_A3>&event=<QID>&hist=1
  * The right-hand panel shows one thing at a time: a country OR an event.
  */
 export type ProjectionMode = 'globe' | 'flat';
@@ -13,6 +13,8 @@ export interface MapUrlState {
   country: string | null;
   /** Selected event (Wikidata QID). */
   event: string | null;
+  /** Historical borders layer on (shared links and journeys keep it). */
+  historical: boolean;
 }
 
 export const DEFAULT_MAP_STATE: MapUrlState = {
@@ -21,6 +23,7 @@ export const DEFAULT_MAP_STATE: MapUrlState = {
   zoom: 1.6,
   country: null,
   event: null,
+  historical: false,
 };
 
 const MAX_LAT = 85;
@@ -59,7 +62,9 @@ export function parseMapUrlState(params: URLSearchParams): MapUrlState {
   // One panel at a time: an event selection wins if both are present.
   const country = !event && sel && COUNTRY_CODE.test(sel) ? sel : null;
 
-  return { projection, center, zoom, country, event };
+  const historical = params.get('hist') === '1';
+
+  return { projection, center, zoom, country, event, historical };
 }
 
 /** Writes map keys into a copy of `params`, leaving unrelated keys (future filters) untouched. */
@@ -72,5 +77,7 @@ export function writeMapUrlState(params: URLSearchParams, state: MapUrlState): U
   else next.delete('sel');
   if (state.event) next.set('event', state.event);
   else next.delete('event');
+  if (state.historical) next.set('hist', '1');
+  else next.delete('hist');
   return next;
 }

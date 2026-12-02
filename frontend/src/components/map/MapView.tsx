@@ -13,12 +13,13 @@ import {
   addProtocol,
   type GeoJSONSource,
 } from 'maplibre-gl';
-import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Compass, ExternalLink, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import './maplibreWorker';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point as GeoPoint } from 'geojson';
 import { getCategory, isCategoryId } from '../../features/events/categories';
+import { spanText } from '../../features/map/historicalBorders';
 import type { MapSettings } from '../../store/mapSettings';
 import type { ProjectionMode } from '../../utils/mapUrlState';
 import { IconButton } from '../ui/IconButton';
@@ -28,6 +29,9 @@ import {
   COUNTRY_FILL_LAYER,
   COUNTRY_LAYER,
   LAYER_GROUPS,
+  POLITY_FILL_LAYER,
+  addAncientPlaceImage,
+  applyHistorical,
   buildBasemapStyle,
   countryFill,
   readMapColors,
@@ -81,6 +85,34 @@ interface MapViewProps {
   extraControls?: ReactNode;
   /** Slow idle rotation (decorative previews only); off under prefers-reduced-motion. */
   autoRotate?: boolean;
+  /** Historical borders layer: null/absent = off; `year` null = on, but no year chosen yet. */
+  historical?: { year: number | null } | null;
+}
+
+/** A historical polity the reader clicked (Cliopatria row), shown in a small card. */
+interface PolityCard {
+  name: string;
+  from: number;
+  to: number;
+  wikidata: string | null;
+  /** The modern country under the same point, so it can still be opened. */
+  country: { id: string; name: string } | null;
+  /** Card position in the map container (already kept inside it). */
+  left: number;
+  top: number;
+}
+
+const CARD = { width: 256, height: 180, gap: 12 };
+
+/** Beside the clicked point, flipped to the other side near the right or bottom edge. */
+function cardPosition(point: { x: number; y: number }, container: HTMLElement) {
+  const { clientWidth: w, clientHeight: h } = container;
+  const right = point.x + CARD.gap + CARD.width <= w;
+  const below = point.y + CARD.gap + CARD.height <= h;
+  return {
+    left: right ? point.x + CARD.gap : Math.max(8, point.x - CARD.gap - CARD.width),
+    top: below ? point.y + CARD.gap : Math.max(8, point.y - CARD.gap - CARD.height),
+  };
 }
 
 interface Tooltip {
@@ -102,6 +134,13 @@ const prop = (f: { properties: Record<string, unknown> } | undefined, key: strin
   const value = f?.properties[key];
   return typeof value === 'string' ? value : null;
 };
+
+const num = (f: { properties: Record<string, unknown> } | undefined, key: string) => {
+  const value = f?.properties[key];
+  return typeof value === 'number' ? value : null;
+};
+
+const QID = /^Q[1-9][0-9]*$/;
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -134,6 +173,7 @@ export function MapView(props: MapViewProps) {
   const hintId = useId();
   const [ready, setReady] = useState(false);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
+  const [polity, setPolity] = useState<PolityCard | null>(null);
   const [error, setError] = useState<string | null>(() => (hasWebGL() ? null : WEBGL_ERROR));
   const interactive = props.interactive ?? true;
 
@@ -219,6 +259,7 @@ export function MapView(props: MapViewProps) {
 
     map.on('style.load', () => {
       map.setProjection(toMaplibreProjection(latest.current.projection));
+      addAncientPlaceImage(map, colors);
       const css = getComputedStyle(document.documentElement);
       addEventLayers(
         map,
@@ -295,6 +336,12 @@ export function MapView(props: MapViewProps) {
         ? map.queryRenderedFeatures([point.x, point.y], { layers: [EVENT_CLUSTER_LAYER] })[0]
         : undefined;
 
+    const polityAt = (point: { x: number; y: number }) =>
+      map.getLayer(POLITY_FILL_LAYER) &&
+      map.getLayoutProperty(POLITY_FILL_LAYER, 'visibility') !== 'none'
+        ? map.queryRenderedFeatures([point.x, point.y], { layers: [POLITY_FILL_LAYER] })[0]
+        : undefined;
+
     map.on('mousemove', (event) => {
       const cluster = clusterAt(event.point);
       if (cluster) {
@@ -322,6 +369,20 @@ export function MapView(props: MapViewProps) {
         });
         return;
       }
+      const historic = polityAt(event.point);
+      if (historic) {
+        clearHover();
+        map.getCanvas().style.cursor = 'pointer';
+        const from = num(historic, 'from');
+        const to = num(historic, 'to');
+        showTooltip({
+          title: prop(historic, 'name') ?? '',
+          detail: from !== null && to !== null ? spanText(from, to) : undefined,
+          x: event.point.x,
+          y: event.point.y,
+        });
+        return;
+      }
       const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
         layers: [COUNTRY_FILL_LAYER],
       })[0];
@@ -339,7 +400,21 @@ export function MapView(props: MapViewProps) {
       }
       map.getCanvas().style.cursor = 'pointer';
       const name = prop(country, 'name');
-      showTooltip(name ? { title: name, x: event.point.x, y: event.point.y } : null);
+      // With historical borders showing, land outside every polity is named as modern.
+      const historicalYear = latest.current.historical?.year ?? null;
+      showTooltip(
+        name
+          ? {
+              title: name,
+              detail:
+                historicalYear !== null
+                  ? 'Modern country · no state recorded here for this year'
+                  : undefined,
+              x: event.point.x,
+              y: event.point.y,
+            }
+          : null,
+      );
     });
     map.on('mouseout', () => {
       clearHover();
@@ -368,7 +443,34 @@ export function MapView(props: MapViewProps) {
       const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
         layers: [COUNTRY_FILL_LAYER],
       })[0];
+      // With historical borders on, a click names the polity; the modern country stays one
+      // click away in its card.
+      const historic = polityAt(event.point);
+      const from = num(historic, 'from');
+      const to = num(historic, 'to');
+      if (historic && from !== null && to !== null) {
+        const wd = prop(historic, 'wd');
+        const countryName = prop(country, 'name');
+        setPolity({
+          name: prop(historic, 'name') ?? '',
+          from,
+          to,
+          wikidata: wd && QID.test(wd) ? wd : null,
+          country:
+            typeof country?.id === 'string' && countryName
+              ? { id: country.id, name: countryName }
+              : null,
+          ...cardPosition(event.point, map.getContainer()),
+        });
+        showTooltip(null);
+        return;
+      }
+      setPolity(null);
       if (typeof country?.id === 'string') latest.current.onSelectCountry?.(country.id);
+    });
+    // The card points at a spot on the map: it closes when the map moves.
+    map.on('movestart', () => {
+      setPolity(null);
     });
 
     map.on('moveend', () => {
@@ -400,14 +502,26 @@ export function MapView(props: MapViewProps) {
     if (map && queued) queued(map);
   }, [ready]);
 
-  // Settings: layer visibility + country fill, applied in place (no style reload).
+  // Settings and the historical layer: visibility, fills and the year filter, applied in place
+  // (no style reload). Historical last: it hides modern names that settings would show.
   const { style, borders, labels, cities, markers } = props.settings;
+  const historicalOn = Boolean(props.historical);
+  const historicalYear = props.historical?.year ?? null;
   useEffect(() => {
     const map = mapRef.current;
     const colors = colorsRef.current;
-    if (ready && map && colors)
-      applySettings(map, { style, borders, labels, cities, markers }, colors);
-  }, [ready, style, borders, labels, cities, markers]);
+    if (!ready || !map || !colors) return;
+    const current = { style, borders, labels, cities, markers };
+    applySettings(map, current, colors);
+    applyHistorical(map, historicalOn, historicalYear, current, colors);
+  }, [ready, style, borders, labels, cities, markers, historicalOn, historicalYear]);
+
+  // A polity card describes one year's map: it closes when that changes.
+  const [polityKey, setPolityKey] = useState(`${historicalOn}:${historicalYear}`);
+  if (polityKey !== `${historicalOn}:${historicalYear}`) {
+    setPolityKey(`${historicalOn}:${historicalYear}`);
+    setPolity(null);
+  }
 
   // New event data: swap the source's data in place.
   useEffect(() => {
@@ -482,6 +596,65 @@ export function MapView(props: MapViewProps) {
           <span className="font-semibold">{tooltip.title}</span>
           {tooltip.detail && <span className="block text-xs opacity-80">{tooltip.detail}</span>}
         </div>
+      )}
+      {polity && (
+        <section
+          aria-label={`Historical polity: ${polity.name}`}
+          className="absolute z-20 w-64 rounded-md border border-rule bg-paper-raised p-3 text-sm shadow-panel"
+          style={{ left: polity.left, top: polity.top }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setPolity(null);
+          }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-serif text-base font-semibold">{polity.name}</p>
+              <p className="text-ink-muted">This territory: {spanText(polity.from, polity.to)}</p>
+            </div>
+            <IconButton
+              label="Close"
+              onClick={() => {
+                setPolity(null);
+              }}
+            >
+              <X aria-hidden className="size-4" />
+            </IconButton>
+          </div>
+          <ul className="mt-2 space-y-1">
+            {polity.wikidata && (
+              <li>
+                <a
+                  href={`https://www.wikidata.org/wiki/${polity.wikidata}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1 text-focus underline decoration-focus/40 underline-offset-2"
+                >
+                  Wikidata {polity.wikidata}
+                  <ExternalLink aria-hidden className="size-3.5" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            )}
+            {polity.country && (
+              <li>
+                <button
+                  type="button"
+                  className="text-focus underline decoration-focus/40 underline-offset-2"
+                  onClick={() => {
+                    const id = polity.country?.id;
+                    setPolity(null);
+                    if (id) latest.current.onSelectCountry?.(id);
+                  }}
+                >
+                  {polity.country.name} today (modern borders)
+                </button>
+              </li>
+            )}
+          </ul>
+          <p className="mt-2 text-xs text-ink-muted">
+            Approximate borders · Cliopatria (CC BY 4.0)
+          </p>
+        </section>
       )}
       {error && (
         <div

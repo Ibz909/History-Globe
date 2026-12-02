@@ -13,12 +13,13 @@ English Wikipedia article URLs are stored as reference links only (CC BY-SA 4.0)
 No data is queried live from the browser.
 
 ## Historical geography candidates (Phase 9, checked 2026-12-02)
-Each licence was read on the project's own site or licence file; nothing has been downloaded yet.
-Policy (owner, 2026-12-02): non-commercial and copyleft datasets are rejected, as for images.
+Each licence was read on the project's own site or licence file. Policy (owner, 2026-12-02):
+non-commercial and copyleft datasets are rejected, as for images. **Used (owner, 2026-12-02):**
+Cliopatria and Pleiades; files and checksums in `data/reference/historical-geography.json`.
 
 | Dataset | What it is | Licence (where checked) | Verdict |
 |---|---|---|---|
-| [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) v0.2.2 (Seshat) | ~1,600 polities, ~14K rows of polygons, 3400 BCE–2024 CE; per row: name, FromYear/ToYear, area, Wikipedia page, Wikidata id. Peer-reviewed description: [Scientific Data 2025](https://doi.org/10.1038/s41597-025-04516-9). 47 MB zipped GeoJSON | **CC BY 4.0** (`LICENSE.md` in the repository) | **Acceptable.** The authors say the maps are "only one version" of past territory and borders are uncertain, so they must be labelled approximate. To verify before use: whether its negative years are historical (no year 0) or astronomical |
+| [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) v0.2.2 (Seshat) | ~1,600 polities, ~14K rows of polygons, 3400 BCE–2024 CE; per row: name, FromYear/ToYear, area, Wikipedia page, Wikidata id. Peer-reviewed description: [Scientific Data 2025](https://doi.org/10.1038/s41597-025-04516-9). 47 MB zipped GeoJSON | **CC BY 4.0** (`LICENSE.md` in the repository) | **Acceptable.** The authors say the maps are "only one version" of past territory and borders are uncertain, so they must be labelled approximate. Years checked 2026-12-02: negative = BCE with no year 0 (README; Han from −206, Augustus from −27); a few rows end at 0 before rows starting at 1 |
 | [Pleiades](https://pleiades.stoa.org/downloads) (ISAW NYU) | Gazetteer of ancient places (points, names, time periods); quarterly numbered releases | **CC BY 3.0** (download page and the `pleiades.datasets` README; GitHub reports the licence file as non-standard) | **Acceptable** for ancient place labels; cite the numbered release |
 | [OpenHistoricalMap](https://www.openhistoricalmap.org/copyright) | Community-mapped historical features and boundaries with start/end dates | **CC0**, except individual features tagged CC BY / CC BY-SA | **Acceptable**, but coverage is community-made and uneven; not measured yet |
 | [historical-basemaps](https://github.com/aourednik/historical-basemaps) (A. Ourednik) | World borders at selected years | **GPL-3.0** (repository licence) | **Rejected:** copyleft. The README also says it was compiled from varied sources (some only via the Wayback Machine) and should be verified before academic use |

@@ -6,6 +6,8 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - **Natural Earth**: public domain. https://www.naturalearthdata.com/
 - **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as WOFF2 and as map glyph PBFs.
 - **Wikidata**: CC0 1.0 (seed dataset facts).
+- **Cliopatria** v0.2.2 (Seshat Global History Databank): CC BY 4.0. Historical borders, modified (see `docs/DATA_LICENSES.md`). https://github.com/Seshat-Global-History-Databank/cliopatria
+- **Pleiades** (ISAW, NYU), `pleiades.datasets` v4.1: CC BY 3.0. Ancient place names, modified (see `docs/DATA_LICENSES.md`). https://pleiades.stoa.org/
 - **Wikimedia Commons images**: each under its own licence (public domain, CC0, CC BY or CC BY-SA), credited next to the image with creator, licence and source. The full list is in `data/seed/events.json` (`images[]`).
 
 ## Frontend runtime (shipped to browsers)
