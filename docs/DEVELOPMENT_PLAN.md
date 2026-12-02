@@ -34,7 +34,7 @@ stop. Status is tracked in `PROGRESS.md`.
 | `feat/phase-6-map-data` | `feat/phase-5-backend` | Phase 6 approved 2026-11-29; PR #6 (stacked on #5); **merge awaiting permission** |
 | `feat/phase-7-timeline` | `feat/phase-6-map-data` | Phase 7 approved 2026-11-29 (MVP complete); PR #7 (stacked on #6); **merge awaiting permission** |
 | `feat/phase-8a-data` | `feat/phase-7-timeline` | Phase 8a approved 2026-11-29; PR #8 (stacked on #7); **merge awaiting permission** |
-| `feat/phase-8b-pages` | `feat/phase-8a-data` | built 2026-12-02; PR #9 (stacked on #8); awaiting approval |
+| `feat/phase-8b-pages` | `feat/phase-8a-data` | Phase 8b approved 2026-12-02; PR #9 (stacked on #8); **merge awaiting permission** |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

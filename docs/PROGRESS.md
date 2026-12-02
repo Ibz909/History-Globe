@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 8b — Pages, collections and journeys ✅ built, awaiting approval — 2026-12-02
+## Phase 8b — Pages, collections and journeys ✅ approved — 2026-12-02
 Branch `feat/phase-8b-pages` (stacked on `feat/phase-8a-data`). PRs #1–#8 are unmerged; nothing is
 merged into `main`.
 
@@ -75,7 +75,7 @@ merged into `main`.
 - `npm run db:migrate` (adds `0003`), then `npm run db:seed` (now also imports collections).
 
 ### Next step
-Your review of Phase 8b (PR #9). Then Phase 9 (advanced geography) per SPEC, planned first.
+Approved by the owner 2026-12-02. Next: Phase 9 (advanced geography) per SPEC, planned first.
 
 ## Phase 8a — Richer data (dataset + images) ✅ approved — 2026-11-29
 Branch `feat/phase-8a-data` (stacked on `feat/phase-7-timeline`). PRs #1–#7 are unmerged; nothing is
