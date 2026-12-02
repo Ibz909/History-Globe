@@ -1,0 +1,27 @@
+name: Geography problem
+description: An event in the wrong place, or a border or label issue
+title: "[geography] "
+labels: ["geography"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser; it identifies the event, place and period.
+      placeholder: https://…/events/Q83224
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What is wrong?"
+      description: "Which place, border or label, and what should it be?"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Source"
+      description: "A source for the correct location, if you have one."
+    validations:
+      required: false

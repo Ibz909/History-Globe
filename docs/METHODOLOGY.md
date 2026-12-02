@@ -69,5 +69,14 @@ How events get into History Globe, and what the data does and does not claim.
 ## 7. Known limits
 - Wikidata is incomplete and sometimes wrong (one English label was truncated; some events lack
   dates or coordinates). The pipeline reports these and does not "fix" facts itself.
-- Gaps in this seed: no events from the Americas before 1500, one from Oceania before 1800, and
-  only two dated prehistoric events. The report shows the full table.
+- Gaps in this seed: three events from the Americas before 1500, two from Oceania before 1800,
+  and four dated prehistoric events. The report shows the full table.
+- Three 8a matches were wrong (a town, a city and an unrelated battle sharing an event's name). The
+  resolver now refuses hits described as places, and the three were re-matched (Phase 8b).
+
+## 8. Collections
+- Collections (`data/collections/collections.toml`) group events already in the dataset, in date
+  order. They add no facts: dates, places and images come from each event's own record.
+- The selection is drafted, then reviewed: every collection starts `pending_review` and only the
+  owner sets `verified`. Introductions are written by the owner; until then a placeholder shows.
+

@@ -1,0 +1,27 @@
+name: Broken link or page
+description: Something that does not load or work
+title: "[broken link] "
+labels: ["broken link"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser; it identifies the event, place and period.
+      placeholder: https://…/events/Q83224
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What happened?"
+      description: "What you did, what you expected, and what happened instead."
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Browser and device"
+      description: "For example: Firefox 140 on Windows, or Safari on iPhone."
+    validations:
+      required: false

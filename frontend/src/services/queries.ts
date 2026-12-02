@@ -54,3 +54,21 @@ export const useSearch = (q: string) =>
     enabled: q.trim().length >= 2,
     ...STATIC,
   });
+
+export const useCollections = () =>
+  useQuery({
+    queryKey: ['collections'],
+    queryFn: ({ signal }) => api.collections(signal),
+    ...STATIC,
+  });
+
+export const useCollection = (slug: string | null) =>
+  useQuery({
+    queryKey: ['collection', slug],
+    queryFn: ({ signal }) => api.collection(slug ?? '', signal),
+    enabled: slug !== null,
+    ...STATIC,
+  });
+
+export const useCredits = () =>
+  useQuery({ queryKey: ['credits'], queryFn: ({ signal }) => api.credits(signal), ...STATIC });

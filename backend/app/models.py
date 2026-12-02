@@ -1,4 +1,4 @@
-"""Database tables (SPEC §10), only those Phase 5 needs.
+"""Database tables (SPEC §10) (Phases 5 and 8).
 
 Dates are astronomical integer years + optional month/day + precision + calendar (never SQL date).
 Event points are PostGIS geometry(Point, 4326) with a GiST index.
@@ -227,6 +227,32 @@ class EventImage(Base):
             name="ck_event_images_wikimedia",
         ),
     )
+
+
+class Collection(Base):
+    """A curated collection / guided journey (SPEC §13), from data/collections/collections.toml."""
+
+    __tablename__ = "collections"
+    slug: Mapped[str] = mapped_column(String(64), primary_key=True)
+    position: Mapped[int] = mapped_column(SmallInteger)
+    title: Mapped[str] = mapped_column(Text)
+    subtitle: Mapped[str] = mapped_column(Text)
+    intro: Mapped[str] = mapped_column(Text)  # owner-written; empty until then
+    status: Mapped[str] = mapped_column(String(16))
+    events: Mapped[list[CollectionEvent]] = relationship(
+        order_by="CollectionEvent.position", cascade="all, delete-orphan"
+    )
+    __table_args__ = (CheckConstraint(STATUS_CHECK, name="ck_collections_status"),)
+
+
+class CollectionEvent(Base):
+    __tablename__ = "collection_events"
+    collection_slug: Mapped[str] = mapped_column(
+        ForeignKey("collections.slug", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
+    __table_args__ = (Index("ix_collection_events_event", "event_id"),)
 
 
 class ImportRun(Base):

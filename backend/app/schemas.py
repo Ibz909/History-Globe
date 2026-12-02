@@ -160,3 +160,28 @@ class Metadata(BaseModel):
     last_import: dt.datetime | None
     licence_note: str
     sources: list[dict[str, str]]
+
+
+class CollectionSummary(BaseModel):
+    slug: str
+    title: str
+    subtitle: str
+    status: str
+    has_intro: bool
+    event_count: int
+    start_year: int | None  # astronomical; span of its visible events
+    end_year: int | None
+    image: ImageOut | None  # the first event image, for a cover
+
+
+class CollectionDetail(CollectionSummary):
+    intro: str
+    events: list[EventSummary]  # journey order; only events this deployment may show
+
+
+class CreditOut(BaseModel):
+    """One image credit, with the event it illustrates (Sources & Credits page)."""
+
+    event_id: str
+    event_title: str
+    image: ImageOut

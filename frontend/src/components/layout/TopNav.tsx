@@ -37,8 +37,11 @@ export function TopNav({ search }: { search?: ReactNode }) {
         <NavLink to="/explore" className={navLink}>
           Explore
         </NavLink>
-        <NavLink to="/design-system" className={navLink}>
-          Design system
+        <NavLink to="/collections" className={navLink}>
+          Collections
+        </NavLink>
+        <NavLink to="/about" className={(state) => cx(navLink(state), 'hidden md:inline-flex')}>
+          About
         </NavLink>
       </nav>
       <div className="ml-auto flex items-center gap-4">

@@ -1,5 +1,5 @@
-import type { ApiEventDetail, ApiEventSummary } from '../../types/api';
-import type { HistoricalEvent } from '../../types/event';
+import type { ApiEventDetail, ApiEventSummary, ApiImage } from '../../types/api';
+import type { EventImage, HistoricalEvent } from '../../types/event';
 
 /** API summary → UI event (list, timeline, map). Detail-only fields are empty. */
 export function fromSummary(e: ApiEventSummary): HistoricalEvent {
@@ -34,21 +34,24 @@ export function fromDetail(e: ApiEventDetail): HistoricalEvent {
     sourceUrl: wikidata?.url ?? `https://www.wikidata.org/wiki/${e.id}`,
     wikipediaUrl: e.sources.find((s) => s.kind === 'wikipedia')?.url,
     participants: e.participants.map((p) => p.label),
-    image: e.images[0]
-      ? {
-          src: e.images[0].thumb_url,
-          width: e.images[0].width,
-          height: e.images[0].height,
-          alt: e.images[0].description || e.title,
-          creator: e.images[0].creator,
-          licence: e.images[0].licence,
-          licenceUrl: e.images[0].licence_url,
-          sourceUrl: e.images[0].page_url,
-          publicDomain: e.images[0].public_domain,
-          shareAlike: e.images[0].share_alike,
-          restrictions: e.images[0].restrictions,
-        }
-      : null,
+    image: e.images[0] ? fromApiImage(e.images[0], e.title) : null,
     dateVariants: e.date_variants,
+  };
+}
+
+/** API image → UI image with its credit; `fallbackAlt` when Commons has no description. */
+export function fromApiImage(img: ApiImage, fallbackAlt: string): EventImage {
+  return {
+    src: img.thumb_url,
+    width: img.width,
+    height: img.height,
+    alt: img.description || fallbackAlt,
+    creator: img.creator,
+    licence: img.licence,
+    licenceUrl: img.licence_url,
+    sourceUrl: img.page_url,
+    publicDomain: img.public_domain,
+    shareAlike: img.share_alike,
+    restrictions: img.restrictions,
   };
 }

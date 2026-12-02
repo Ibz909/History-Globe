@@ -1,6 +1,9 @@
 import type { FeatureCollection, Point } from 'geojson';
 import { toApiQuery, type EventFilters } from '../features/filters/filterUrlState';
 import type {
+  ApiCollectionDetail,
+  ApiCollectionSummary,
+  ApiCredit,
   ApiErrorBody,
   ApiEventDetail,
   ApiEventSummary,
@@ -75,6 +78,10 @@ export const api = {
       `/countries/${encodeURIComponent(id)}/events?${withLimit(filters, 200)}`,
       signal,
     ),
+  collections: (signal?: AbortSignal) => get<ApiCollectionSummary[]>('/collections', signal),
+  collection: (slug: string, signal?: AbortSignal) =>
+    get<ApiCollectionDetail>(`/collections/${encodeURIComponent(slug)}`, signal),
+  credits: (signal?: AbortSignal) => get<ApiCredit[]>('/credits', signal),
   search: (q: string, signal?: AbortSignal) =>
     get<ApiSearchResults>(`/search?${new URLSearchParams({ q }).toString()}`, signal),
 };

@@ -8,6 +8,8 @@
   countries and sources. Any error rolls everything back.
 * Idempotent: re-running with the same seed gives the same database. Events no longer in the seed
   are removed.
+* Collections (data/collections/collections.toml) are replaced on every run: the file is the
+  source of truth, edited by the owner (intros, `verified`). Every event they name must exist.
 * Review decisions are never overwritten: an existing event whose status is not `imported`
   (verified, disputed, pending_review, rejected) keeps its status and its prose fields.
 """
@@ -17,6 +19,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any, Literal
 
@@ -29,6 +32,8 @@ from app.config import ROOT
 from app.database import SessionLocal
 from app.models import (
     Category,
+    Collection,
+    CollectionEvent,
     Country,
     Event,
     EventCountry,
@@ -41,6 +46,7 @@ from app.models import (
 SEED = ROOT / "data" / "seed" / "events.json"
 COUNTRIES = ROOT / "frontend" / "src" / "data" / "countries.json"
 CATEGORIES = ROOT / "data" / "reference" / "categories.json"
+COLLECTIONS = ROOT / "data" / "collections" / "collections.toml"
 REVIEW_STATUSES = {"verified", "disputed", "pending_review", "rejected"}
 
 
@@ -161,6 +167,47 @@ class SeedCountry(BaseModel):
     wikidata: str | None
     label: tuple[float, float]
     bbox: tuple[float, float, float, float]
+
+
+class SeedCollection(Strict):
+    slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=64)
+    title: str = Field(min_length=1, max_length=120)
+    subtitle: str = Field(max_length=200)
+    status: Literal["pending_review", "verified"]
+    intro: str = Field(max_length=5000)
+    events: list[str] = Field(min_length=2, max_length=50)
+
+
+class CollectionsFile(Strict):
+    collections: list[SeedCollection]
+
+
+def import_collections(session: Session, path: Path, event_ids: set[str]) -> int:
+    data = CollectionsFile.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+    slugs = [c.slug for c in data.collections]
+    if len(set(slugs)) != len(slugs):
+        raise ValueError("collections: duplicate slug")
+    for c in data.collections:
+        missing = [q for q in c.events if q not in event_ids]
+        if missing:
+            raise ValueError(f"collection {c.slug} names events not in the seed: {missing}")
+        if len(set(c.events)) != len(c.events):
+            raise ValueError(f"collection {c.slug} lists an event twice")
+    session.execute(delete(Collection))
+    session.flush()
+    for i, c in enumerate(data.collections):
+        session.add(
+            Collection(
+                slug=c.slug,
+                position=i,
+                title=c.title,
+                subtitle=c.subtitle,
+                intro=c.intro.strip(),
+                status=c.status,
+                events=[CollectionEvent(position=j, event_id=q) for j, q in enumerate(c.events)],
+            )
+        )
+    return len(data.collections)
 
 
 def _ts(value: str) -> dt.datetime:
@@ -299,7 +346,11 @@ def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -
     return {"events": len(seed.events), "removed": len(stale), "kept_review_status": kept_review}
 
 
-def run(seed_path: Path = SEED, session: Session | None = None) -> dict[str, int]:
+def run(
+    seed_path: Path = SEED,
+    session: Session | None = None,
+    collections_path: Path = COLLECTIONS,
+) -> dict[str, int]:
     seed = SeedFile.model_validate_json(seed_path.read_text(encoding="utf-8"))
     own = session is None
     session = session or SessionLocal()
@@ -314,6 +365,8 @@ def run(seed_path: Path = SEED, session: Session | None = None) -> dict[str, int
         if unknown_categories:
             raise ValueError(f"seed uses unknown categories: {sorted(unknown_categories)}")
         counts = import_events(session, seed, known)
+        session.flush()
+        collections = import_collections(session, collections_path, {e.id for e in seed.events})
         session.add(
             ImportRun(
                 source_file=str(
@@ -325,7 +378,12 @@ def run(seed_path: Path = SEED, session: Session | None = None) -> dict[str, int
             )
         )
         session.commit()
-        return {"categories": categories, "countries": countries, **counts}
+        return {
+            "categories": categories,
+            "countries": countries,
+            **counts,
+            "collections": collections,
+        }
     except Exception:
         session.rollback()
         raise

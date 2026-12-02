@@ -1,6 +1,6 @@
+import { useDocumentTitle } from '../components/layout/useDocumentTitle';
 import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { PlaybackControls } from '../components/explorer/PlaybackControls';
 import { CountryDetails } from '../components/explorer/CountryDetails';
@@ -8,6 +8,7 @@ import { EventDetails } from '../components/explorer/EventDetails';
 import { EventList } from '../components/explorer/EventList';
 import { FilterPanel } from '../components/explorer/FilterPanel';
 import { GlobalSearch } from '../components/explorer/GlobalSearch';
+import { JourneyBar } from '../components/explorer/JourneyBar';
 import { MobileSheet } from '../components/explorer/MobileSheet';
 import { RelatedEvents } from '../components/explorer/RelatedEvents';
 import { SidePanel } from '../components/explorer/SidePanel';
@@ -31,6 +32,14 @@ import {
   type EventFilters,
 } from '../features/filters/filterUrlState';
 import {
+  parseJourney,
+  stepFilters,
+  stepParams,
+  writeJourney,
+} from '../features/collections/journey';
+import { periodOf } from '../features/events/periods';
+import {
+  useCollection,
   useCountryEvents,
   useEvent,
   useEventPoints,
@@ -60,6 +69,7 @@ import {
   type MapUrlState,
   type ProjectionMode,
 } from '../utils/mapUrlState';
+import { useUrlParams } from '../utils/useUrlParams';
 
 const PROJECTIONS = [
   { value: 'flat', label: '2D Map' },
@@ -72,7 +82,8 @@ const SHEET_VIEWS = [
 ] as const;
 
 export function ExplorerPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  useDocumentTitle('Explore');
+  const [searchParams, setSearchParams] = useUrlParams();
   const urlState = useMemo(() => parseMapUrlState(searchParams), [searchParams]);
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const [initialView] = useState(() => ({ center: urlState.center, zoom: urlState.zoom }));
@@ -148,9 +159,16 @@ export function ExplorerPage() {
   const [pendingFocus, setPendingFocus] = useState<{ point: [number, number] } | null>(null);
   useEffect(() => {
     if (!pendingFocus) return;
-    const frame = requestAnimationFrame(() => {
-      mapRef.current?.focusEvent(pendingFocus.point);
-    });
+    // The map is a lazy chunk: on a shared link (e.g. a journey step) it may not exist yet, so
+    // wait for it (up to ~10 s of frames) rather than dropping the flight.
+    let frame = 0;
+    let tries = 0;
+    const run = () => {
+      const map = mapRef.current;
+      if (map) map.focusEvent(pendingFocus.point);
+      else if (tries++ < 600) frame = requestAnimationFrame(run);
+    };
+    frame = requestAnimationFrame(run);
     return () => {
       cancelAnimationFrame(frame);
     };
@@ -244,6 +262,80 @@ export function ExplorerPage() {
   const updateTimelineView = useCallback((update: (v: TimeView) => TimeView) => {
     setTimelineView(update);
   }, []);
+  // --- guided journey (SPEC §13) ----------------------------------------------------------------
+  const journey = useMemo(() => parseJourney(searchParams), [searchParams]);
+  const journeyQuery = useCollection(journey?.slug ?? null);
+  const journeyEvents = journeyQuery.data?.events;
+  const journeyStep =
+    journey && journeyEvents && journeyEvents.length > 0
+      ? Math.min(journey.step, journeyEvents.length)
+      : null;
+  const journeyEvent = journeyStep !== null ? journeyEvents?.[journeyStep - 1] : undefined;
+  // Each step is applied once: select its event, set its period, fly there. Changing filters or
+  // the selection afterwards is free exploration and is left alone.
+  const appliedStep = useRef<string | null>(null);
+  useEffect(() => {
+    if (!journey || !journeyEvent || journeyStep === null) return;
+    const key = `${journey.slug}:${journeyStep}`;
+    if (appliedStep.current === key) return;
+    // After render, like pendingFocus: the side panel may be about to open and narrow the map.
+    const frame = requestAnimationFrame(() => {
+      appliedStep.current = key;
+      setSearchParams(
+        (prev) =>
+          stepParams(
+            prev,
+            { slug: journey.slug, step: journeyStep },
+            { id: journeyEvent.id, startYear: journeyEvent.start.year },
+          ),
+        { replace: true }, // the step change itself is the history entry
+      );
+      const range = stepFilters(journeyEvent.start.year);
+      setTimelineView(
+        viewAround(range.from ?? -80000, range.to ?? 2030, { min: -80000, max: 2030 }),
+      );
+      const loc = journeyEvent.location;
+      if (loc) setPendingFocus({ point: [loc.lng, loc.lat] });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [journey, journeyEvent, journeyStep, setSearchParams]);
+  const goToStep = useCallback(
+    (step: number) => {
+      if (!journey) return;
+      setSearchParams((prev) => writeJourney(prev, { slug: journey.slug, step }));
+    },
+    [journey, setSearchParams],
+  );
+  const exitJourney = useCallback(() => {
+    appliedStep.current = null;
+    setSearchParams((prev) => writeJourney(prev, null));
+  }, [setSearchParams]);
+  const journeyBar = journey ? (
+    journeyQuery.isError ? (
+      <div
+        role="alert"
+        className="flex max-w-md items-center justify-between gap-3 rounded-md border border-rule bg-paper-raised px-4 py-3 text-sm shadow-panel"
+      >
+        <span>This journey isn’t available.</span>
+        <Button variant="quiet" onClick={exitJourney}>
+          Close
+        </Button>
+      </div>
+    ) : journeyQuery.data && journeyStep !== null ? (
+      <JourneyBar
+        slug={journey.slug}
+        title={journeyQuery.data.title}
+        step={journeyStep}
+        events={journeyQuery.data.events}
+        period={journeyEvent ? (periodOf(journeyEvent.start.year)?.label ?? null) : null}
+        onStep={goToStep}
+        onExit={exitJourney}
+      />
+    ) : null
+  ) : null;
+
   // Playback runs over the chosen time range; without one it plays what the timeline shows.
   const derivedRange = useMemo<YearRange | null>(() => {
     if (events.length === 0) return null;
@@ -529,6 +621,12 @@ export function ExplorerPage() {
               >
                 Try again
               </button>
+            </div>
+          )}
+
+          {journeyBar && (
+            <div className="absolute top-[7.25rem] right-16 left-3 z-20 lg:right-auto lg:top-auto lg:bottom-4 lg:left-4">
+              {journeyBar}
             </div>
           )}
 

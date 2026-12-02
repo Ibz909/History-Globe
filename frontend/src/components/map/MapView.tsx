@@ -62,6 +62,8 @@ interface MapViewProps {
   ref?: Ref<MapHandle>;
   initialCenter: [number, number];
   initialZoom: number;
+  /** When set, the map opens fitted to this box ([west, south, east, north]) instead. */
+  initialBounds?: [number, number, number, number];
   projection: ProjectionMode;
   settings: MapSettings;
   selectedCountry: string | null;
@@ -142,30 +144,37 @@ export function MapView(props: MapViewProps) {
   });
 
   const motion = () => !prefersReducedMotion();
+  // Camera moves asked for before the style has loaded (e.g. from a shared link) wait for it:
+  // setting the projection on load would otherwise cancel them. Only the latest one is kept.
+  const readyRef = useRef(false);
+  const queuedMove = useRef<((map: MapLibreMap) => void) | null>(null);
+  const move = (fn: (map: MapLibreMap) => void) => {
+    const map = mapRef.current;
+    if (map && readyRef.current) fn(map);
+    else queuedMove.current = fn;
+  };
   useImperativeHandle(
     ref,
     () => ({
       fitBounds: (bbox) => {
-        // Measure the container now: a side panel may have just narrowed the map.
-        mapRef.current?.resize();
-        mapRef.current?.fitBounds(bbox, {
-          padding: 48,
-          maxZoom: 6,
-          animate: motion(),
+        move((map) => {
+          // Measure the container now: a side panel may have just narrowed the map.
+          map.resize();
+          map.fitBounds(bbox, { padding: 48, maxZoom: 6, animate: motion() });
         });
       },
       flyTo: (center, zoom) => {
-        mapRef.current?.flyTo({ center, zoom, animate: motion(), essential: false });
+        move((map) => map.flyTo({ center, zoom, animate: motion(), essential: false }));
       },
       focusEvent: (point) => {
-        const map = mapRef.current;
-        if (!map) return;
-        map.resize(); // measure the container now (see fitBounds)
-        map.flyTo({
-          center: point,
-          zoom: Math.max(map.getZoom(), EVENT_FOCUS_ZOOM),
-          animate: motion(),
-          essential: false,
+        move((map) => {
+          map.resize(); // measure the container now (see fitBounds)
+          map.flyTo({
+            center: point,
+            zoom: Math.max(map.getZoom(), EVENT_FOCUS_ZOOM),
+            animate: motion(),
+            essential: false,
+          });
         });
       },
     }),
@@ -186,6 +195,10 @@ export function MapView(props: MapViewProps) {
         style: buildBasemapStyle(window.location.origin, colors, latest.current.settings),
         center: latest.current.initialCenter,
         zoom: latest.current.initialZoom,
+        ...(latest.current.initialBounds && {
+          bounds: latest.current.initialBounds,
+          fitBoundsOptions: { padding: 40, maxZoom: 5 },
+        }),
         attributionControl: false,
         renderWorldCopies: true,
         interactive: latest.current.interactive ?? true,
@@ -376,6 +389,16 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     if (ready) mapRef.current?.setProjection(toMaplibreProjection(props.projection));
   }, [ready, props.projection]);
+
+  // Once ready (and after the projection is set), run any camera move that was waiting.
+  useEffect(() => {
+    if (!ready) return;
+    readyRef.current = true;
+    const map = mapRef.current;
+    const queued = queuedMove.current;
+    queuedMove.current = null;
+    if (map && queued) queued(map);
+  }, [ready]);
 
   // Settings: layer visibility + country fill, applied in place (no style reload).
   const { style, borders, labels, cities, markers } = props.settings;

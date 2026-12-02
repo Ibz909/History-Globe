@@ -1477,11 +1477,10 @@ description = "first military engagements of the American Revolutionary War (177
 category = "wars"
 
 [[events]]
-qid = "Q142107808"
-label = "Battle of Saratoga"
-description = "1896 battle"
+qid = "Q846674"
+label = "Battles of Saratoga"
+description = "1777 major turning point of the American Revolutionary War"
 category = "wars"
-# no coordinates on Wikidata: will be unmapped
 
 [[events]]
 qid = "Q459447"
@@ -2312,10 +2311,11 @@ category = "space"
 # no coordinates on Wikidata: will be unmapped
 
 [[events]]
-qid = "Q922668"
+qid = "Q48604"
 label = "Mir"
-description = "urban-type settlement in Belarus"
+description = "1986–2001 modular space station in low Earth orbit"
 category = "space"
+# no coordinates on Wikidata: will be unmapped
 
 [[events]]
 qid = "Q2513"
@@ -2500,9 +2500,9 @@ description = "1970 World's fair held in Osaka, Japan"
 category = "art"
 
 [[events]]
-qid = "Q991162"
-label = "Woodstock"
-description = "city in McHenry County, Illinois, United States"
+qid = "Q164815"
+label = "Woodstock Festival"
+description = "1969 music festival in New York, United States"
 category = "art"
 
 [[events]]
