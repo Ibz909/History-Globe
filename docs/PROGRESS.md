@@ -1,5 +1,20 @@
 # Progress
 
+## Phase 9 — Advanced geography 🔎 licence check done, awaiting your choice — 2026-12-02
+Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`). Terrain style dropped (owner,
+2026-12-02: optional, large, mostly cosmetic).
+
+### Done so far
+- Licences checked on each project's own site (nothing downloaded). Results and sources:
+  `docs/DATA_SOURCES.md` § Historical geography candidates.
+  - Acceptable: **Cliopatria** (CC BY 4.0, polities 3400 BCE–2024 CE), **Pleiades** (CC BY 3.0,
+    ancient places), **OpenHistoricalMap** (CC0, uneven coverage).
+  - Rejected: historical-basemaps (GPL-3.0), CShapes 2.0 (CC BY-NC-SA 4.0).
+  - Routes: no licensed dataset found; deferred.
+
+### Next step
+Owner decides which datasets to use; then build.
+
 ## Phase 8b — Pages, collections and journeys ✅ approved — 2026-12-02
 Branch `feat/phase-8b-pages` (stacked on `feat/phase-8a-data`). PRs #1–#8 are unmerged; nothing is
 merged into `main`.
