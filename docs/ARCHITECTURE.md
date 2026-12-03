@@ -453,3 +453,49 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
 - **Keyboard patterns:** the timeline's events are one Tab stop (roving tabindex; arrows move
   between events, the track's own arrows pan). On the focused map, Enter acts on the centre like a
   click (event, polity card, or country); focus moves into the card and back on Escape.
+
+## ADR-041 — Performance baselines, caching and dependencies (Phase 10b, measured 2026-12-03)
+- **Measured, not guessed:** `npm run perf` (Playwright, new headless Chromium, which renders
+  WebGL on the GPU) loads seven pages from an empty cache (5 runs desktop, 3 runs phone-sized with
+  the CPU slowed 4×; medians), measures frame rate during playback and dragging, and times every API
+  endpoint 30 times. Network speed is not simulated (CDP throttling misses MapLibre's worker), so
+  bytes stand in for slow connections. Page loads use reduced motion so the home globe settles.
+- **Results (desktop, cold cache, KB received):**
+
+  | Page | Before | After | Main change |
+  |---|---|---|---|
+  | Explorer (globe) | 1,673 | **1,100** | fonts 585 → 186, API 201 → 25 |
+  | Explorer + historical borders | 3,525 | **2,477** | borders tiles 1,425 → 951 |
+  | Home | 1,618 | **1,042** | fonts, API |
+  | Event page | 1,686 | **1,288** | fonts |
+  | Sources page | 1,009 | **534** | credits API 294 → 72 (gzip) |
+
+  Unchanged and fine: 60 fps in all four motion tests on an M2; first paint 80–90 ms on desktop,
+  around 200 ms on the slowed phone; main-thread blocking at most 88 ms on the slowed phone;
+  API medians 3–19 ms locally.
+- **Fonts:** renamed, trimmed subsets (HG Serif / HG Sans, OFL; see DATA_LICENSES): weights
+  400–700 only, split into core Latin and the rest by `unicode-range`, so most pages fetch two
+  files (186 KB) and pages with Greek, Cyrillic or Vietnamese text add the second file. Both core
+  files are preloaded.
+- **Historical tiles:** ancient places start at tile zoom 3 (shown from 3.5) and low zooms use
+  512-unit detail; the heaviest world tile fell from 1.1 MB to 0.7 MB with no visible change.
+- **API:** gzip over 1 KB, and a weak ETag on every cacheable GET, so after the 5-minute
+  `max-age` a repeat request is a 304 without a body.
+- **Caching rules for hosting (applied in Phase 11, once the host is chosen):**
+  - `/assets/*` (file names carry a content hash): `public, max-age=31536000, immutable`
+  - `/map-assets/*.pmtiles`, `/fonts/**`: `public, max-age=86400` plus ETag/Last-Modified
+    (names don't change between builds; range requests then revalidate cheaply). Without such
+    headers Chrome re-fetched the basemap ranges on reload (237 KB in the preview server).
+  - `index.html` and other routes: `no-cache` (always revalidate, so new builds show at once)
+  - `/api/*`: as the API sends (`public, max-age=300` + ETag; `/health` `no-store`)
+- **Dependencies:** npm audit 0 (a dev-only `cross-spawn` advisory fixed); pip-audit 0 for backend
+  and pipeline; patch updates applied (vite, plugin-react, lucide, globals, pyshp, httpx2).
+  TypeScript stays on 6 and `@types/node` on 24 (CLAUDE.md). `npm run licences` fails if a
+  shipped npm package leaves the permissive allow-list (40 packages: MIT, ISC, BSD, Apache).
+  Server side, `psycopg` is LGPL-3.0, used unmodified as a library and never sent to visitors
+  (the owner's no-copyleft rule is about datasets); pipeline-only `certifi` is MPL-2.0.
+- **Architecture review:** no TODOs, no unused locals; one dead component removed
+  (`ProjectionToggle`, Phase 1). The largest modules are `ExplorerPage.tsx` (744 lines) and
+  `MapView.tsx` (703); they read top to bottom and are covered by tests, so they are left as they
+  are rather than split speculatively. The MapLibre chunk (1.1 MB, 309 kB gzipped) loads only with
+  a map; the warning limit is raised to 1,150 kB with that reason.

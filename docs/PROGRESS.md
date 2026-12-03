@@ -1,5 +1,54 @@
 # Progress
 
+## Phase 10b — Performance, caching, dependencies 🔎 built, awaiting approval — 2026-12-03
+Branch `feat/phase-10b-perf` (stacked on `feat/phase-10a-qa`), PR #12 (stacked on #11). Plan
+approved with the recommended options, including renamed font subsets (owner, 2026-12-03).
+
+### Done
+- **Baselines** (`npm run perf`, `frontend/perf/measure.spec.ts`): page loads (bytes by kind,
+  first paint, largest paint, map ready, blocking time) on desktop and a 4×-slowed phone profile,
+  frame rate on the GPU, API timings. Tables in ADR-041.
+- **Fonts:** renamed subsets HG Serif / HG Sans (`data-pipeline/basemap/webfonts.py`, run by
+  `npm run map:fonts`, which also writes `src/styles/fonts.css`): weights 400–700, core Latin plus
+  a second file loaded only for other characters; licence files served next to them; credits on
+  Footer, About, Sources and Licensing updated; core files preloaded. 585 → 186 KB on most pages.
+- **Historical tiles:** ancient places from tile zoom 3, low-zoom detail 512; largest tile
+  1.1 → 0.7 MB; borders view 3,525 → 2,477 KB; compared on screen, no visible difference.
+- **API:** gzip (over 1 KB) and ETag revalidation (304 without a body). Explorer API data
+  201 → 25 KB; the credits list 294 → 72 KB.
+- **Caching rules** for the future host written down (ADR-041); TanStack Query already keeps data
+  5 minutes and doesn't refetch on focus.
+- **Dependencies:** npm audit fixed (dev-only `cross-spawn`), pip-audit clean, patch updates,
+  `npm run licences` allow-list check (40 shipped packages, all permissive).
+- **Review:** removed the unused `ProjectionToggle`; MapLibre chunk warning limit set with reason.
+
+### Files
+`data-pipeline/basemap/webfonts.py`, `tests/test_webfonts.py`, `history/{build,pleiades}.py`,
+`tests/test_history.py`, `pyproject.toml`/`uv.lock` (fontTools[woff]); `backend/app/main.py`,
+`tests/test_api.py`; `frontend/perf/`, `playwright.perf.config.ts`, `scripts/{build-fonts,
+licences}.mjs`, `index.html`, `vite.config.ts`, `src/styles/{fonts,tokens}.css`, font credits in
+`SiteFooter`, `About`, `Sources`, `Licensing`; package files; docs (ADR-041, DATA_LICENSES,
+THIRD_PARTY_NOTICES, CLAUDE.md, README, DEVELOPMENT_PLAN).
+
+### Validation (all run 2026-12-03)
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅ (no chunk warning now)
+- `npm test` ✅ — Vitest 137/137, backend 54/54 (2 new: ETag 304, gzip), pipeline 52/52 (4 new)
+- `npm run test:e2e` ✅ — 35/35 with the new fonts and tiles
+- `npm run perf` ✅ — before and after runs; checked in the dev server that pages use HG Serif /
+  HG Sans, fetch only the two core files, and fetch the second file when Greek text appears
+
+### Known issues and limitations
+- Timings come from one Mac (M2) without network throttling; bytes are the portable measure.
+- Caching headers for static files depend on the host (Phase 11); the preview server sends none,
+  so on reload the basemap ranges were downloaded again.
+- Turning on historical borders still costs about 1 MB of tiles at world view (all eras share the
+  low-zoom tiles). Splitting tiles by era would cut it further but changes how the layer loads;
+  not done.
+- Desktop list view (SPEC §14) remains on the backlog (owner, 2026-12-03).
+
+### Next step
+Owner reviews Phase 10b. Then Phase 11 (deployment: host comparison and costs first).
+
 ## Phase 10a — End-to-end and accessibility tests ✅ approved 2026-12-03
 Branch `feat/phase-10a-qa` (stacked on `feat/phase-9-geography`), PR #11 (stacked on #10). Phase 10
 split in two (owner, 2026-12-03): 10a tests and accessibility, 10b performance, caching and

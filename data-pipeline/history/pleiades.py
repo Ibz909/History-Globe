@@ -40,6 +40,9 @@ def spans(rows: Iterable[dict[str, str]]) -> dict[str, list[tuple[int, int]]]:
     return out
 
 
+PLACES_MIN_TILE_ZOOM = 3
+
+
 def place_feature(
     place: dict[str, str], place_spans: list[tuple[int, int]]
 ) -> dict[str, Any] | None:
@@ -48,6 +51,9 @@ def place_feature(
         return None
     return {
         "type": "Feature",
+        # The map shows ancient places from zoom 3.5 (basemapStyle.ts), so leave them out of the
+        # world-scale tiles, which carry every era at once and are the heaviest.
+        "tippecanoe": {"minzoom": PLACES_MIN_TILE_ZOOM},
         "properties": {
             "name": place["title"].strip(),
             "from": bce_signed_to_astronomical(min(a for a, _ in place_spans)),

@@ -6,7 +6,16 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'public/map-assets', 'public/fonts', 'playwright-report', 'test-results'] },
+  {
+    ignores: [
+      'dist',
+      'public/map-assets',
+      'public/fonts',
+      'playwright-report',
+      'test-results',
+      'perf-results',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.strictTypeChecked, prettier],

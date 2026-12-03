@@ -1,5 +1,8 @@
+import hashlib
+
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app import errors
@@ -37,11 +40,32 @@ async def limits_and_caching(request: Request, call_next) -> Response:  # type: 
         )
     response: Response = await call_next(request)
     if request.method == "GET" and response.status_code == 200:
-        no_store = request.url.path.endswith("/health")
-        response.headers["Cache-Control"] = "no-store" if no_store else "public, max-age=300"
+        response = await _cacheable(request, response)
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
+
+async def _cacheable(request: Request, response: Response) -> Response:
+    """Caches for 5 minutes, then revalidates: an unchanged answer costs a 304 with no body.
+
+    The body is read whole (it is small JSON), which also gives it a length, so gzip skips tiny
+    answers. The tag is weak (W/) because gzip changes the bytes on the wire, not the content.
+    """
+    body = b"".join([chunk async for chunk in response.body_iterator])  # type: ignore[attr-defined]
+    out = Response(content=body, status_code=200, headers=dict(response.headers))
+    if request.url.path.endswith("/health"):
+        out.headers["Cache-Control"] = "no-store"
+        return out
+    etag = f'W/"{hashlib.blake2b(body, digest_size=16).hexdigest()}"'
+    headers = {"Cache-Control": "public, max-age=300", "ETag": etag}
+    if etag in request.headers.get("if-none-match", ""):
+        return Response(status_code=304, headers=headers)
+    out.headers.update(headers)
+    return out
+
+
+# Added last, so outermost: compresses what the caching middleware returns (JSON over 1 KB).
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 for router in (
     health_router,
