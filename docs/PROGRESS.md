@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 9 — Advanced geography 🔎 built, awaiting approval — 2026-12-02
+## Phase 9 — Advanced geography ✅ approved 2026-12-03
 Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`), PR #10 (stacked on #9).
 Terrain style dropped (owner, 2026-12-02: optional, large, mostly cosmetic). Nothing is merged.
 
@@ -85,8 +85,8 @@ Terrain style dropped (owner, 2026-12-02: optional, large, mostly cosmetic). Not
   keyboard, though the legend and event panel are.
 
 ### Next step
-Owner reviews Phase 9 (open `/explore?hist=1&event=Q83224`, or switch on Map settings → Historical
-borders). On approval: Phase 10.
+Approved by the owner 2026-12-03 (merge not yet permitted). Next: Phase 10 — plan and risks first,
+then wait for approval.
 
 ## Phase 8b — Pages, collections and journeys ✅ approved — 2026-12-02
 Branch `feat/phase-8b-pages` (stacked on `feat/phase-8a-data`). PRs #1–#8 are unmerged; nothing is
