@@ -37,5 +37,6 @@ Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH
 - Typecheck: `npm run typecheck`
 - Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`
 - Tests: `npm test` (Vitest + both Pytest suites; backend tests need the DB up and `HG_TEST_DATABASE_URL`)
+- End-to-end + accessibility (Playwright + axe, local only until Phase 11): `npm run test:e2e` (needs the DB seeded and map assets built; starts the API and a production preview itself)
 - Build: `npm run build`
 

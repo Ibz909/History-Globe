@@ -46,9 +46,29 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
-function withLimit(filters: EventFilters, limit: number): string {
+/** The API's largest page (backend `MAX_LIMIT`). */
+export const PAGE_SIZE = 200;
+
+/**
+ * Every matching item of a paged list: the first page, then the rest in parallel. The lists are
+ * small (hundreds of summaries); a much larger dataset would need a paged UI instead.
+ */
+async function allPages<T>(
+  path: string,
+  filters: EventFilters,
+  signal?: AbortSignal,
+): Promise<ApiPage<T>> {
   const query = toApiQuery(filters);
-  return query ? `${query}&limit=${limit}` : `limit=${limit}`;
+  const url = (offset: number) =>
+    `${path}?${query ? `${query}&` : ''}limit=${PAGE_SIZE}&offset=${offset}`;
+  const first = await get<ApiPage<T>>(url(0), signal);
+  const offsets: number[] = [];
+  for (let o = first.items.length; o < first.total && first.items.length > 0; o += PAGE_SIZE) {
+    offsets.push(o);
+  }
+  const rest = await Promise.all(offsets.map((o) => get<ApiPage<T>>(url(o), signal)));
+  const items = [...first.items, ...rest.flatMap((p) => p.items)];
+  return { items, total: first.total, limit: items.length, offset: 0 };
 }
 
 export interface EventPointProps {
@@ -61,9 +81,9 @@ export interface EventPointProps {
 
 export const api = {
   metadata: (signal?: AbortSignal) => get<ApiMetadata>('/metadata', signal),
-  // 200 is the API's page maximum; the seed is smaller. A larger dataset will page (Phase 8).
+  // All matching events (several pages since the dataset outgrew one, Phase 8a).
   events: (filters: EventFilters, signal?: AbortSignal) =>
-    get<ApiPage<ApiEventSummary>>(`/events?${withLimit(filters, 200)}`, signal),
+    allPages<ApiEventSummary>('/events', filters, signal),
   eventPoints: (filters: EventFilters, signal?: AbortSignal) =>
     get<FeatureCollection<Point, EventPointProps>>(
       `/events/geojson?${toApiQuery(filters)}`,
@@ -74,10 +94,7 @@ export const api = {
   related: (id: string, signal?: AbortSignal) =>
     get<ApiRelated[]>(`/events/${encodeURIComponent(id)}/related`, signal),
   countryEvents: (id: string, filters: EventFilters, signal?: AbortSignal) =>
-    get<ApiPage<ApiEventSummary>>(
-      `/countries/${encodeURIComponent(id)}/events?${withLimit(filters, 200)}`,
-      signal,
-    ),
+    allPages<ApiEventSummary>(`/countries/${encodeURIComponent(id)}/events`, filters, signal),
   collections: (signal?: AbortSignal) => get<ApiCollectionSummary[]>('/collections', signal),
   collection: (slug: string, signal?: AbortSignal) =>
     get<ApiCollectionDetail>(`/collections/${encodeURIComponent(slug)}`, signal),

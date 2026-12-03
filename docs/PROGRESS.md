@@ -1,5 +1,67 @@
 # Progress
 
+## Phase 10a — End-to-end and accessibility tests 🔎 built, awaiting approval — 2026-12-03
+Branch `feat/phase-10a-qa` (stacked on `feat/phase-9-geography`), PR #11 (stacked on #10). Phase 10
+split in two (owner, 2026-12-03): 10a tests and accessibility, 10b performance, caching and
+dependencies. End-to-end tests run locally; CI in Phase 11 (owner). axe-core (MPL-2.0) approved as a
+test-only tool.
+
+### Done
+- **Playwright suite** (`frontend/e2e/`, `npm run test:e2e`): runs the production build and the
+  real API; checks the database and map assets first and says how to fix them. SPEC §10 flows:
+  open the site, switch projection (view kept), search and select a country, search and select an
+  event and see its sources, a BCE date range (URL `from=-499&to=0`), a category filter, play and
+  pause, the Sources page, mobile, API failure (map still works), missing map assets (message
+  shown). Also: a guided journey (Next, Back, exit), historical borders following the event, and
+  two keyboard tests.
+- **Map-ready signal:** `data-map-state` on the map container (`loading` / `busy` / `idle`).
+- **axe** (WCAG 2.0–2.2 A/AA) on all 17 pages and explorer states at desktop size, and 3 at
+  phone size: all pass after the fixes below.
+- **Keyboard walkthrough** (scripted Tab through the explorer, an event page and home): every stop
+  has a visible focus style and a sensible order.
+
+### Bugs found and fixed
+- **Lists were missing events.** The API returns at most 200 per page and the app read only the
+  first, so since Phase 8a (433 events) the explorer's timeline, event list, category counts and
+  event search, and country pages, silently left out 233 events (e.g. "Wars & conflicts 90"
+  while filtering gave 151). The client now fetches every page. Unit test + e2e test (the count
+  shown must equal the filtered total).
+- **Small targets (WCAG 2.5.8):** timeline bars were 10 px buttons; now 24 px buttons centred on the
+  bar (bars keep their true length, via `cqw` units). Credit links on Sources are 24 px tall.
+- **Timeline Tab trap:** every event was a Tab stop (433 presses to pass the timeline). Now one
+  stop (the selected event, else the earliest shown); Left/Right move between events, Home/End to
+  the ends; the track keeps its arrow keys for panning.
+- **Polity card was mouse-only:** Enter on the focused map now acts on its centre like a click;
+  the card takes focus and Escape returns it to the map. The key hint says so.
+
+### Files
+`frontend/playwright.config.ts`, `frontend/tsconfig.e2e.json`, `frontend/e2e/{global-setup,helpers,
+explorer,failures,journeys,mobile,a11y}*.ts`, `frontend/src/services/api.ts`,
+`frontend/src/components/map/MapView.tsx`, `frontend/src/components/explorer/Timeline.tsx`,
+`frontend/src/pages/info/SourcesPage.tsx`, `frontend/tests/api.test.ts`, package files, docs
+(ADR-040, THIRD_PARTY_NOTICES, CLAUDE.md, README, DEVELOPMENT_PLAN).
+
+### Validation (all run 2026-12-03)
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅ (existing MapLibre chunk warning)
+- `npm test` ✅ — Vitest 137/137 (1 new), backend 52/52, pipeline 48/48
+- `npm run test:e2e` ✅ — 35/35 (15 flows, 20 axe checks, 2 keyboard tests; ~1.6 min). The first
+  13 were also run 3× each in parallel (39/39) with no flaky result.
+
+### Known issues and limitations
+- **No list view on desktop.** SPEC §14 asks for a non-map list/search view with the same events;
+  the explorer has one only in the mobile sheet. Desktop has search and the timeline (now keyboard
+  friendly), but no list. Awaiting the owner's decision (it adds to the explorer layout).
+- Overlapping timeline bars still overlap as targets where their dates overlap; axe passes, but a
+  list view would be the cleaner equivalent.
+- axe catches only part of WCAG; there was no screen-reader session (VoiceOver/NVDA), and touch
+  gestures still need a real phone.
+- Checkboxes controlled by the URL settle a moment after the click (the URL write is async); not
+  visible to users, but tests click and then wait.
+
+### Next step
+Owner reviews Phase 10a and decides on the desktop list view. Then Phase 10b (performance,
+caching, dependencies).
+
 ## Phase 9 — Advanced geography ✅ approved 2026-12-03
 Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`), PR #10 (stacked on #9).
 Terrain style dropped (owner, 2026-12-02: optional, large, mostly cosmetic). Nothing is merged.

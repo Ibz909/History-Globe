@@ -80,7 +80,7 @@ export function SourcesPage() {
                 <li key={`${event_id}-${image.file}`} className="space-y-0.5 py-3">
                   <Link
                     to={`/events/${event_id}`}
-                    className="font-semibold text-ink first-letter:uppercase hover:underline"
+                    className="inline-block min-h-6 font-semibold text-ink first-letter:uppercase hover:underline"
                   >
                     {event_title}
                   </Link>
