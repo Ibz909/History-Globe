@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 10a — End-to-end and accessibility tests 🔎 built, awaiting approval — 2026-12-03
+## Phase 10a — End-to-end and accessibility tests ✅ approved 2026-12-03
 Branch `feat/phase-10a-qa` (stacked on `feat/phase-9-geography`), PR #11 (stacked on #10). Phase 10
 split in two (owner, 2026-12-03): 10a tests and accessibility, 10b performance, caching and
 dependencies. End-to-end tests run locally; CI in Phase 11 (owner). axe-core (MPL-2.0) approved as a
@@ -50,7 +50,7 @@ explorer,failures,journeys,mobile,a11y}*.ts`, `frontend/src/services/api.ts`,
 ### Known issues and limitations
 - **No list view on desktop.** SPEC §14 asks for a non-map list/search view with the same events;
   the explorer has one only in the mobile sheet. Desktop has search and the timeline (now keyboard
-  friendly), but no list. Awaiting the owner's decision (it adds to the explorer layout).
+  friendly), but no list. Owner (2026-12-03): add it in a later phase, not in 10a.
 - Overlapping timeline bars still overlap as targets where their dates overlap; axe passes, but a
   list view would be the cleaner equivalent.
 - axe catches only part of WCAG; there was no screen-reader session (VoiceOver/NVDA), and touch
@@ -59,8 +59,8 @@ explorer,failures,journeys,mobile,a11y}*.ts`, `frontend/src/services/api.ts`,
   visible to users, but tests click and then wait.
 
 ### Next step
-Owner reviews Phase 10a and decides on the desktop list view. Then Phase 10b (performance,
-caching, dependencies).
+Plan Phase 10b (performance, caching, dependencies) and wait for approval. The desktop list view
+(SPEC §14) stays on the backlog for a later phase.
 
 ## Phase 9 — Advanced geography ✅ approved 2026-12-03
 Branch `feat/phase-9-geography` (stacked on `feat/phase-8b-pages`), PR #10 (stacked on #9).
