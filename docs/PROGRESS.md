@@ -1,6 +1,6 @@
 # Progress
 
-## Phase 10b — Performance, caching, dependencies 🔎 built, awaiting approval — 2026-12-03
+## Phase 10b — Performance, caching, dependencies ✅ approved 2026-12-03
 Branch `feat/phase-10b-perf` (stacked on `feat/phase-10a-qa`), PR #12 (stacked on #11). Plan
 approved with the recommended options, including renamed font subsets (owner, 2026-12-03).
 
@@ -47,7 +47,8 @@ THIRD_PARTY_NOTICES, CLAUDE.md, README, DEVELOPMENT_PLAN).
 - Desktop list view (SPEC §14) remains on the backlog (owner, 2026-12-03).
 
 ### Next step
-Owner reviews Phase 10b. Then Phase 11 (deployment: host comparison and costs first).
+Plan Phase 11 (deployment: host comparison and costs first) and wait for approval. No cost or
+public launch without the owner's explicit approval.
 
 ## Phase 10a — End-to-end and accessibility tests ✅ approved 2026-12-03
 Branch `feat/phase-10a-qa` (stacked on `feat/phase-9-geography`), PR #11 (stacked on #10). Phase 10
