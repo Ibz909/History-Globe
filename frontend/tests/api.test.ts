@@ -1,67 +1,83 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NO_FILTERS } from '../src/features/filters/filterUrlState';
-import { ApiError, api } from '../src/services/api';
+import { ApiError, api, resetDataCache } from '../src/services/api';
 
-afterEach(() => {
-  vi.unstubAllGlobals();
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const event = (id: string, year: number, category = 'wars') => ({
+  id,
+  title: id,
+  category,
+  continent: 'Europe',
+  start: { year },
+  end: null,
+  countries: ['FRA'],
+  search_text: id,
 });
 
-describe('api client', () => {
-  it('turns the API error shape into an ApiError', async () => {
+beforeEach(resetDataCache);
+afterEach(() => vi.unstubAllGlobals());
+
+describe('static data client', () => {
+  it('reports a missing event file as not found', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('Not Found', { status: 404 }))),
+    );
+    await expect(api.event('Q0')).rejects.toMatchObject({ status: 404, code: 'not_found' });
+  });
+
+  it("treats a dev server's HTML fallback as not found", async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
         Promise.resolve(
-          new Response(
-            JSON.stringify({ error: { code: 'not_found', message: 'No event Q0', details: null } }),
-            {
-              status: 404,
-            },
-          ),
+          new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }),
         ),
       ),
     );
     await expect(api.event('Q0')).rejects.toMatchObject({ status: 404, code: 'not_found' });
   });
 
-  it('reports an unavailable service when the response is not JSON (e.g. proxy 502)', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(new Response('Bad Gateway', { status: 502 }))),
-    );
+  it('reports other failures as unavailable, and fetches again after one', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('Bad Gateway', { status: 502 }))
+      .mockResolvedValueOnce(json([event('Q1', 10)]));
+    vi.stubGlobal('fetch', fetchMock);
     const error = await api.events(NO_FILTERS).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 502, code: 'unavailable' });
+    expect((await api.events(NO_FILTERS)).total).toBe(1);
   });
 
-  it('fetches every page of a list, not just the first (433 events > one page of 200)', async () => {
-    const urls: string[] = [];
-    const fetchMock = vi.fn((input: string) => {
-      urls.push(input);
-      const offset = Number(new URL(input, 'http://x').searchParams.get('offset'));
-      const count = Math.max(0, Math.min(200, 433 - offset));
-      const items = Array.from({ length: count }, (_, i) => ({ id: `Q${offset + i + 1}` }));
-      return Promise.resolve(
-        new Response(JSON.stringify({ items, total: 433, limit: 200, offset }), { status: 200 }),
-      );
-    });
+  it('loads the events file once and filters in the browser', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(json([event('Q1', -600), event('Q2', -300), event('Q3', 1066, 'science')])),
+    );
     vi.stubGlobal('fetch', fetchMock);
-    const page = await api.events({ ...NO_FILTERS, from: -499 });
-    expect(page.total).toBe(433);
-    expect(page.items).toHaveLength(433);
-    expect(page.items.at(-1)).toEqual({ id: 'Q433' });
-    expect(urls.map((u) => new URL(u, 'http://x').searchParams.get('offset'))).toEqual([
-      '0',
-      '200',
-      '400',
-    ]);
-    expect(urls.every((u) => u.includes('from=-499') && u.includes('limit=200'))).toBe(true);
+    const bce = await api.events({ ...NO_FILTERS, from: -499, to: 0 });
+    expect(bce).toMatchObject({ total: 1, offset: 0 });
+    expect(bce.items.map((e) => e.id)).toEqual(['Q2']);
+    const science = await api.countryEvents('FRA', { ...NO_FILTERS, categories: ['science'] });
+    expect(science.items.map((e) => e.id)).toEqual(['Q3']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/data/events.json', expect.anything());
   });
 
-  it('encodes ids in paths', async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(new Response('{}', { status: 200 })));
+  it('splits an event file into the detail and its related events', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ id: 'Q1', title: 'One', related: [] })));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await api.event('Q1')).toEqual({ id: 'Q1', title: 'One' });
+    expect(await api.related('Q1')).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('encodes ids in file names', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json({ related: [] })));
     vi.stubGlobal('fetch', fetchMock);
     await api.event('Q1/../x');
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/events/Q1%2F..%2Fx', expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith('/data/events/Q1%2F..%2Fx.json', expect.anything());
   });
 });

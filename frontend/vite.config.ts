@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -31,15 +32,30 @@ function maplibreWorker(): Plugin {
   };
 }
 
+/**
+ * GitHub Pages serves 404.html for any path it has no file for. A copy of the app's page there
+ * makes shared links such as /events/Q83224 open the app (with a 404 status; ADR-042).
+ */
+function spaFallback(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'history-globe:spa-fallback',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), maplibreWorker()],
-  server: {
-    port: 5173,
-    strictPort: true,
-    // Dev only: the browser talks to one origin; Vite forwards /api to the FastAPI server.
-    proxy: { '/api': 'http://127.0.0.1:8000' },
-  },
-  preview: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  // The site's path: `/` locally, `/History-Globe/` on GitHub Pages (set by the Pages workflow).
+  base: process.env.HG_BASE ?? '/',
+  plugins: [react(), tailwindcss(), maplibreWorker(), spaFallback()],
+  // The app reads the static export in public/data (`npm run data:export`), not the API (ADR-042).
+  server: { port: 5173, strictPort: true },
   // MapLibre alone is about 1 MB minified (300 kB gzipped) and can't be split; it loads only with
   // a map. Every other chunk is far below this (ADR-018, Phase 10b measurements).
   build: { chunkSizeWarningLimit: 1150 },

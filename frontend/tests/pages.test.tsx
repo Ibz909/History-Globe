@@ -8,6 +8,7 @@ import { CollectionPage } from '../src/pages/CollectionPage';
 import { EventPage } from '../src/pages/EventPage';
 import { ReportIssuePage } from '../src/pages/info/ReportIssuePage';
 import { SourcesPage } from '../src/pages/info/SourcesPage';
+import { resetDataCache } from '../src/services/api';
 
 // The map previews need WebGL; the pages' text is what is under test here.
 vi.mock('../src/components/pages/MapPreview', () => ({ MapPreview: () => null }));
@@ -50,7 +51,7 @@ const image = {
 };
 
 const ROUTES: Record<string, unknown> = {
-  '/api/v1/collections/roman-world': {
+  '/data/collections/roman-world.json': {
     slug: 'roman-world',
     title: 'The Roman world',
     subtitle: 'From Carthage to the sack of Rome',
@@ -66,10 +67,11 @@ const ROUTES: Record<string, unknown> = {
       summary('Q1463845', '410 sack of Rome', 410),
     ],
   },
-  '/api/v1/credits': [{ event_id: 'Q207250', event_title: 'Battle of Lake Trasimene', image }],
+  '/data/credits.json': [{ event_id: 'Q207250', event_title: 'Battle of Lake Trasimene', image }],
 };
 
 beforeEach(() => {
+  resetDataCache();
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
@@ -83,7 +85,9 @@ beforeEach(() => {
                 status: 404,
               },
             )
-          : new Response(JSON.stringify(body), { status: 200 }),
+          : new Response(JSON.stringify(body), {
+              headers: { 'content-type': 'application/json' },
+            }),
       );
     }),
   );

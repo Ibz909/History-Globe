@@ -1,0 +1,113 @@
+# The static site (ADR-042): build the map assets, seed a throwaway PostGIS, export the data, build
+# the site under /History-Globe/, and run the end-to-end + accessibility tests against it as GitHub
+# Pages would serve it. Pull requests stop there. On main it also deploys to GitHub Pages, but only
+# once the owner has enabled Pages and set the repository variable PAGES_ENABLED=true (Phase 11b).
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TIPPECANOE_VERSION: 2.79.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      db:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-throwaway # disposable CI container, not a secret
+          POSTGRES_DB: history_globe
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d history_globe"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      HG_DATABASE_URL: postgresql+psycopg://ci:ci-only-throwaway@127.0.0.1:5432/history_globe
+      # The public site is a labelled preview (owner-approved exception, CLAUDE.md, 2026-12-08):
+      # it also shows unverified records, each marked as such. For verified-only, set this to
+      # '["verified"]'.
+      HG_VISIBLE_STATUSES: '["imported","pending_review","verified","disputed"]'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v10.4.0 # no floating major tag is published
+
+      - name: tippecanoe (cached build)
+        id: tippecanoe
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/tippecanoe
+          key: tippecanoe-${{ env.TIPPECANOE_VERSION }}-${{ runner.os }}
+      - if: steps.tippecanoe.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
+          curl -fsSL "https://github.com/felt/tippecanoe/archive/refs/tags/${TIPPECANOE_VERSION}.tar.gz" | tar xz
+          make -C "tippecanoe-${TIPPECANOE_VERSION}" -j"$(nproc)"
+          make -C "tippecanoe-${TIPPECANOE_VERSION}" install PREFIX="$HOME/.local/tippecanoe"
+      - run: echo "$HOME/.local/tippecanoe/bin" >> "$GITHUB_PATH"
+
+      # Natural Earth, Cliopatria, Pleiades and the fonts: downloaded once, then reused while the
+      # pinned sources and the build code are unchanged.
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: map-sources-${{ hashFiles('data/reference/*.json', 'data-pipeline/basemap/*.py', 'data-pipeline/history/*.py') }}
+
+      - run: npm ci --prefix frontend
+      - run: uv sync --locked
+        working-directory: data-pipeline
+      - run: uv sync --locked
+        working-directory: backend
+
+      - run: npm run map:build
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run data:export
+
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      # Builds the site with HG_BASE=/History-Globe/ and serves it like GitHub Pages.
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

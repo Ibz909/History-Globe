@@ -76,7 +76,7 @@ def search(
                 (Country.search_text.ilike(f"%{escaped}%", escape="\\"))
                 | (func.similarity(Country.search_text, term) > 0.3)
             )
-            .order_by(func.similarity(Country.name, term).desc(), Country.name)
+            .order_by(func.similarity(Country.name, term).desc(), Country.name, Country.id)
             .limit(5)
         )
     )
@@ -85,7 +85,7 @@ def search(
         session.scalars(
             select(Event)
             .where(visible(), text_match(term))
-            .order_by(func.similarity(Event.title, term).desc(), Event.start_year)
+            .order_by(func.similarity(Event.title, term).desc(), Event.start_year, Event.id)
             .limit(10)
         )
     )

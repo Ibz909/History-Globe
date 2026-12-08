@@ -1,11 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * End-to-end tests (Phase 10a) against the production build and the real API.
- * Needs the local database up and seeded (`npm run db:up`, `db:migrate`, `db:seed`) and the map
- * assets built (`npm run map:build`). Run from the repo root: `npm run test:e2e`.
+ * End-to-end tests (Phase 10a; static site since 11a) against the production build as GitHub
+ * Pages serves it: under /History-Globe/, from `scripts/serve-pages.mjs`. Needs the exported data
+ * (`npm run data:export`, from the seeded database) and the map assets (`npm run map:build`).
+ * Run from the repo root: `npm run test:e2e`. Tests navigate with relative paths (`explore`, not
+ * `/explore`) so the base path is kept.
  */
-const PREVIEW = 'http://127.0.0.1:4173';
+export const SITE = 'http://127.0.0.1:4173/History-Globe/';
+export const SITE_SERVER = {
+  command: 'npm run build:pages && node scripts/serve-pages.mjs 4173',
+  url: SITE,
+  reuseExistingServer: true,
+  timeout: 180_000,
+};
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,7 +25,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
-    baseURL: PREVIEW,
+    baseURL: SITE,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -29,18 +37,5 @@ export default defineConfig({
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@mobile/ },
   ],
-  webServer: [
-    {
-      command: 'uv run --directory ../backend uvicorn app.main:app --port 8000',
-      url: 'http://127.0.0.1:8000/api/v1/health',
-      reuseExistingServer: true,
-      timeout: 60_000,
-    },
-    {
-      command: 'npm run build && npx vite preview --port 4173 --strictPort --host 127.0.0.1',
-      url: PREVIEW,
-      reuseExistingServer: true,
-      timeout: 180_000,
-    },
-  ],
+  webServer: SITE_SERVER,
 });

@@ -37,3 +37,4 @@ data-pipeline/.tools/
 # Local Claude Code config
 .claude/settings.local.json
 .claude/launch.json
+frontend/public/data/

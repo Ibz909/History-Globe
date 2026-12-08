@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mapSettled, param } from './helpers';
 
 test('a guided journey steps through its events', async ({ page }) => {
-  await page.goto('/collections/crusades');
+  await page.goto('collections/crusades');
   await page.getByRole('link', { name: 'Start the journey' }).click();
   await mapSettled(page);
   const bar = page.getByRole('region', { name: 'Journey: The Crusades' });
@@ -18,7 +18,7 @@ test('a guided journey steps through its events', async ({ page }) => {
 });
 
 test('historical borders follow the selected event', async ({ page }) => {
-  await page.goto('/explore?hist=1&event=Q83224');
+  await page.goto('explore?hist=1&event=Q83224');
   await mapSettled(page);
   const legend = page.getByRole('region', { name: 'Historical borders' });
   await expect(legend).toContainText('Borders c. 1066 CE (approximate)');
@@ -34,7 +34,7 @@ test('historical borders follow the selected event', async ({ page }) => {
 
 test('Enter on the focused map identifies the state at its centre', async ({ page }) => {
   // Tuscany: inside the Roman Republic, with no event marker at the centre.
-  await page.goto('/explore?hist=1&from=-43&to=0&c=11.5,43.3&z=5&proj=flat');
+  await page.goto('explore?hist=1&from=-43&to=0&c=11.5,43.3&z=5&proj=flat');
   await mapSettled(page);
   const canvas = page.getByRole('main').locator('canvas');
   await canvas.focus();

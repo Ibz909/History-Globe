@@ -1,5 +1,61 @@
 # Progress
 
+## Phase 11a — Static site for GitHub Pages (awaiting approval)
+Branch `feat/phase-11a-static` (from `main`), PR #13. Owner decisions (2026-12-08): host on free
+GitHub Pages as a static site ("Yes, plan static Pages"); Phase 11 split into 11a (static site, CI)
+and 11b (launch); the public site is a labelled preview that also shows unverified content
+("Approve, preview"; exception recorded in CLAUDE.md). Nothing is public yet: the repository stays
+private and Pages is not enabled.
+
+### Done
+- **Export** (`backend/app/export.py`, `npm run data:export`): the real API's answers written as
+  JSON to `frontend/public/data/` (433 events, 6 collections, 258 countries; 2.5 MB, ~5 s).
+- **Static client:** `services/api.ts` reads those files (same functions and shapes);
+  `services/staticFilters.ts` does period, category, continent and country filtering, word search
+  and trigram similarity in the browser, matching the API exactly on 31 recorded cases.
+- **Base path and deep links:** builds for `/History-Globe/` (`npm run build:pages`); router,
+  map assets and licence links follow the base; `404.html` fallback for deep links.
+- **Pages stand-in** (`npm run serve:pages`): serves `dist/` the way Pages does (base, Range,
+  404 fallback, `max-age=600`). The e2e suite runs against it; two new tests (deep link to an
+  event, unknown event).
+- **CI and deploy workflow** (`.github/workflows/site.yml`): map assets, throwaway PostGIS, seed,
+  export, Pages build, e2e + axe on every PR; deploy step on `main` gated by `PAGES_ENABLED`.
+- **Smaller changes:** API search ties broken by id (deterministic order); Vite's `/api` proxies
+  removed (nothing calls them); perf harness counts `/data/` bytes; ADR-042.
+
+### Files
+`backend/app/export.py`, `backend/app/api/meta.py`, `backend/tests/test_export.py`;
+`frontend/src/services/{api,staticFilters}.ts`, `src/features/filters/filterUrlState.ts`,
+`src/main.tsx`, `src/components/map/MapView.tsx`, `src/pages/info/LicensingPage.tsx`,
+`vite.config.ts`, `scripts/serve-pages.mjs`, `playwright{,.perf}.config.ts`, `e2e/*`,
+`perf/measure.spec.ts`, `tests/{api,filters,globalSearch,pages,staticParity}.test.ts(x)`,
+`tests/fixtures/static-parity.json`, package files; `.github/workflows/site.yml`; `.gitignore`,
+`frontend/.prettierignore`; docs (ADR-042, CLAUDE.md, README, DEVELOPMENT_PLAN).
+
+### Validation (all run 2026-12-08)
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅ · `npm run build:pages` ✅
+- `npm test` ✅ — Vitest 171/171 (33 parity tests new), backend 56/56 (2 new: export),
+  pipeline 52/52
+- `npm run test:e2e` ✅ — 37/37 against the Pages stand-in (2 new)
+- Verified-only export (`HG_VISIBLE_STATUSES='["verified"]'`): 0 events, 0 collections, as
+  expected today
+- Browser check of the stand-in: deep link `/History-Globe/explore?…&event=Q83224` loads with
+  status 404 (the fallback), the map, tiles (206 Range responses) and the event card; no failed
+  requests
+- The Site workflow itself runs for the first time on this PR
+
+### Known issues and limitations
+- Deep links answer with status 404 (Pages has no rewrites); pages still work for visitors.
+- Pages allows no custom cache headers (10 minutes for everything, ETag revalidation).
+- The explorer downloads all event summaries at once (about 45 KB gzipped); fine at this size.
+- The site is a preview of unverified content until the owner verifies events.
+- Desktop list view (SPEC §14) remains on the backlog.
+
+### Next step
+Owner: approve and merge PR #13. Then Phase 11b (launch) needs the owner's decisions: make the
+repository public (free Pages needs it), choose a project licence, enable Pages and set
+`PAGES_ENABLED=true`; then the first deploy, deployment docs, screenshots and the README.
+
 ## Phase 10b — Performance, caching, dependencies ✅ approved 2026-12-03
 Branch `feat/phase-10b-perf` (stacked on `feat/phase-10a-qa`), PR #12 (stacked on #11). Plan
 approved with the recommended options, including renamed font subsets (owner, 2026-12-03).

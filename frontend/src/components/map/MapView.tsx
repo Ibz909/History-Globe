@@ -52,6 +52,10 @@ import {
 
 // Register the pmtiles:// protocol once per page (module scope is StrictMode-safe).
 const pmtilesProtocol = new Protocol();
+
+/** Absolute URL of the site's root, without a trailing slash (`/History-Globe` on GitHub Pages). */
+const siteRoot = () =>
+  new URL(import.meta.env.BASE_URL, window.location.origin).href.replace(/\/$/, '');
 addProtocol('pmtiles', pmtilesProtocol.tile);
 
 /** Camera commands the page can give the map. */
@@ -243,7 +247,7 @@ export function MapView(props: MapViewProps) {
     try {
       map = new MapLibreMap({
         container,
-        style: buildBasemapStyle(window.location.origin, colors, latest.current.settings),
+        style: buildBasemapStyle(siteRoot(), colors, latest.current.settings),
         center: latest.current.initialCenter,
         zoom: latest.current.initialZoom,
         ...(latest.current.initialBounds && {

@@ -1,14 +1,14 @@
-/** Fails early, with the fix, when the API has no database (the e2e suite reads real data). */
+import { SITE } from '../playwright.config';
+
+/** Fails early, with the fix, when the static site lacks its data or map assets. */
 export default async function globalSetup() {
-  const res = await fetch('http://127.0.0.1:8000/api/v1/health');
-  const body = (await res.json()) as { database?: string };
-  if (body.database !== 'ok') {
+  const data = await fetch(`${SITE}data/metadata.json`);
+  if (!data.ok || !(data.headers.get('content-type') ?? '').includes('json')) {
     throw new Error(
-      'The API has no database. Start it first: colima start, npm run db:up, db:migrate, db:seed.',
+      'The site has no data. Export it from the seeded database first: colima start, ' +
+        'npm run db:up, db:migrate, db:seed, then npm run data:export.',
     );
   }
-  const assets = await fetch('http://127.0.0.1:4173/map-assets/basemap.pmtiles', {
-    method: 'HEAD',
-  });
+  const assets = await fetch(`${SITE}map-assets/basemap.pmtiles`, { method: 'HEAD' });
   if (!assets.ok) throw new Error('Map assets are missing. Build them: npm run map:build.');
 }
