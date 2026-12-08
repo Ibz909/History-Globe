@@ -39,7 +39,10 @@
 - **Shown with every image:** creator · licence (linked) · "Wikimedia Commons" (linked to the file
   page). For CC BY-SA, a note that reuse must credit the creator and keep the same licence. Any
   restrictions are shown too.
-- **Hotlinking:** images load from `upload.wikimedia.org` (owner decision), so a visitor's browser
-  contacts Wikimedia when an image is shown. This must be stated on the Privacy page (Phase 8b).
+- **Hotlinking:** images load from `upload.wikimedia.org` and `thumb.wikimedia.org` (owner
+  decision), so a visitor's browser contacts Wikimedia when an image is shown, sending only this
+  site's origin as referrer. The Privacy page (`/privacy`) says so (Phase 8b).
+- **Where credits appear:** next to every image (event panel and page, collection pages and
+  covers), and all together on `/sources`.
 - Metadata text from Commons (creator, description) is HTML. It is converted to plain text and
   never rendered as HTML.

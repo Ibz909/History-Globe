@@ -35,6 +35,15 @@ SUSPECT = (
     "film",
     "song",
     "novel",
+    # places matched by name (e.g. "Mir" the town, "Woodstock" the city)
+    "urban-type settlement",
+    "human settlement",
+    "city in",
+    "town in",
+    "village in",
+    "locality in",
+    "civil parish",
+    "commune in",
 )
 
 

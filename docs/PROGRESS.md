@@ -1,5 +1,82 @@
 # Progress
 
+## Phase 8b — Pages, collections and journeys ✅ approved — 2026-12-02
+Branch `feat/phase-8b-pages` (stacked on `feat/phase-8a-data`). PRs #1–#8 are unmerged; nothing is
+merged into `main`.
+
+### Done
+- **Event pages** (`/events/Q83224`): date (with calendar and disputed dates), places with links to
+  today's countries, image with credit, map preview, Wikidata description, summary and significance
+  placeholders, people and states involved, related events as a small timeline, and sources. The
+  explorer's event panel links to it ("Full page").
+- **Country pages** (`/countries/EGY`): name, region, status, other names, map of the country, its
+  events as a dated list and timeline, and placeholders for "the modern state" and "earlier states
+  and peoples" (kept separate, SPEC §6). Natural Earth and Wikidata sources. Linked from the
+  country panel.
+- **Collections** (`/collections`, `/collections/roman-world`): 6 collections in
+  `data/collections/collections.toml` — the Roman world, the Crusades, independence in Latin
+  America, the industrial age, decolonisation in Asia and Africa, and the Space Race (10–15 events
+  each, all already in the dataset). Each page has the intro (owner-written; a placeholder for
+  now), the events in order as a timeline, a map, a cover image with its credit, span, counts and a
+  reading time once there is an intro.
+  - The selection and titles were drafted by Claude, so each collection is `pending_review` and the
+    page says so. Production (`verified` only) shows none until you verify them in the TOML file.
+- **Guided journeys** (`/explore?journey=crusades&step=3`): each step selects its event, sets the
+  time range to its period (other filters cleared), zooms the timeline and flies the map there.
+  Progress bar, Back/Next/Finish, exit (×), Browser Back works, and a link back to the collection.
+  Steps without a mapped point say so.
+- **Supporting pages:** About, Sources & credits (all 378 image credits, from a new `/credits`
+  endpoint), Data methodology, Copyright & licensing, Privacy (discloses that images load from
+  Wikimedia's servers, what Wikimedia receives, and the one localStorage key), Report an issue.
+  Shared footer with links to all of them; "Collections" and "About" are in the top bar; the
+  design-system page moved to the footer. A not-found page, and page titles in the browser tab.
+- **GitHub issue forms** (`.github/ISSUE_TEMPLATE/`): inaccuracy, geography, attribution,
+  copyright, broken link. The Report page notes the repository is private for now.
+- **Backend:** `collections` + `collection_events` tables (migration `0003`); the importer loads
+  the TOML in the same transaction and refuses collections that name events not in the seed;
+  `GET /collections`, `/collections/{slug}`, `/credits`, all filtered by visible statuses.
+- **Data fixes:** three wrong matches from 8a corrected: "Mir" was a town in Belarus (shown as a
+  space event in 1345), "Woodstock" a city in Illinois, "Battle of Saratoga" an 1896 battle. They
+  are now the Mir space station, the 1969 Woodstock Festival and the 1777 Battles of Saratoga. The
+  resolver now also refuses place hits ("urban-type settlement", "city in", "town in" …).
+- **Two explorer bugs found and fixed while testing journeys:**
+  - React Router hands functional URL updates the params of the last render, so two quick writes
+    (a journey step, then the camera settling) undid each other. New `useUrlParams` builds each
+    write on the latest URL.
+  - A camera move asked for before the map's style loaded (any shared link) was cancelled when the
+    projection was set. `MapView` now queues it until the map is ready.
+
+### Validation (all run 2026-12-02)
+| Check | Result |
+|---|---|
+| Typecheck, lint (ESLint, Prettier, Ruff) | pass |
+| Frontend Vitest | **122/122** (new: journey URL state, journey bar, collection/event/sources/report pages incl. every issue-form link pointing at a file that exists, `useUrlParams` — confirmed to fail with plain `useSearchParams`) |
+| Backend Pytest | **52/52** against PostGIS (new: collection order, spans and counts computed from the files, 404/422, hidden in verified-only mode, credits, importer refuses unknown events and rolls back). Migrations down/up |
+| Pipeline Pytest | **41/41** (new: place-name hits refused, "settlement" wording inside an event description allowed) |
+| Build | pass; every new page is its own small chunk (largest 6 kB) |
+| Browser (desktop and 375 px mobile) | Roman world page: cover image + credit load from Wikimedia, map shows 12 of 15 events; journey step 1 → Second Punic War, ancient period, "no mapped point"; Next → flies to the Trebia; Browser Back → step 1. Direct link to Crusades step 3 on mobile flies to Jerusalem, URL keeps event, period and camera; the bar sits clear of the map controls. Event page (Hastings), country page (Egypt, 9 events), Sources (378 credits), Collections, not-found page; console clean |
+
+### Known issues and limitations
+- **Collection intros are placeholders** until you write them (`intro` in
+  `data/collections/collections.toml`). Please also review each selection and set
+  `status = "verified"` when you're happy.
+- **Space Race and decolonisation journeys barely move the map:** 0 of 15 and 2 of 14 of their
+  events have coordinates on Wikidata. The steps still open each event and set its period.
+- **Country "other names"** show every Natural Earth name (26 languages), which is long for some
+  countries.
+- **Issue forms** only work for people with access until the repository is public.
+- **Privacy page:** the hosting and server-log section is a stub until a host is chosen (Phase 11).
+- **No separate Timeline page** (SPEC §3): the explorer's timeline and the per-page timelines cover
+  it for now.
+- The MapLibre chunk (1.1 MB, 307 kB gzipped) still triggers Vite's size warning; Phase 10.
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Commands
+- `npm run db:migrate` (adds `0003`), then `npm run db:seed` (now also imports collections).
+
+### Next step
+Approved by the owner 2026-12-02. Next: Phase 9 (advanced geography) per SPEC, planned first.
+
 ## Phase 8a — Richer data (dataset + images) ✅ approved — 2026-11-29
 Branch `feat/phase-8a-data` (stacked on `feat/phase-7-timeline`). PRs #1–#7 are unmerged; nothing is
 merged into `main`.

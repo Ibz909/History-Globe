@@ -1,0 +1,139 @@
+# Curated collections and guided journeys (SPEC §13). Imported by `npm run db:seed`.
+#
+# * `events` are Wikidata QIDs that must be in data/seed/events.json, in journey order (by date).
+#   The importer refuses a collection that names an event the seed doesn't have.
+# * The selection and titles were drafted by Claude (Phase 8b) from events already in the dataset,
+#   so every collection starts as `pending_review`. Only the owner may set `verified`; production
+#   serves `verified` collections only (HG_VISIBLE_STATUSES).
+# * `intro` is written by the owner. Until then it is empty and the site shows a placeholder.
+
+[[collections]]
+slug = "roman-world"
+title = "The Roman world"
+subtitle = "From the wars with Carthage to the sack of Rome"
+status = "pending_review"
+intro = ""
+events = [
+  "Q6271",    # Second Punic War
+  "Q271873",  # Battle of the Trebia
+  "Q207250",  # Battle of Lake Trasimene
+  "Q179591",  # Battle of Cannae
+  "Q200056",  # Battle of Zama
+  "Q6334",    # Third Punic War
+  "Q205887",  # Battle of Carrhae
+  "Q1025466", # assassination of Julius Caesar
+  "Q160387",  # Battle of Actium
+  "Q215231",  # Great Fire of Rome
+  "Q2411998", # eruption of Mount Vesuvius in 79
+  "Q180764",  # Edict of Milan
+  "Q133331",  # First Council of Nicaea
+  "Q192473",  # Battle of Adrianople
+  "Q1463845", # 410 sack of Rome
+]
+
+[[collections]]
+slug = "crusades"
+title = "The Crusades"
+subtitle = "Councils, campaigns and sieges, 1095–1250"
+status = "pending_review"
+intro = ""
+events = [
+  "Q49964",  # Council of Clermont
+  "Q51649",  # First Crusade
+  "Q456993", # Siege of Jerusalem
+  "Q233568", # Battle of Hattin
+  "Q51655",  # Third Crusade
+  "Q815116", # Siege of Acre
+  "Q51656",  # Fourth Crusade
+  "Q1750892", # Siege of Constantinople
+  "Q742693", # Siege of Damietta
+  "Q2528398", # Battle of Mansurah
+]
+
+[[collections]]
+slug = "latin-american-independence"
+title = "Independence in Latin America"
+subtitle = "Revolutions and wars of independence, 1791–1824"
+status = "pending_review"
+intro = ""
+events = [
+  "Q689128",  # Haitian Revolution
+  "Q68750",   # Mexican War of Independence
+  "Q1145411", # Grito de Dolores
+  "Q3248484", # Argentine Declaration of Independence
+  "Q1425658", # Battle of Chacabuco
+  "Q1073849", # Battle of Maipú
+  "Q1150410", # Battle of Boyacá
+  "Q1548600", # Independence of Brazil
+  "Q388210",  # Battle of Carabobo
+  "Q1402751", # Battle of Pichincha
+  "Q1508820", # Battle of Junín
+  "Q934157",  # Battle of Ayacucho
+]
+
+[[collections]]
+slug = "industrial-age"
+title = "The industrial age"
+subtitle = "Railways, canals, cables and great exhibitions"
+status = "pending_review"
+intro = ""
+events = [
+  "Q375044",  # Stockton and Darlington Railway
+  "Q2144114", # Rainhill Trials
+  "Q1398696", # Liverpool and Manchester Railway
+  "Q273095",  # Great Exhibition
+  "Q2395922", # transatlantic telegraph cable
+  "Q1753108", # First Transcontinental Railroad
+  "Q899",     # Suez Canal
+  "Q125006",  # Brooklyn Bridge
+  "Q957317",  # Exposition Universelle of 1889
+  "Q243",     # Eiffel Tower
+  "Q58767",   # Trans-Siberian railway
+]
+
+[[collections]]
+slug = "decolonisation"
+title = "Decolonisation in Asia and Africa"
+subtitle = "Independence movements and the end of empires"
+status = "pending_review"
+intro = ""
+events = [
+  "Q825865",   # Pan-African Congress
+  "Q239344",   # Salt March
+  "Q1992677",  # Quit India Movement
+  "Q1332160",  # Indonesian National Revolution
+  "Q129053",   # partition of India
+  "Q476855",   # Mau Mau rebellion
+  "Q604897",   # Battle of Dien Bien Phu
+  "Q200790",   # Algerian War
+  "Q208191",   # Asian–African Conference
+  "Q49101",    # Suez Crisis
+  "Q387647",   # Year of Africa
+  "Q1773926",  # Congo Crisis
+  "Q1780216",  # Angolan War of Independence
+  "Q191703",   # Organisation of African Unity
+]
+
+[[collections]]
+slug = "space-race"
+title = "The Space Race"
+subtitle = "From Sputnik to Apollo–Soyuz"
+status = "pending_review"
+intro = ""
+events = [
+  "Q80811",  # Sputnik 1
+  "Q190555", # Sputnik 2
+  "Q49901",  # Explorer 1
+  "Q1159927", # Luna 2
+  "Q942814", # Luna 3
+  "Q182524", # Vostok 1
+  "Q623903", # Mercury-Redstone 3
+  "Q498533", # Mercury-Atlas 6
+  "Q269668", # Vostok 6
+  "Q722791", # Voskhod 2
+  "Q747769", # Gemini 4
+  "Q1159933", # Luna 9
+  "Q184201", # Apollo 8
+  "Q43653",  # Apollo 11
+  "Q208759", # Apollo–Soyuz
+]

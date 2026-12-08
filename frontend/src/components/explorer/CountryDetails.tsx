@@ -1,4 +1,5 @@
-import { Filter, ZoomIn } from 'lucide-react';
+import { ArrowRight, Filter, ZoomIn } from 'lucide-react';
+import { Link } from 'react-router';
 import type { Country } from '../../features/countries/countryIndex';
 import type { HistoricalEvent } from '../../types/event';
 import { eventDateText } from '../../utils/eventDates';
@@ -82,6 +83,13 @@ export function CountryDetails({
           >
             {onFilter === null ? 'Filtered to this country' : 'Filter to this country'}
           </Button>
+          <Link
+            to={`/countries/${code}`}
+            className="inline-flex h-9 items-center gap-1 text-sm font-semibold text-focus underline underline-offset-2"
+          >
+            Full page
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
         </div>
       </header>
 

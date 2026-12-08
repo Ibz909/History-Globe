@@ -1,0 +1,27 @@
+name: Historical inaccuracy
+description: A wrong date, name, category or description
+title: "[inaccuracy] "
+labels: ["inaccuracy"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser; it identifies the event, place and period.
+      placeholder: https://…/events/Q83224
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What is wrong?"
+      description: "What does the page say, and what should it say?"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Source"
+      description: "A reliable source for the correction (book, article or web page). Wikidata itself can be corrected too: say if you have done so."
+    validations:
+      required: false

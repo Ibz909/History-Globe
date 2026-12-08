@@ -1,0 +1,27 @@
+name: Copyright concern
+description: Material you believe should not be used here
+title: "[copyright] "
+labels: ["copyright"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser; it identifies the event, place and period.
+      placeholder: https://…/events/Q83224
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What is the material?"
+      description: "Which image or text, and where it appears."
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Why should it not be used?"
+      description: "For example: you are the rights holder, or the licence shown is wrong."
+    validations:
+      required: false

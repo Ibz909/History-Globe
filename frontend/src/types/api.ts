@@ -106,3 +106,27 @@ export interface ApiSearchResults {
   countries: ApiCountrySummary[];
   events: ApiEventSummary[];
 }
+
+export interface ApiCollectionSummary {
+  slug: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  has_intro: boolean;
+  event_count: number;
+  start_year: number | null;
+  end_year: number | null;
+  image: ApiImage | null;
+}
+
+export interface ApiCollectionDetail extends ApiCollectionSummary {
+  intro: string;
+  /** Journey order. */
+  events: ApiEventSummary[];
+}
+
+export interface ApiCredit {
+  event_id: string;
+  event_title: string;
+  image: ApiImage;
+}

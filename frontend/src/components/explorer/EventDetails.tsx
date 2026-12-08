@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { Crosshair, ExternalLink, MapPin, MapPinOff } from 'lucide-react';
+import { ArrowRight, Crosshair, MapPin, MapPinOff } from 'lucide-react';
+import { Link } from 'react-router';
 import { Button } from '../ui/Button';
+import { EventSources } from './EventSources';
 import { ImageFigure } from './ImageFigure';
 import type { HistoricalEvent } from '../../types/event';
 import { calendarNote, formatEventDate, formatHistoricalDate } from '../../utils/eventDates';
@@ -77,11 +79,20 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
             </div>
           )}
         </dl>
-        {onShowOnMap && event.locations.length > 0 && (
-          <Button icon={<Crosshair aria-hidden className="size-4" />} onClick={onShowOnMap}>
-            Show on map
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {onShowOnMap && event.locations.length > 0 && (
+            <Button icon={<Crosshair aria-hidden className="size-4" />} onClick={onShowOnMap}>
+              Show on map
+            </Button>
+          )}
+          <Link
+            to={`/events/${event.id}`}
+            className="inline-flex h-9 items-center gap-1 text-sm font-semibold text-focus underline underline-offset-2"
+          >
+            Full page
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
       </header>
 
       <ImageFigure image={loading ? undefined : event.image} />
@@ -112,39 +123,7 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
         </section>
       )}
 
-      <section className="space-y-2 border-t border-rule pt-4">
-        <h3 className="font-sans text-sm font-semibold">Sources</h3>
-        <ul className="text-sm">
-          <li>
-            <a
-              href={event.sourceUrl}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-1 text-focus underline decoration-focus/40 underline-offset-2 hover:decoration-focus"
-            >
-              Wikidata {event.wikidataId}
-              <ExternalLink aria-hidden className="size-3.5" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-            <span className="text-ink-muted"> — CC0</span>
-          </li>
-          {event.wikipediaUrl && (
-            <li>
-              <a
-                href={event.wikipediaUrl}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-1 text-focus underline decoration-focus/40 underline-offset-2 hover:decoration-focus"
-              >
-                Wikipedia article
-                <ExternalLink aria-hidden className="size-3.5" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-              <span className="text-ink-muted"> — reference only</span>
-            </li>
-          )}
-        </ul>
-      </section>
+      <EventSources event={event} />
     </article>
   );
 }

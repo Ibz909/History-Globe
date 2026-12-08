@@ -1,6 +1,6 @@
 # Seed dataset report
 
-Generated 2026-11-29T13:52:50+00:00 by `uv run python -m pipeline.build`. Facts from Wikidata (CC0); categories are editorial; no prose. Every record has status `imported` (none is owner-verified).
+Generated 2026-12-02T12:06:54+00:00 by `uv run python -m pipeline.build`. Facts from Wikidata (CC0); categories are editorial; no prose. Every record has status `imported` (none is owner-verified).
 
 ## Summary
 - Events: **433** · rejected: 1 · duplicates: 0 · redirects followed: 0
@@ -12,20 +12,20 @@ Generated 2026-11-29T13:52:50+00:00 by `uv run python -m pipeline.build`. Facts 
 - Approximate dates (circa / coarse precision): 9
 - Without coordinates (unmapped): 191
 - With a content notice: 6
-- Images: 377 kept of 384 found on Wikidata (6 rejected by the licence policy or missing); 72 are CC BY-SA
+- Images: 378 kept of 385 found on Wikidata (6 rejected by the licence policy or missing); 72 are CC BY-SA
 
 ## Continent by period
 | | prehistory | ancient | medieval | early-modern | modern | contemporary | Total |
 |---|---|---|---|---|---|---|---|
 | Africa | · | 4 | 3 | 3 | 17 | 16 | 43 |
 | Asia | 1 | 18 | 27 | 15 | 22 | 31 | 114 |
-| Europe | 1 | 14 | 17 | 19 | 43 | 14 | 108 |
-| North America | · | · | 2 | 9 | 33 | 18 | 62 |
+| Europe | 1 | 14 | 16 | 19 | 43 | 15 | 108 |
+| North America | · | · | 2 | 10 | 31 | 19 | 62 |
 | South America | · | · | 1 | 4 | 12 | 5 | 22 |
 | Oceania | 1 | 1 | · | · | 12 | 10 | 24 |
 | Antarctica | · | · | · | · | 1 | · | 1 |
 | unknown | 1 | 2 | 2 | 11 | 13 | 30 | 59 |
-| **Total** | 4 | 39 | 52 | 61 | 153 | 124 | 433 |
+| **Total** | 4 | 39 | 51 | 62 | 151 | 126 | 433 |
 
 ## Continent by category
 | | wars | politics | empires | science | inventions | exploration | art | religion | disasters | economy | social | space | Total |
@@ -77,7 +77,7 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q49101 Suez Crisis: chose `politics`, mapping suggests wars
 - Q182817 Velvet Revolution: chose `social`, mapping suggests politics
 
-### No instance-of class in the category mapping (114)
+### No instance-of class in the category mapping (113)
 - Q76026 Greco-Persian Wars (series of wars)
 - Q48584 Rosetta Stone (Überrest, bilingual inscription, stele, Epigraphic monument)
 - Q180764 Edict of Milan (rescript, edict)
@@ -86,7 +86,6 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q51649 First Crusade (religious war)
 - Q51655 Third Crusade (religious war)
 - Q51656 Fourth Crusade (religious war)
-- Q922668 Mir (urban settlement in Belarus, city, urban-type settlement)
 - Q794210 Aztec Triple Alliance (historical country)
 - Q157506 Ninety-five Theses (text, document)
 - Q536822 Diet of Worms (diet, Imperial Diet)
@@ -110,7 +109,6 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q472802 Treaty of Waitangi (contract)
 - Q3588 European Revolutions of 1848 (revolutionary wave)
 - Q2736155 Seneca Falls Convention (convention)
-- Q991162 Woodstock (city in the United States)
 - Q2395922 transatlantic telegraph cable (no P31)
 - Q391358 Emancipation Proclamation (United States executive order, presidential proclamation)
 - Q8707 Meiji Restoration (reform)
@@ -169,6 +167,7 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q1159933 Luna 9 (lunar lander)
 - Q4825132 1967 Australian referendum (Aboriginals) (referendum)
 - Q162401 Prague Spring (Chichester)
+- Q164815 Woodstock Festival (festival occurrence, music festival, open-air concert)
 - Q211761 Salyut 1 (space station, space laboratory)
 - Q190776 Skylab (space laboratory, space station)
 - Q316817 1973 oil crisis (oil crisis, economic crisis)
@@ -286,7 +285,6 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q989115 First Italo-Ethiopian War
 - Q422082 Philippine Revolution
 - Q8080 1896 Summer Olympics
-- Q142107808 Battle of Saratoga
 - Q150229 Boxer Rebellion
 - Q356920 War of the Golden Stool
 - Q58767 Trans-Siberian railway
@@ -375,6 +373,7 @@ Periods are conventional and approximate (data/reference/periods.json). Continen
 - Q126065 Iranian Revolution
 - Q82664 Iran–Iraq War
 - Q217543 STS-1
+- Q48604 Mir
 - Q1274389 People Power Revolution
 - Q2998924 1987 Fijian coups d'état
 - Q8470 1988 Summer Olympics

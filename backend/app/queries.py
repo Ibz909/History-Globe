@@ -12,7 +12,7 @@ from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import Country, Event, EventCountry, EventLocation
+from app.models import Country, Event, EventCountry, EventImage, EventLocation
 from app.schemas import (
     CountryRef,
     DateOut,
@@ -232,24 +232,7 @@ def detail(session: Session, e: Event) -> EventDetail:
             SourceOut(kind=s.kind, url=s.url, licence=s.licence, use=s.use, retrieved=s.retrieved)
             for s in e.sources
         ],
-        images=[
-            ImageOut(
-                file=i.file,
-                page_url=i.page_url,
-                thumb_url=i.thumb_url,
-                width=i.width,
-                height=i.height,
-                creator=i.creator,
-                credit=i.credit,
-                licence=i.licence,
-                licence_url=i.licence_url,
-                public_domain=i.public_domain,
-                share_alike=i.share_alike,
-                restrictions=i.restrictions,
-                description=i.description,
-            )
-            for i in e.images
-        ],
+        images=[image_out(i) for i in e.images],
         licence=e.licence,
         retrieved=e.retrieved,
     )
@@ -263,6 +246,24 @@ def country_event_counts(session: Session) -> dict[str, int]:
         .group_by(EventCountry.country_id)
     )
     return {cid: n for cid, n in rows}
+
+
+def image_out(i: EventImage) -> ImageOut:
+    return ImageOut(
+        file=i.file,
+        page_url=i.page_url,
+        thumb_url=i.thumb_url,
+        width=i.width,
+        height=i.height,
+        creator=i.creator,
+        credit=i.credit,
+        licence=i.licence,
+        licence_url=i.licence_url,
+        public_domain=i.public_domain,
+        share_alike=i.share_alike,
+        restrictions=i.restrictions,
+        description=i.description,
+    )
 
 
 def get_visible_event(session: Session, event_id: str) -> Event:

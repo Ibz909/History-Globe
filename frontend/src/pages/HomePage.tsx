@@ -1,5 +1,7 @@
+import { useDocumentTitle } from '../components/layout/useDocumentTitle';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { SiteFooter } from '../components/layout/SiteFooter';
 import { TopNav } from '../components/layout/TopNav';
 import { LazyMapView } from '../components/map/LazyMapView';
 import { DEFAULT_MAP_SETTINGS } from '../store/mapSettings';
@@ -8,7 +10,7 @@ import { Eyebrow } from '../components/ui/Eyebrow';
 import { useMemo } from 'react';
 import { fromSummary } from '../features/events/adapters';
 import { NO_FILTERS } from '../features/filters/filterUrlState';
-import { useEventPoints, useEvents } from '../services/queries';
+import { useCollections, useEventPoints, useEvents } from '../services/queries';
 import { eventDateText } from '../utils/eventDates';
 
 // Three events spread across time and continents (editorial pick; shown only if present).
@@ -21,8 +23,10 @@ const STEPS = [
 ] as const;
 
 export function HomePage() {
+  useDocumentTitle(null);
   const { data } = useEvents(NO_FILTERS);
   const points = useEventPoints(NO_FILTERS);
+  const collections = useCollections();
   const featured = useMemo(
     () =>
       FEATURED_IDS.flatMap((id) => {
@@ -78,7 +82,7 @@ export function HomePage() {
             <ol className="grid gap-x-10 border-t border-ink md:grid-cols-3">
               {featured.map((e) => (
                 <li key={e.id} className="border-b border-rule py-5">
-                  <Link to={`/explore?event=${e.id}`} className="group block space-y-2">
+                  <Link to={`/events/${e.id}`} className="group block space-y-2">
                     <CategoryBadge category={e.category} size="sm" />
                     <h3 className="text-xl group-hover:underline group-hover:decoration-bronze group-hover:underline-offset-4">
                       {e.title}
@@ -90,6 +94,34 @@ export function HomePage() {
             </ol>
           </div>
         </section>
+
+        {collections.data && collections.data.length > 0 && (
+          <section className="mx-auto max-w-7xl px-5 pt-12">
+            <div className="mb-6 flex items-baseline justify-between gap-4">
+              <h2 className="text-2xl">Guided journeys</h2>
+              <Link
+                to="/collections"
+                className="text-sm font-semibold text-focus underline underline-offset-2"
+              >
+                All collections
+              </Link>
+            </div>
+            <ul className="grid gap-x-10 border-t border-ink sm:grid-cols-2 lg:grid-cols-3">
+              {collections.data.slice(0, 3).map((c) => (
+                <li key={c.slug} className="border-b border-rule py-5">
+                  <Link to={`/collections/${c.slug}`} className="group block space-y-1">
+                    <h3 className="text-xl group-hover:underline group-hover:decoration-bronze group-hover:underline-offset-4">
+                      {c.title}
+                    </h3>
+                    <p className="text-sm text-ink-muted">
+                      {c.subtitle} · {c.event_count} events
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mx-auto max-w-7xl px-5 py-12">
           <h2 className="mb-6 text-2xl">How it works</h2>
@@ -108,12 +140,7 @@ export function HomePage() {
           </ol>
         </section>
       </main>
-      <footer className="border-t border-rule px-5 py-6 text-sm text-ink-muted">
-        <div className="mx-auto max-w-7xl">
-          Map data: Natural Earth (public domain). Event facts: Wikidata (CC0). Fonts: Source Serif
-          4 and Source Sans 3 (SIL OFL 1.1). Borders shown are modern borders.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

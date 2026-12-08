@@ -1,0 +1,27 @@
+name: Missing or wrong credit
+description: An image or source credited incorrectly
+title: "[attribution] "
+labels: ["attribution"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy the address from your browser; it identifies the event, place and period.
+      placeholder: https://…/events/Q83224
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "What is wrong?"
+      description: "Which image or source, and what should the credit say?"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "Source"
+      description: "A link to the original (for example the Wikimedia Commons file page)."
+    validations:
+      required: false

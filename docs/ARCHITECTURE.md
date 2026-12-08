@@ -381,3 +381,33 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   restrictions.
 - **Result:** 377 of 384 linked images kept (72 CC BY-SA). The 6 rejected are 2 CC files with no
   named creator, "No restrictions", GFDL, "Copyrighted free use" and GODL-India.
+
+## ADR-036 — Collections as an owner-edited file (Phase 8b)
+- **Source of truth:** `data/collections/collections.toml` (slug, title, subtitle, status, intro,
+  ordered QIDs). The owner edits it to write intros and to verify. The importer replaces the
+  `collections` / `collection_events` tables on every run, inside the seed transaction, and refuses
+  unknown or duplicate events.
+- **Review:** drafted selections are `pending_review`; the API serves a collection only if its
+  status is in `HG_VISIBLE_STATUSES`, and its events only if they are visible too, so production
+  shows verified collections of verified events.
+- **Why a file, not DB edits:** collections are editorial, small and reviewed in Git like the
+  manifest, so their history stays in pull requests.
+
+## ADR-037 — Journeys in the URL, and two explorer fixes (Phase 8b)
+- **URL:** `?journey=<slug>&step=<n>` (1-based). Each step is applied once, after render: select its
+  event, set `from`/`to` to the event's period preset (other filters cleared, so the event can't
+  be filtered out), zoom the timeline, fly. The step change is the history entry; the applied
+  fields replace it, so Back walks steps. Changes made afterwards are left alone.
+- **`useUrlParams`:** React Router's functional `setSearchParams` receives the params of the last
+  render. The explorer now builds each write on the latest URL it wrote, so a journey step and a
+  camera update in the same frame no longer overwrite each other.
+- **Queued camera moves:** `MapView` holds `fitBounds` / `flyTo` / `focusEvent` until the style
+  has loaded and the projection is set (setting it cancelled earlier flights), keeping the latest.
+
+## ADR-038 — Pages around the explorer (Phase 8b)
+- Event, country, collection and supporting pages are lazy routes (`App.tsx`) in a shared
+  `PageShell` (top bar, skip link, footer). Map previews reuse `MapView` non-interactively
+  (`inert`, `initialBounds`), so the page text carries everything the map shows.
+- Image credits appear wherever an image does, including collection covers; `/credits` lists them
+  all for the Sources page.
+

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import errors
+from app.api.collections import router as collections_router
 from app.api.countries import router as countries_router
 from app.api.events import router as events_router
 from app.api.health import router as health_router
@@ -42,5 +43,11 @@ async def limits_and_caching(request: Request, call_next) -> Response:  # type: 
     return response
 
 
-for router in (health_router, meta_router, events_router, countries_router):
+for router in (
+    health_router,
+    meta_router,
+    events_router,
+    countries_router,
+    collections_router,
+):
     app.include_router(router, prefix="/api/v1")
