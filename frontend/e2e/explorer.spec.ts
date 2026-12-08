@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mapSettled, openExplorer, param } from './helpers';
 
 test('home page leads to the explorer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Explore world history by place and time.',
   );
@@ -99,11 +99,25 @@ test('playback plays and pauses', async ({ page }) => {
 });
 
 test('sources page lists data sources and image credits', async ({ page }) => {
-  await page.goto('/sources');
+  await page.goto('sources');
   await expect(page.getByRole('heading', { name: 'Sources and credits', level: 1 })).toBeVisible();
   for (const name of ['Wikidata', 'Natural Earth', 'Cliopatria', 'Pleiades']) {
     await expect(page.getByRole('link', { name, exact: true }).first()).toBeVisible();
   }
+});
+
+test('a shared link opens its page on the static host (via 404.html)', async ({ page }) => {
+  const response = await page.goto('events/Q83224');
+  expect(response?.status()).toBe(404); // GitHub Pages answers unknown paths with 404.html
+  await expect(page.getByRole('heading', { name: 'Battle of Hastings', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/History-Globe\/events\/Q83224$/);
+  await page.getByRole('link', { name: 'Open in the explorer' }).click();
+  await expect(page).toHaveURL(/\/History-Globe\/explore\?event=Q83224/);
+});
+
+test('an unknown event shows the not-found message', async ({ page }) => {
+  await page.goto('events/Q1');
+  await expect(page.getByText(/not found|no event/i).first()).toBeVisible();
 });
 
 test('timeline events are one Tab stop, with arrows between them', async ({ page }) => {

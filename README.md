@@ -4,7 +4,7 @@ An interactive historical atlas for exploring world history by place and time, o
 map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
 read-only.
 
-> **Status:** MVP complete (Phases 1–7 approved). Phase 8a (dataset + images) approved; Phase 8b (pages, collections, journeys) approved; Phase 9 (historical borders, ancient places) approved; Phase 10a (end-to-end and accessibility tests) approved; Phase 10b (performance, caching, dependencies) approved; Phase 11 (deployment) next. See `docs/PROGRESS.md`.
+> **Status:** MVP complete (Phases 1–7 approved). Phase 8a (dataset + images) approved; Phase 8b (pages, collections, journeys) approved; Phase 9 (historical borders, ancient places) approved; Phase 10a (end-to-end and accessibility tests) approved; Phase 10b (performance, caching, dependencies) approved; Phase 11a (static site for GitHub Pages) awaiting approval; Phase 11b (launch) next. See `docs/PROGRESS.md`.
 
 ## Stack
 React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
@@ -25,13 +25,15 @@ npm ci --prefix frontend
 npm run map:build      # downloads Natural Earth + fonts; builds PMTiles, glyphs, web fonts
 cp .env.example .env   # then set a local HG_DB_PASSWORD (and the same in the two URLs)
 colima start && npm run db:up && npm run db:migrate && npm run db:seed
-npm run api            # http://localhost:8000/api/v1/docs
+npm run data:export    # the database → static JSON the site reads (frontend/public/data)
 npm run dev            # http://localhost:5173
+npm run api            # optional: the API itself, http://localhost:8000/api/v1/docs
 ```
 
 ## Checks
 ```bash
 npm run typecheck && npm run lint && npm test && npm run build
+npm run test:e2e       # builds for GitHub Pages and tests it on a local stand-in
 ```
 
 ## Repository layout

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GlobalSearch } from '../src/components/explorer/GlobalSearch';
 import { loadCountries } from '../src/features/countries/countryIndex';
+import { resetDataCache } from '../src/services/api';
 
 const marathon = {
   id: 'Q31900',
@@ -23,24 +24,20 @@ const marathon = {
   location: { lng: 23.98, lat: 38.12 },
   content_notice: false,
   status: 'imported',
+  countries: ['GRC'],
+  search_text: 'Battle of Marathon Marathon',
 };
+
+const json = (body: unknown) =>
+  new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
 
 beforeEach(async () => {
   await loadCountries(); // the index is a lazy chunk; load it before rendering
+  resetDataCache();
+  // Event search runs in the browser over the exported files (countries come from the index).
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify({
-            query: 'x',
-            countries: [],
-            events: url.includes('marathon') ? [marathon] : [],
-          }),
-          { status: 200 },
-        ),
-      ),
-    ),
+    vi.fn((url: string) => Promise.resolve(json(url.endsWith('events.json') ? [marathon] : []))),
   );
 });
 

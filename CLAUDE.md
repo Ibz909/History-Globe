@@ -5,13 +5,13 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 ## Hard rules (never break)
 - Never fabricate historical facts, dates, coordinates, borders, references or image credits.
 - Only use data/media whose licence is verified and recorded (prefer CC0 / public domain / CC BY). No scraping of commercial sites, Google Images or social media. Respect API rate limits; identify with a User-Agent.
-- AI-drafted prose is allowed only with cited sources and status `pending_review`. **Only the human owner may set `verified`.** Production exposes `verified` content only.
+- AI-drafted prose is allowed only with cited sources and status `pending_review`. **Only the human owner may set `verified`.** Production exposes `verified` content only. *Owner-approved exception (2026-12-08):* the public GitHub Pages site is a labelled **preview** that also shows imported/pending content, always marked "Unverified"; switching to verified-only is one export setting.
 - Never push, deploy, add paid services, or choose a project licence without explicit approval.
 - Never commit secrets or real `.env` files. Never rewrite/delete Git history.
 - Never claim a test passed or a feature works unless you actually ran/validated it.
 
 ## Workflow
-- Work one phase at a time (SPEC §Phases), each on its own branch `feat/phase-N-<name>`. Push the branch and open a PR (stacked on the previous phase branch while that is unmerged). Merge into `main` only with the owner's explicit permission (phase approval ≠ merge permission). Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
+- Work one phase at a time (SPEC §Phases), each on its own branch `feat/phase-N-<name>`. Push the branch and open a PR (stacked on the previous phase branch while that is unmerged). Merge into `main` only with the owner's explicit permission (phase approval ≠ merge permission); the phase-approval question also asks to merge, and merges use merge commits. Before a phase: read PROGRESS.md, present a short plan + risks, wait for approval. Within a phase, make routine decisions yourself.
 - After a phase: run typecheck, lint, tests, build (as applicable); update PROGRESS.md (done, files, decisions, commands, results, known issues, next step); give a concise summary; STOP and wait.
 - Ask before changing: stack, visual identity, architecture, licensing, anything destructive or costly.
 - Keep changes focused; no speculative abstractions or empty placeholder files; don't re-read the whole repo.
@@ -33,12 +33,13 @@ Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH
 - Seed data (Wikidata, ≤1 req/s, cached in data/raw): `npm run data:manifest` (names → QIDs → data/manifests/events.toml) then `npm run data:seed` (→ data/seed/events.json + report.md; add `-- --refresh` to re-fetch)
 - Design fixture (Phase 2, Wikidata): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Local DB (Colima + Docker, PostGIS): `colima start` once per boot, then `npm run db:up` (needs repo-root `.env` from `.env.example`) → `npm run db:migrate` → `npm run db:seed` (events + `data/collections/collections.toml`); stop with `npm run db:down`
-- Dev server: `npm run dev` → http://localhost:5173 (proxies /api) · API: `npm run api` → http://localhost:8000/api/v1/docs
+- Static data (the site reads it, not the API; rerun after seeding): `npm run data:export` → `frontend/public/data/` (gitignored)
+- Dev server: `npm run dev` → http://localhost:5173 · API (optional, for its docs and the perf timings): `npm run api` → http://localhost:8000/api/v1/docs
 - Typecheck: `npm run typecheck`
 - Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`
 - Tests: `npm test` (Vitest + both Pytest suites; backend tests need the DB up and `HG_TEST_DATABASE_URL`)
-- End-to-end + accessibility (Playwright + axe, local only until Phase 11): `npm run test:e2e` (needs the DB seeded and map assets built; starts the API and a production preview itself)
+- End-to-end + accessibility (Playwright + axe; also in CI, `.github/workflows/site.yml`): `npm run test:e2e` (needs `data:export` and map assets; builds for Pages and serves it under /History-Globe/ itself)
 - Performance baselines (Phase 10b; same prerequisites): `PERF_LABEL=<name> npm run perf` → tables in the output and `frontend/perf-results/<name>.json`
 - Licence check of shipped npm packages: `npm run licences`
-- Build: `npm run build`
+- Build: `npm run build` · for GitHub Pages: `npm run build:pages --prefix frontend`, then `npm run serve:pages --prefix frontend` → http://127.0.0.1:4173/History-Globe/
 

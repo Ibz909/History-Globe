@@ -6,23 +6,23 @@ import { mapSettled } from './helpers';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const PAGES: [name: string, path: string, map?: boolean][] = [
-  ['home', '/'],
-  ['explorer', '/explore', true],
-  ['explorer, event selected', '/explore?event=Q83224', true],
-  ['explorer, country selected', '/explore?sel=EGY', true],
-  ['explorer, historical borders', '/explore?hist=1&event=Q83224&proj=flat', true],
-  ['explorer, journey', '/explore?journey=crusades&step=3', true],
-  ['event page', '/events/Q83224'],
-  ['country page', '/countries/EGY'],
-  ['collections', '/collections'],
-  ['collection', '/collections/crusades'],
-  ['about', '/about'],
-  ['sources', '/sources'],
-  ['methodology', '/methodology'],
-  ['licensing', '/licensing'],
-  ['privacy', '/privacy'],
-  ['report an issue', '/report'],
-  ['not found', '/no-such-page'],
+  ['home', './'],
+  ['explorer', 'explore', true],
+  ['explorer, event selected', 'explore?event=Q83224', true],
+  ['explorer, country selected', 'explore?sel=EGY', true],
+  ['explorer, historical borders', 'explore?hist=1&event=Q83224&proj=flat', true],
+  ['explorer, journey', 'explore?journey=crusades&step=3', true],
+  ['event page', 'events/Q83224'],
+  ['country page', 'countries/EGY'],
+  ['collections', 'collections'],
+  ['collection', 'collections/crusades'],
+  ['about', 'about'],
+  ['sources', 'sources'],
+  ['methodology', 'methodology'],
+  ['licensing', 'licensing'],
+  ['privacy', 'privacy'],
+  ['report an issue', 'report'],
+  ['not found', 'no-such-page'],
 ];
 
 for (const [name, path, map] of PAGES) {
@@ -43,9 +43,9 @@ for (const [name, path, map] of PAGES) {
 }
 
 for (const [name, path] of [
-  ['home', '/'],
-  ['explorer', '/explore'],
-  ['explorer, event selected', '/explore?event=Q83224'],
+  ['home', './'],
+  ['explorer', 'explore'],
+  ['explorer, event selected', 'explore?event=Q83224'],
 ] as const) {
   test(`@mobile axe: ${name}`, async ({ page }) => {
     await page.goto(path);

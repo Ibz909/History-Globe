@@ -98,17 +98,6 @@ export function hasFilters(f: EventFilters): boolean {
 }
 
 /** Query string for the API (same names the backend expects). */
-export function toApiQuery(f: EventFilters): string {
-  const p = new URLSearchParams();
-  if (f.from !== null) p.set('from', String(f.from));
-  if (f.to !== null) p.set('to', String(f.to));
-  for (const c of f.categories) p.append('category', c);
-  if (f.continent) p.set('continent', f.continent);
-  if (f.country) p.set('country', f.country);
-  if (f.q) p.set('q', f.q);
-  return p.toString();
-}
-
 /** A period preset as an inclusive year range (presets are half-open: start ≤ y < end). */
 export function presetRange(p: PeriodPreset): { from: number | null; to: number | null } {
   return { from: p.start, to: p.end === null ? null : p.end - 1 };

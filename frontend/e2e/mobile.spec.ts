@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mapSettled, param } from './helpers';
 
 test('@mobile search, select an event and read it in the sheet', async ({ page }) => {
-  await page.goto('/explore');
+  await page.goto('explore');
   await mapSettled(page);
   await page.getByRole('button', { name: 'Search countries and events' }).click();
   await page.getByRole('combobox', { name: 'Search countries and events' }).fill('Hastings');

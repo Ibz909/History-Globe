@@ -9,7 +9,7 @@ export async function mapSettled(page: Page) {
 }
 
 export async function openExplorer(page: Page, query = '') {
-  await page.goto(`/explore${query}`);
+  await page.goto(`explore${query}`);
   await mapSettled(page);
 }
 

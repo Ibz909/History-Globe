@@ -15,13 +15,13 @@ const API = 'http://127.0.0.1:8000';
 
 type Scenario = { name: string; path: string };
 const SCENARIOS: Scenario[] = [
-  { name: 'home', path: '/' },
-  { name: 'explorer (globe)', path: '/explore' },
-  { name: 'explorer (flat)', path: '/explore?proj=flat' },
-  { name: 'explorer + borders', path: '/explore?hist=1&event=Q83224' },
-  { name: 'event page', path: '/events/Q83224' },
-  { name: 'country page', path: '/countries/EGY' },
-  { name: 'sources page', path: '/sources' },
+  { name: 'home', path: './' },
+  { name: 'explorer (globe)', path: 'explore' },
+  { name: 'explorer (flat)', path: 'explore?proj=flat' },
+  { name: 'explorer + borders', path: 'explore?hist=1&event=Q83224' },
+  { name: 'event page', path: 'events/Q83224' },
+  { name: 'country page', path: 'countries/EGY' },
+  { name: 'sources page', path: 'sources' },
 ];
 
 const PROFILES = [
@@ -48,7 +48,7 @@ type Load = {
 const results: Record<string, unknown> = { label: LABEL, date: new Date().toISOString() };
 
 function kind(url: string, type: string): string {
-  if (url.includes('/api/')) return 'api';
+  if (url.includes('/data/')) return 'data'; // the static export (ADR-042)
   if (url.includes('.pmtiles')) return url.includes('history') ? 'history tiles' : 'basemap tiles';
   if (url.endsWith('.pbf')) return 'glyphs';
   if (type === 'font') return 'fonts';
@@ -276,10 +276,10 @@ test('frame rate', async ({ browser }) => {
     }
     await page.mouse.up();
   };
-  await run('playback, globe', '/explore', play);
-  await run('playback, globe + borders', '/explore?hist=1&from=-499&to=1500', play);
-  await run('drag, globe', '/explore', drag);
-  await run('drag, flat + borders', '/explore?proj=flat&hist=1&event=Q83224', drag);
+  await run('playback, globe', 'explore', play);
+  await run('playback, globe + borders', 'explore?hist=1&from=-499&to=1500', play);
+  await run('drag, globe', 'explore', drag);
+  await run('drag, flat + borders', 'explore?proj=flat&hist=1&event=Q83224', drag);
   results.frames = out;
   console.log(`\n## Frame rate (${LABEL}; desktop, ${String(out.renderer)})\n`);
   console.log('| Action | fps | p95 frame ms | max ms | frames > 50 ms | long tasks |');

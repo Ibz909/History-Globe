@@ -499,3 +499,41 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   `MapView.tsx` (703); they read top to bottom and are covered by tests, so they are left as they
   are rather than split speculatively. The MapLibre chunk (1.1 MB, 309 kB gzipped) loads only with
   a map; the warning limit is raised to 1,150 kB with that reason.
+
+## ADR-042 — Static site for GitHub Pages (Phase 11a, 2026-12-08)
+- **Why static:** the data is read-only and small (433 events), so the owner chose free GitHub
+  Pages over hosting the API and a database (2026-12-08). The API, database and importer stay as
+  the source of truth and the local tool; the site no longer needs them at run time.
+- **Export:** `npm run data:export` (`backend/app/export.py`) calls the real API in-process
+  (`TestClient`) against the seeded database and writes its answers to `frontend/public/data/`
+  (gitignored, 2.5 MB, 433 event files, about 5 s): `events.json` (every visible summary plus its
+  country codes and search text), `points.json`, `events/<id>.json` (detail plus related),
+  `countries.json`, `collections*.json`, `metadata`, `categories`, `credits`. Because the files are
+  the API's own answers, the shapes cannot drift; a backend test compares them.
+- **Filters and search in the browser** (`services/staticFilters.ts`), ported from the SQL: period
+  overlap, category/continent/country filters, PostgreSQL `websearch_to_tsquery`-style word
+  matching (AND, `or`, `-word`) plus substring matching, and pg_trgm `similarity` for ranking and
+  typo-tolerant search. A parity test runs 22 filter and 9 search cases recorded from the API
+  (`app.export --parity` → `tests/fixtures/static-parity.json`) and requires identical ids in
+  identical order. Ties are broken by id on both sides (the API's search ordering gained the same
+  tiebreak). `services/api.ts` keeps its function names and return shapes, so components did not
+  change.
+- **Base path:** Pages serves the project at `/History-Globe/`. Vite's `base` comes from
+  `HG_BASE` (`npm run build:pages`); the router's `basename`, the map's asset URLs and the licence
+  links use `import.meta.env.BASE_URL`. Local dev and builds keep `/`.
+- **Deep links:** Pages has no rewrites, so the build copies `index.html` to `404.html`; a deep link
+  (`/History-Globe/events/Q83224`) gets the app with status 404 and the router shows the page.
+  Crawlers see the 404 status; acceptable for a preview, revisit if search indexing matters.
+- **Testing like Pages:** `npm run serve:pages` (`scripts/serve-pages.mjs`) serves `dist/` under
+  `/History-Globe/` with Range requests, the 404 fallback and Pages' `max-age=600`. The e2e suite
+  now runs against it (no API needed); specs use relative paths so the base is exercised.
+- **Caching:** Pages sends `Cache-Control: max-age=600` and ETags for every file and allows no
+  custom headers, so ADR-041's longer rules for hashed assets cannot be applied there; revalidation
+  by ETag keeps repeat visits cheap. Data files are gzipped by Pages (explorer data about 45 KB).
+- **CI** (`.github/workflows/site.yml`): builds tippecanoe (cached), the map assets, a throwaway
+  PostGIS service, migrates, seeds from committed files, exports, builds for Pages and runs the e2e
+  and axe suite. Pull requests stop there. On `main` it deploys with `actions/deploy-pages` only
+  when the repository variable `PAGES_ENABLED` is `true` (set by the owner at launch, Phase 11b).
+- **Visibility:** the export shows what `HG_VISIBLE_STATUSES` allows. The site is a labelled preview
+  showing imported and pending content marked "Unverified" (owner-approved exception, CLAUDE.md,
+  2026-12-08); setting the variable to `["verified"]` in the workflow makes it verified-only.

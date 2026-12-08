@@ -22,6 +22,7 @@
     "db:up": "docker-compose --env-file .env up -d --build",
     "db:down": "docker-compose --env-file .env down",
     "db:migrate": "cd backend && uv run alembic upgrade head",
-    "db:seed": "cd backend && uv run python -m app.importer"
+    "db:seed": "cd backend && uv run python -m app.importer",
+    "data:export": "cd backend && uv run python -m app.export"
   }
 }

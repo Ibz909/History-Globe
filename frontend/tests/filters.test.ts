@@ -4,7 +4,6 @@ import {
   activePreset,
   parseFilters,
   presetRange,
-  toApiQuery,
   writeFilters,
   type EventFilters,
 } from '../src/features/filters/filterUrlState';
@@ -37,12 +36,6 @@ describe('filter URL state', () => {
     expect(parse('from=abc&to=1.5&cat=sport&cont=Atlantis&in=gb&q=')).toEqual(NO_FILTERS);
     expect(parse('from=10&to=5')).toEqual(NO_FILTERS); // impossible range dropped
     expect(parse('q=' + 'x'.repeat(150)).q).toHaveLength(100);
-  });
-
-  it('builds the API query with repeated categories', () => {
-    expect(toApiQuery({ ...NO_FILTERS, from: -499, categories: ['wars', 'art'] })).toBe(
-      'from=-499&category=wars&category=art',
-    );
   });
 });
 
