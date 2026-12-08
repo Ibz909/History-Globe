@@ -1,0 +1,492 @@
+{
+  "fixture": true,
+  "notice": "Design fixture (Phase 2). Facts from Wikidata (CC0); categories are an editorial fixture classification; no summaries are written.",
+  "licence": "CC0 1.0 (Wikidata)",
+  "retrieved": "2026-11-28",
+  "events": [
+    {
+      "id": "Q31900",
+      "wikidataId": "Q31900",
+      "title": "Battle of Marathon",
+      "wikidataDescription": "490 BCE battle in the Greco-Persian wars",
+      "category": "wars",
+      "start": {
+        "year": -489,
+        "month": 9,
+        "day": 12,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "end": null,
+      "dateDisputed": true,
+      "locations": [
+        {
+          "lng": 23.978333333333,
+          "lat": 38.118055555556
+        }
+      ],
+      "locationNames": ["Marathon"],
+      "modernCountries": ["Greece"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q31900"
+    },
+    {
+      "id": "Q2411998",
+      "wikidataId": "Q2411998",
+      "title": "eruption of Mount Vesuvius in 79",
+      "wikidataDescription": "major eruption of stratovolcano in southern Italy",
+      "category": "disasters",
+      "start": {
+        "year": 79,
+        "month": 10,
+        "day": 24,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "end": null,
+      "dateDisputed": true,
+      "locations": [
+        {
+          "lng": 14.442777777777778,
+          "lat": 40.82138888888889
+        }
+      ],
+      "locationNames": ["Mount Vesuvius", "Naples", "Roman Empire"],
+      "modernCountries": ["Roman Empire"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2411998"
+    },
+    {
+      "id": "Q133331",
+      "wikidataId": "Q133331",
+      "title": "First Council of Nicaea",
+      "wikidataDescription": "council of Christian bishops in Nicaea, 325",
+      "category": "religion",
+      "start": {
+        "year": 325,
+        "month": 5,
+        "day": null,
+        "precision": "month",
+        "calendar": "julian"
+      },
+      "end": {
+        "year": 325,
+        "month": 7,
+        "day": null,
+        "precision": "month",
+        "calendar": "julian"
+      },
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": 29.72,
+          "lat": 40.43
+        }
+      ],
+      "locationNames": ["Nicaea"],
+      "modernCountries": ["Roman Empire"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q133331"
+    },
+    {
+      "id": "Q492415",
+      "wikidataId": "Q492415",
+      "title": "Battle of Talas",
+      "wikidataDescription": "751 battle between the Abbasid Caliphate and the Chinese Tang dynasty",
+      "category": "wars",
+      "start": {
+        "year": 751,
+        "month": 5,
+        "day": null,
+        "precision": "month",
+        "calendar": "julian"
+      },
+      "end": {
+        "year": 751,
+        "month": 9,
+        "day": null,
+        "precision": "month",
+        "calendar": "julian"
+      },
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": 72.233333333333,
+          "lat": 42.525
+        }
+      ],
+      "locationNames": ["Talas River", "Taraz", "Talas"],
+      "modernCountries": ["Kazakhstan", "Kyrgyzstan"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q492415"
+    },
+    {
+      "id": "Q83224",
+      "wikidataId": "Q83224",
+      "title": "Battle of Hastings",
+      "wikidataDescription": "battle which occurred on 14 October 1066",
+      "category": "wars",
+      "start": {
+        "year": 1066,
+        "month": 10,
+        "day": 14,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": 0.48777777777777775,
+          "lat": 50.91444444444444
+        }
+      ],
+      "locationNames": ["Battle"],
+      "modernCountries": ["Kingdom of England", "United Kingdom"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q83224"
+    },
+    {
+      "id": "Q160077",
+      "wikidataId": "Q160077",
+      "title": "Fall of Constantinople",
+      "wikidataDescription": "1453 capture of the Byzantine capital by the Ottoman Empire",
+      "category": "empires",
+      "start": {
+        "year": 1453,
+        "month": 4,
+        "day": 6,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "end": {
+        "year": 1453,
+        "month": 5,
+        "day": 29,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": 28.935,
+          "lat": 41.03
+        }
+      ],
+      "locationNames": ["Constantinople"],
+      "modernCountries": ["Byzantine Empire", "Turkey"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q160077"
+    },
+    {
+      "id": "Q593267",
+      "wikidataId": "Q593267",
+      "title": "Fall of Tenochtitlan",
+      "wikidataDescription": "investment, capture and fall of Tenochtitlan by the Spanish Empire",
+      "category": "empires",
+      "start": {
+        "year": 1521,
+        "month": 5,
+        "day": 10,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "end": {
+        "year": 1521,
+        "month": 8,
+        "day": 13,
+        "precision": "day",
+        "calendar": "julian"
+      },
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": -99.13138889,
+          "lat": 19.435
+        }
+      ],
+      "locationNames": ["Tenochtitlan"],
+      "modernCountries": ["Aztec Empire", "Mexico"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q593267"
+    },
+    {
+      "id": "Q191055",
+      "wikidataId": "Q191055",
+      "title": "1755 Lisbon earthquake",
+      "wikidataDescription": "earthquake in 1755",
+      "category": "disasters",
+      "start": {
+        "year": 1755,
+        "month": 11,
+        "day": 1,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": -11,
+          "lat": 36
+        }
+      ],
+      "locationNames": ["Lisbon"],
+      "modernCountries": ["Portugal"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q191055"
+    },
+    {
+      "id": "Q689128",
+      "wikidataId": "Q689128",
+      "title": "Haitian Revolution",
+      "wikidataDescription": "1791 slave revolt in the French colony of Saint-Domingue",
+      "category": "social",
+      "start": {
+        "year": 1791,
+        "month": 8,
+        "day": 14,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1804,
+        "month": 1,
+        "day": 1,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": true,
+      "locations": [],
+      "locationNames": ["Saint-Domingue"],
+      "modernCountries": ["Saint-Domingue"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q689128"
+    },
+    {
+      "id": "Q46362",
+      "wikidataId": "Q46362",
+      "title": "Congress of Vienna",
+      "wikidataDescription": "conference of ambassadors of European states (September/November 1814 to June 1815)",
+      "category": "politics",
+      "start": {
+        "year": 1814,
+        "month": 11,
+        "day": null,
+        "precision": "month",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1815,
+        "month": 6,
+        "day": null,
+        "precision": "month",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": true,
+      "locations": [
+        {
+          "lng": 16.363805555555555,
+          "lat": 48.2085
+        }
+      ],
+      "locationNames": ["Vienna"],
+      "modernCountries": ["Austria"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q46362"
+    },
+    {
+      "id": "Q1398696",
+      "wikidataId": "Q1398696",
+      "title": "Liverpool and Manchester Railway",
+      "wikidataDescription": "railway opened on 15 September 1830 between the Lancashire towns of Liverpool and Manchester",
+      "category": "inventions",
+      "start": {
+        "year": 1830,
+        "month": 9,
+        "day": 15,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [],
+      "locationNames": [],
+      "modernCountries": ["United Kingdom"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q1398696"
+    },
+    {
+      "id": "Q273095",
+      "wikidataId": "Q273095",
+      "title": "Great Exhibition",
+      "wikidataDescription": "1st World's Fair in 1851 in London, England",
+      "category": "art",
+      "start": {
+        "year": 1851,
+        "month": 5,
+        "day": 1,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1851,
+        "month": 10,
+        "day": 15,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": -0.1697,
+          "lat": 51.5032
+        }
+      ],
+      "locationNames": [],
+      "modernCountries": ["United Kingdom"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q273095"
+    },
+    {
+      "id": "Q302519",
+      "wikidataId": "Q302519",
+      "title": "Battle of Adwa",
+      "wikidataDescription": "battle between the Ethiopian Empire and the Kingdom of Italy near the town of Adwa, the climactic battle of the First Italo-Ethiopian War, securing Ethiopian sovereignty",
+      "category": "wars",
+      "start": {
+        "year": 1896,
+        "month": 3,
+        "day": 1,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": 38.973333333333,
+          "lat": 14.018888888889
+        }
+      ],
+      "locationNames": ["Adwa"],
+      "modernCountries": ["Ethiopian Empire", "Ethiopia"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q302519"
+    },
+    {
+      "id": "Q2035756",
+      "wikidataId": "Q2035756",
+      "title": "solar eclipse of May 29, 1919",
+      "wikidataDescription": "20th-century total solar eclipse",
+      "category": "science",
+      "start": {
+        "year": 1919,
+        "month": 5,
+        "day": 29,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [
+        {
+          "lng": -16.7,
+          "lat": 4.4
+        },
+        {
+          "lng": -16.7,
+          "lat": 4.4
+        }
+      ],
+      "locationNames": [],
+      "modernCountries": [],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q2035756"
+    },
+    {
+      "id": "Q201684",
+      "wikidataId": "Q201684",
+      "title": "Wall Street crash of 1929",
+      "wikidataDescription": "major American stock market crash",
+      "category": "economy",
+      "start": {
+        "year": 1929,
+        "month": 10,
+        "day": 24,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1929,
+        "month": 10,
+        "day": 29,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": false,
+      "locations": [],
+      "locationNames": ["United States"],
+      "modernCountries": ["United States"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q201684"
+    },
+    {
+      "id": "Q239344",
+      "wikidataId": "Q239344",
+      "title": "Salt March",
+      "wikidataDescription": "Indian independence movement led by Mahatma Gandhi",
+      "category": "social",
+      "start": {
+        "year": 1930,
+        "month": null,
+        "day": null,
+        "precision": "year",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1930,
+        "month": 4,
+        "day": 6,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": false,
+      "locations": [],
+      "locationNames": [],
+      "modernCountries": ["British India"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q239344"
+    },
+    {
+      "id": "Q4567715",
+      "wikidataId": "Q4567715",
+      "title": "1953 British Mount Everest Expedition",
+      "wikidataDescription": "first successful ascent of Mount Everest",
+      "category": "exploration",
+      "start": {
+        "year": 1953,
+        "month": 2,
+        "day": null,
+        "precision": "month",
+        "calendar": "gregorian"
+      },
+      "end": {
+        "year": 1953,
+        "month": 6,
+        "day": null,
+        "precision": "month",
+        "calendar": "gregorian"
+      },
+      "dateDisputed": false,
+      "locations": [],
+      "locationNames": [],
+      "modernCountries": ["United Kingdom"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q4567715"
+    },
+    {
+      "id": "Q182524",
+      "wikidataId": "Q182524",
+      "title": "Vostok 1",
+      "wikidataDescription": "spaceflight of the Vostok programme",
+      "category": "space",
+      "start": {
+        "year": 1961,
+        "month": 4,
+        "day": 12,
+        "precision": "day",
+        "calendar": "gregorian"
+      },
+      "end": null,
+      "dateDisputed": false,
+      "locations": [],
+      "locationNames": [],
+      "modernCountries": ["Soviet Union"],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q182524"
+    }
+  ]
+}

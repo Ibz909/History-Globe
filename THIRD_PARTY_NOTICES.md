@@ -4,7 +4,8 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 
 ## Data and fonts
 - **Natural Earth**: public domain. https://www.naturalearthdata.com/
-- **Noto Sans**: SIL Open Font License 1.1, © 2022 The Noto Project Authors. Served as glyph PBFs.
+- **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as WOFF2 and as map glyph PBFs.
+- **Wikidata**: CC0 1.0 (design fixture facts).
 
 ## Frontend runtime (shipped to browsers)
 - MapLibre GL JS 6.20: BSD-3-Clause
@@ -12,6 +13,7 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - React / React DOM 19.3: MIT
 - React Router 8.5: MIT
 - Tailwind CSS 4.3 (generated CSS): MIT
+- Lucide icons (`lucide`, `lucide-react` 1.83): ISC
 
 ## Backend runtime
 - FastAPI: MIT · Starlette: BSD-3-Clause · Pydantic / pydantic-settings: MIT · Uvicorn: BSD-3-Clause

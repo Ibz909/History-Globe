@@ -1,0 +1,46 @@
+/** Date as stored internally: astronomical year (1 BCE = 0) + optional month/day. */
+export type DatePrecision = 'millennium' | 'century' | 'decade' | 'year' | 'month' | 'day';
+export type CalendarModel = 'gregorian' | 'julian' | 'unknown';
+
+export interface HistoricalDate {
+  year: number;
+  month: number | null;
+  day: number | null;
+  precision: DatePrecision;
+  calendar: CalendarModel;
+}
+
+export type CategoryId =
+  | 'wars'
+  | 'politics'
+  | 'empires'
+  | 'science'
+  | 'inventions'
+  | 'exploration'
+  | 'art'
+  | 'religion'
+  | 'disasters'
+  | 'economy'
+  | 'social'
+  | 'space';
+
+export interface EventLocation {
+  lng: number;
+  lat: number;
+}
+
+/** Subset of the SPEC §6 event model that the Phase 2 fixture carries. */
+export interface HistoricalEvent {
+  id: string;
+  wikidataId: string;
+  title: string;
+  wikidataDescription: string | null;
+  category: CategoryId;
+  start: HistoricalDate;
+  end: HistoricalDate | null;
+  dateDisputed: boolean;
+  locations: EventLocation[];
+  locationNames: string[];
+  modernCountries: string[];
+  sourceUrl: string;
+}

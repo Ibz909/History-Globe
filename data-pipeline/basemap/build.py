@@ -32,6 +32,7 @@ RAW_DIR = ROOT / "data" / "raw" / "natural-earth"
 FONT_DIR = ROOT / "data" / "raw" / "fonts"
 BUILD_DIR = ROOT / "data" / "build" / "basemap"
 REFERENCE_FILE = ROOT / "data" / "reference" / "natural-earth.json"
+FONTS_REFERENCE_FILE = ROOT / "data" / "reference" / "fonts.json"
 OUTPUT = ROOT / "frontend" / "public" / "map-assets" / "basemap.pmtiles"
 
 
@@ -42,7 +43,7 @@ def main() -> int:
 
     with httpx.Client(headers={"User-Agent": USER_AGENT}) as client:
         zips = {d.name: download(d, RAW_DIR, client) for d in DATASETS}
-        download_fonts(FONT_DIR, client)
+        font_records = download_fonts(FONT_DIR, client)
 
     sources = [
         {
@@ -93,6 +94,7 @@ def main() -> int:
         + "\n",
         encoding="utf-8",
     )
+    FONTS_REFERENCE_FILE.write_text(json.dumps(font_records, indent=2) + "\n", encoding="utf-8")
     size_mb = OUTPUT.stat().st_size / 1_000_000
     print(f"wrote {OUTPUT.relative_to(ROOT)} ({size_mb:.1f} MB)")
     return 0

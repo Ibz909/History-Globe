@@ -19,11 +19,19 @@ describe('map URL state', () => {
       projection: 'flat' as const,
       center: [2.3522, 48.8566] as [number, number],
       zoom: 4.25,
-      selected: 'FRA',
+      country: 'FRA',
+      event: null,
     };
     const params = writeMapUrlState(new URLSearchParams('from=-500'), state);
     expect(params.get('from')).toBe('-500');
     expect(parseMapUrlState(params)).toEqual(state);
-    expect(writeMapUrlState(params, { ...state, selected: null }).has('sel')).toBe(false);
+    expect(writeMapUrlState(params, { ...state, country: null }).has('sel')).toBe(false);
+  });
+
+  it('accepts only valid QIDs and shows one selection at a time', () => {
+    expect(parseMapUrlState(new URLSearchParams('event=Q83224')).event).toBe('Q83224');
+    expect(parseMapUrlState(new URLSearchParams('event=Q0')).event).toBeNull();
+    const both = parseMapUrlState(new URLSearchParams('event=Q83224&sel=GBR'));
+    expect([both.event, both.country]).toEqual(['Q83224', null]);
   });
 });

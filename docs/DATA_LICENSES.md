@@ -9,9 +9,15 @@
   zoom by tippecanoe; tiles are capped at z6.
 - **Worldview:** default ("de facto"). See ARCHITECTURE ADR-004.
 
-## Noto Sans (fonts → glyph PBFs)
-- **Licence:** SIL Open Font License 1.1. Copyright 2022 The Noto Project Authors.
-- **Use:** converted to MapLibre SDF glyph PBFs and bundled with the site. The OFL permits modifying
-  the fonts and bundling them with software, provided they are not sold on their own. Noto's
-  copyright notice declares no Reserved Font Name.
-- The OFL text is downloaded alongside the fonts into `data/raw/fonts/OFL.txt`.
+## Source Serif 4 and Source Sans 3 (fonts → web fonts and glyph PBFs)
+- **Licence:** SIL Open Font License 1.1. © 2014–2023 Adobe, with Reserved Font Names
+  "Source" (per each repository's LICENSE.md, downloaded to `data/raw/fonts/`).
+- **Use:** Adobe's WOFF2 files are served **unmodified** under their own names. The map glyph
+  PBFs are a converted (so modified) format. To respect the Reserved Font Name, they are published
+  under neutral names (`hg-sans-regular`, `hg-sans-semibold`, `hg-serif-semibold`,
+  `hg-serif-italic`), never as "Source …".
+- If the web fonts are ever subset (Phase 10 performance), the subsets must also be renamed.
+
+## Wikidata
+- **Licence:** CC0 1.0 for all structured data. https://www.wikidata.org/wiki/Wikidata:Licensing
+- **Use (Phase 2):** facts only, for the labelled design fixture. Each event links to its QID page.

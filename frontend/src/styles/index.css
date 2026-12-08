@@ -1,15 +1,55 @@
 @import 'tailwindcss';
+@import './fonts.css';
+@import './tokens.css';
 
-/* Placeholder tokens for the Phase 1 POC. The real visual identity is Phase 2. */
-@theme {
-  --color-ink: #2b2925;
-  --color-paper: #f7f4ec;
-  --color-ocean: #cddde3;
-  --font-sans: system-ui, sans-serif;
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    text-wrap: balance;
+  }
 }
 
-html,
-body,
-#root {
-  height: 100%;
+/* MapLibre's attribution, restyled to match the tokens (the credit stays on the map). */
+@layer components {
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    color: var(--color-ink-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    padding: 0.125rem 0.5rem;
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* Mobile explorer: keep the map credit above the bottom sheet's peek height (max-h-44). */
+@media (width < 64rem) {
+  .hg-explorer .maplibregl-ctrl-bottom-right {
+    bottom: 11rem;
+  }
 }

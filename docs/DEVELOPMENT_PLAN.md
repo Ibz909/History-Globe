@@ -4,14 +4,30 @@ The phases are defined in `SPEC.md` §Phases. Each phase has its own plan, valid
 stop. Status is tracked in `PROGRESS.md`.
 
 ## Git workflow
-- `main` stays releasable. Each phase gets its own branch (`feat/phase-2-design`, `fix/...`,
-  `docs/...`), merged by PR after approval.
+- **`main` only changes with the owner's explicit permission.** Each phase is built on its own branch
+  (`feat/phase-N-<name>`), and a branch is merged into `main` only after the owner approves both the
+  phase and the merge.
+- Until a phase is merged, the next phase's branch starts from the previous phase branch, so work
+  continues without touching `main`.
+- **GitHub:** each phase branch is pushed to the private repo `Ibz909/History-Globe` and gets a pull
+  request. A phase that builds on an unmerged one is opened as a *stacked* PR, based on the previous
+  phase branch, so its diff shows only that phase. Merging a PR into `main` is the owner's
+  decision; the agent never merges or enables auto-merge without explicit permission.
+- **CI** (`.github/workflows/ci.yml`) runs typecheck, ESLint, Prettier, Vitest and the build
+  (frontend), plus Ruff and Pytest (backend, data-pipeline) on every push and PR. It uses no
+  secrets and deploys nothing. GitHub Actions minutes are free within the private-repo allowance.
+- Small fixes outside a phase use `fix/...` or `docs/...` branches under the same rule.
 - Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `build:`.
 - No pushes, deploys, paid services or licence choices without explicit owner approval. History is
   never rewritten or deleted.
-- Generated assets (PMTiles, glyphs) and downloaded data are gitignored and rebuilt by scripts.
-- Proposed first commit (when approved): `CLAUDE.md` + `docs/` on `main`, then Phase 1 on
-  `feat/phase-1-foundation`.
+- Generated assets (PMTiles, glyphs, web fonts built from downloads) and downloaded data are
+  gitignored and rebuilt by scripts.
+
+| Branch | Based on | Status |
+|---|---|---|
+| `main` | — | `CLAUDE.md` + `docs/` baseline (48f6cbb) |
+| `feat/phase-1-foundation` | `main` | Phase 1 approved 2026-11-28; PR #1; **merge awaiting permission** |
+| `feat/phase-2-design` | `feat/phase-1-foundation` | Phase 2 approved 2026-11-28; PR #2 (stacked on #1); **merge awaiting permission** |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |
