@@ -117,6 +117,23 @@ under every colour-vision deficiency, which is why the icon and label carry the 
   message. On mobile it opens from the search button in the top bar.
 - Keyboard hint ("Arrow keys pan · + and − zoom …") appears while the map canvas has keyboard focus.
 
+## Filters, search and clusters (Phase 6)
+- **Filter panel:**
+  - Text filter (debounced), period presets (toggle chips, `aria-pressed`) and a custom range
+    (year + BCE/CE select).
+  - Category checkboxes with dataset counts, a continent select, and removable active-filter chips.
+  - The count is announced through `role="status"`, with "Reset all".
+  - On mobile the same panel sits in the bottom sheet behind a List | Filters switch.
+- **No matches:** a quiet notice over the map, "No events match these filters", with a reset button.
+- **Global search:** the top nav (desktop) or the top-bar button (mobile), with grouped results.
+  Country rows show "Also: …" when an alternative name matched; event rows show the category icon
+  and date.
+- **Clusters:** ink circle, paper outline and count (`hg-sans-semibold`), sized in 3 steps by count.
+  Hovering says "N events · Click to zoom in".
+- **Event panel:** "Show on map", "Involved: …" (participants), "At the time: …", the other recorded
+  dates when sources differ, and related events with their relation (Part of, Includes, Came
+  after, Followed by).
+
 ## Content rules shown in the UI
 - Prose that hasn't been written is shown as a labelled **Placeholder**, never as invented text.
 - Dates come from Wikidata at their own precision. The Julian calendar is noted for day-precise

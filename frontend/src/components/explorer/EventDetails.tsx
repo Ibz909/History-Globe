@@ -1,16 +1,21 @@
-import { ExternalLink, ImageOff, MapPin, MapPinOff } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Crosshair, ExternalLink, ImageOff, MapPin, MapPinOff } from 'lucide-react';
+import { Button } from '../ui/Button';
 import type { HistoricalEvent } from '../../types/event';
-import { calendarNote, formatEventDate } from '../../utils/eventDates';
+import { calendarNote, formatEventDate, formatHistoricalDate } from '../../utils/eventDates';
 import { CategoryBadge } from '../ui/CategoryBadge';
-import { EmptyState, PlaceholderText } from '../ui/Notices';
+import { PlaceholderText } from '../ui/Notices';
 
-export function EventDetails({
-  event,
-  loading = false,
-}: {
+interface EventDetailsProps {
   event: HistoricalEvent;
   loading?: boolean;
-}) {
+  /** Related events section (rendered by the page, which owns the data). */
+  related?: ReactNode;
+  /** Shown when the event has a point: centres the map on it. */
+  onShowOnMap?: () => void;
+}
+
+export function EventDetails({ event, loading = false, related, onShowOnMap }: EventDetailsProps) {
   const note = calendarNote(event.start);
   const where = [...new Set([...event.locationNames, ...event.modernCountries])];
   return (
@@ -32,7 +37,10 @@ export function EventDetails({
               {note && <span className="text-ink-muted"> · {note}</span>}
               {event.dateDisputed && (
                 <span className="mt-1 block text-ink-muted">
-                  Sources give different dates for this event.
+                  Sources give different dates for this event
+                  {event.dateVariants && event.dateVariants.length > 1
+                    ? `: ${event.dateVariants.map((d) => formatHistoricalDate(d)).join(' · ')}`
+                    : '.'}
                 </span>
               )}
             </dd>
@@ -55,6 +63,12 @@ export function EventDetails({
               )}
             </dd>
           </div>
+          {event.participants && event.participants.length > 0 && (
+            <div className="text-ink-muted">
+              <dt className="inline">Involved: </dt>
+              <dd className="inline">{event.participants.join(' · ')}</dd>
+            </div>
+          )}
           {event.historicalContext && event.historicalContext.length > 0 && (
             <div className="text-ink-muted">
               <dt className="inline">At the time: </dt>
@@ -62,6 +76,11 @@ export function EventDetails({
             </div>
           )}
         </dl>
+        {onShowOnMap && event.locations.length > 0 && (
+          <Button icon={<Crosshair aria-hidden className="size-4" />} onClick={onShowOnMap}>
+            Show on map
+          </Button>
+        )}
       </header>
 
       <figure className="space-y-1.5">
@@ -93,10 +112,12 @@ export function EventDetails({
         <h3 className="text-lg">Why it matters</h3>
         <PlaceholderText what="significance" />
       </section>
-      <section className="space-y-2">
-        <h3 className="text-lg">Related events</h3>
-        <EmptyState>Related events will be linked here.</EmptyState>
-      </section>
+      {related && (
+        <section className="space-y-2">
+          <h3 className="text-lg">Related events</h3>
+          {related}
+        </section>
+      )}
 
       <section className="space-y-2 border-t border-rule pt-4">
         <h3 className="font-sans text-sm font-semibold">Sources</h3>

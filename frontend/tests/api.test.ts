@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NO_FILTERS } from '../src/features/filters/filterUrlState';
 import { ApiError, api } from '../src/services/api';
 
 afterEach(() => {
@@ -28,7 +29,7 @@ describe('api client', () => {
       'fetch',
       vi.fn(() => Promise.resolve(new Response('Bad Gateway', { status: 502 }))),
     );
-    const error = await api.events().catch((e: unknown) => e);
+    const error = await api.events(NO_FILTERS).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 502, code: 'unavailable' });
   });

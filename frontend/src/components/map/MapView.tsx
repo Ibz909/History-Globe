@@ -7,7 +7,12 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { AttributionControl, Map as MapLibreMap, addProtocol } from 'maplibre-gl';
+import {
+  AttributionControl,
+  Map as MapLibreMap,
+  addProtocol,
+  type GeoJSONSource,
+} from 'maplibre-gl';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import './maplibreWorker';
 import { Protocol } from 'pmtiles';
@@ -30,10 +35,14 @@ import {
   type MapColors,
 } from './basemapStyle';
 import {
+  EVENT_CLUSTER_LAYER,
+  EVENT_FOCUS_ZOOM,
   EVENT_MARKER_LAYER,
   EVENT_SELECTED_LAYER,
+  EVENTS_SOURCE,
   addCategoryImages,
   addEventLayers,
+  selectedEventFilter,
   setEventData,
 } from './eventMarkers';
 
@@ -45,6 +54,8 @@ addProtocol('pmtiles', pmtilesProtocol.tile);
 export interface MapHandle {
   fitBounds: (bbox: [number, number, number, number]) => void;
   flyTo: (center: [number, number], zoom?: number) => void;
+  /** Centre an event's point, zoomed in far enough that its cluster opens. */
+  focusEvent: (point: [number, number]) => void;
 }
 
 interface MapViewProps {
@@ -135,6 +146,8 @@ export function MapView(props: MapViewProps) {
     ref,
     () => ({
       fitBounds: (bbox) => {
+        // Measure the container now: a side panel may have just narrowed the map.
+        mapRef.current?.resize();
         mapRef.current?.fitBounds(bbox, {
           padding: 48,
           maxZoom: 6,
@@ -143,6 +156,17 @@ export function MapView(props: MapViewProps) {
       },
       flyTo: (center, zoom) => {
         mapRef.current?.flyTo({ center, zoom, animate: motion(), essential: false });
+      },
+      focusEvent: (point) => {
+        const map = mapRef.current;
+        if (!map) return;
+        map.resize(); // measure the container now (see fitBounds)
+        map.flyTo({
+          center: point,
+          zoom: Math.max(map.getZoom(), EVENT_FOCUS_ZOOM),
+          animate: motion(),
+          essential: false,
+        });
       },
     }),
     [],
@@ -182,10 +206,14 @@ export function MapView(props: MapViewProps) {
 
     map.on('style.load', () => {
       map.setProjection(toMaplibreProjection(latest.current.projection));
+      const css = getComputedStyle(document.documentElement);
       addEventLayers(
         map,
         latest.current.eventPoints,
-        getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim(),
+        {
+          ink: css.getPropertyValue('--color-ink').trim(),
+          paper: css.getPropertyValue('--color-paper').trim(),
+        },
         latest.current.settings.markers,
       );
       addCategoryImages(map)
@@ -248,7 +276,26 @@ export function MapView(props: MapViewProps) {
         ? map.queryRenderedFeatures([point.x, point.y], { layers: [EVENT_MARKER_LAYER] })[0]
         : undefined;
 
+    const clusterAt = (point: { x: number; y: number }) =>
+      map.getLayer(EVENT_CLUSTER_LAYER) &&
+      map.getLayoutProperty(EVENT_CLUSTER_LAYER, 'visibility') !== 'none'
+        ? map.queryRenderedFeatures([point.x, point.y], { layers: [EVENT_CLUSTER_LAYER] })[0]
+        : undefined;
+
     map.on('mousemove', (event) => {
+      const cluster = clusterAt(event.point);
+      if (cluster) {
+        clearHover();
+        map.getCanvas().style.cursor = 'pointer';
+        const count = Number(cluster.properties.point_count);
+        showTooltip({
+          title: `${count} events`,
+          detail: 'Click to zoom in',
+          x: event.point.x,
+          y: event.point.y,
+        });
+        return;
+      }
       const marker = markerAt(event.point);
       if (marker) {
         clearHover();
@@ -287,8 +334,19 @@ export function MapView(props: MapViewProps) {
       showTooltip(null);
     });
 
-    // Click: an event marker wins over the country beneath it.
+    // Click: a cluster zooms in; an event marker wins over the country beneath it.
     map.on('click', (event) => {
+      const cluster = clusterAt(event.point);
+      if (cluster && cluster.geometry.type === 'Point') {
+        const center = cluster.geometry.coordinates as [number, number];
+        void map
+          .getSource<GeoJSONSource>(EVENTS_SOURCE)
+          ?.getClusterExpansionZoom(Number(cluster.properties.cluster_id))
+          .then((zoom) => {
+            map.easeTo({ center, zoom: zoom + 0.25, animate: !prefersReducedMotion() });
+          });
+        return;
+      }
       const eventId = prop(markerAt(event.point), 'id');
       if (eventId) {
         latest.current.onSelectEvent?.(eventId);
@@ -337,11 +395,7 @@ export function MapView(props: MapViewProps) {
   // Selected event ring.
   useEffect(() => {
     if (ready)
-      mapRef.current?.setFilter(EVENT_SELECTED_LAYER, [
-        '==',
-        ['get', 'id'],
-        props.selectedEvent ?? '',
-      ]);
+      mapRef.current?.setFilter(EVENT_SELECTED_LAYER, selectedEventFilter(props.selectedEvent));
   }, [ready, props.selectedEvent]);
 
   // Selected country highlight.

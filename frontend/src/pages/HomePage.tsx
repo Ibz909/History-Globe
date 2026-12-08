@@ -7,6 +7,7 @@ import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { Eyebrow } from '../components/ui/Eyebrow';
 import { useMemo } from 'react';
 import { fromSummary } from '../features/events/adapters';
+import { NO_FILTERS } from '../features/filters/filterUrlState';
 import { useEventPoints, useEvents } from '../services/queries';
 import { eventDateText } from '../utils/eventDates';
 
@@ -20,8 +21,8 @@ const STEPS = [
 ] as const;
 
 export function HomePage() {
-  const { data } = useEvents();
-  const points = useEventPoints();
+  const { data } = useEvents(NO_FILTERS);
+  const points = useEventPoints(NO_FILTERS);
   const featured = useMemo(
     () =>
       FEATURED_IDS.flatMap((id) => {

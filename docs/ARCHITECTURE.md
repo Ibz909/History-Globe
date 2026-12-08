@@ -271,3 +271,41 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
 - The Vite dev and preview servers proxy `/api` to port 8000.
 - The Phase 2 fixture and its script are removed.
 - The timeline keeps its fixed range until Phase 7; events before it are counted as "+N earlier".
+
+## ADR-027 — Filters in the URL (Phase 6)
+- `features/filters/filterUrlState.ts`: `from`/`to` (astronomical, inclusive), `cat`
+  (comma-separated, canonical order), `cont`, `in` (country filter, separate from the selected
+  country `sel`) and `q`.
+- Defaults are omitted and invalid values ignored, never guessed; an impossible range is dropped.
+  Unrelated keys are kept.
+- Filter changes **push** history entries (Back undoes a filter). Camera moves and selection
+  **replace** them.
+- Period presets map half-open periods to inclusive ranges (Medieval → 500–1499), and a range
+  matching a preset is shown as that preset.
+- **Year entry:** a whole year plus BCE/CE, never a signed number. Year 0 and backwards ranges are
+  rejected with an inline message.
+- **Data:** every list, map and count query keys on the filters. `placeholderData: keepPreviousData`
+  keeps the last results on screen while new ones load. Category counts come from the unfiltered
+  dataset.
+
+## ADR-028 — Clustered markers (Phase 6)
+- The GeoJSON source clusters (radius 36 px) up to zoom 4. Clusters are ink circles with white
+  counts, below the labels like markers; clicking one zooms to its expansion zoom.
+- The selection ring ignores clusters. Selecting an event from the list, timeline or search flies
+  to zoom ≥ 5, so its cluster has opened.
+
+## ADR-029 — Global search (Phase 6)
+- One combobox (WAI-ARIA 1.2, grouped listbox) in the top nav on desktop and behind the top-bar
+  button on mobile.
+- **Countries:** the local index, instant, with alternative names. **Events:** `/api/v1/search`,
+  debounced by 200 ms, at least 2 characters.
+- Choosing a country fits its box and selects it; choosing an event selects it and flies there
+  (events without a point open without moving the map). It replaces Phase 3's country-only search.
+
+## ADR-030 — Camera moves after layout changes (Phase 6)
+- Opening the side panel narrows the map. A `flyTo`/`fitBounds` computed before MapLibre noticed
+  the resize landed off-centre: measured 200 px, half the panel width.
+- Fix: moves are queued until after the next render, and the map handle calls `map.resize()`
+  before moving.
+- Verified: after searching for Hastings, its point projects to the exact centre of the visible
+  map.

@@ -57,7 +57,7 @@ export const LAYER_GROUPS = {
   borders: ['disputed-areas', 'boundaries-international', 'boundaries-disputed'],
   labels: ['country-labels', 'marine-labels'],
   cities: ['cities-dot', 'cities-label'],
-  markers: ['event-markers', 'event-selected'],
+  markers: ['event-markers', 'event-selected', 'event-clusters', 'event-cluster-count'],
 } as const satisfies Record<Exclude<keyof MapSettings, 'style'>, readonly string[]>;
 
 export const visibility = (on: boolean) => (on ? 'visible' : 'none');

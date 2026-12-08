@@ -33,5 +33,7 @@ export function fromDetail(e: ApiEventDetail): HistoricalEvent {
     historicalContext: e.historical_context.map((h) => h.label),
     sourceUrl: wikidata?.url ?? `https://www.wikidata.org/wiki/${e.id}`,
     wikipediaUrl: e.sources.find((s) => s.kind === 'wikipedia')?.url,
+    participants: e.participants.map((p) => p.label),
+    dateVariants: e.date_variants,
   };
 }

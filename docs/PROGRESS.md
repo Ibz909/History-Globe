@@ -1,5 +1,50 @@
 # Progress
 
+## Phase 6 — Map + data ✅ approved 2026-11-29
+Branch `feat/phase-6-map-data` (stacked on `feat/phase-5-backend`). PRs #1–#5 are unmerged; nothing
+is merged into `main`.
+
+### Done
+- **Filters, in the URL:**
+  - Period presets and a custom year range (year + BCE/CE; no year 0, no backwards ranges).
+  - Categories (with counts), continent, country ("Filter to this country") and a text filter.
+  - Removable chips, "Reset all", and a live match count announced to screen readers.
+  - Back undoes a filter. Map, list, timeline and country panel all follow the filters, with no
+    flicker while loading.
+- **Clustered markers:** numbered clusters up to zoom 4; clicking one zooms in. Choosing an event
+  elsewhere flies to it.
+- **Global search:** countries (instant, alternative names) and events (API), grouped, fully
+  keyboard-operable, with a clear no-match message. Replaces the Phase 3 country search.
+- **Panels:** the event panel adds "Show on map", participants, conflicting dates and related events.
+  The country panel adds working country filtering, plus loading and filtered-empty states.
+- **States:** loading, no-matches (with reset), data error (from Phase 5), and the related-events
+  loading/empty states.
+- **Fixed:** a fly-to that started before the side panel opened landed off-centre (ADR-030).
+
+### Validation (all run 2026-11-29)
+| Check | Result |
+|---|---|
+| Frontend | Vitest **84/84**: filter URL round-trips incl. BCE, presets, year entry; RTL behaviour tests for the filter panel (toggles, presets, chips, reset, debounced text), year input (BCE, year 0, backwards range), global search (alt-name country, debounced events, keyboard Enter/Escape, no-match), related events. Typecheck and lint pass |
+| Backend / pipeline | unchanged; 43/43 and 30/30 |
+| Browser, desktop | Medieval → 23 matches, 15 points; + Wars → 12 matches, 11 points (**both equal to counts computed independently from the seed**); cluster of 24 → zoom 1.4 → 2.25, split; search "Hastings" + Enter → event opens, map centred exactly on it; globe switch keeps centre, zoom, selection and ring; Egypt → Filter to this country → `in=EGY`, 5 matches, chip |
+| Browser, mobile 375×812 | URL filter applied (18 disasters); sheet List/Filters switch shows the filter panel with chips and count |
+
+### Known issues and limitations
+- **No related pairs in the seed:** none of the 176 events links to another one in the dataset,
+  so the related-events section always shows its empty state for now. The list is covered by
+  component tests.
+- Lists use one API page (≤ 200 events); fine for this seed, but paging is needed before the
+  dataset grows (Phase 8).
+- The timeline still has a fixed range and no playback (Phase 7).
+- Screenshots from the in-app pane often lag behind the page, so results were checked through page
+  state as well as visually.
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Waiting for permission to merge PRs #1–#6 into `main` (in order). The Phase 7 plan has been
+presented.
+
+
 ## Phase 5 — Backend ✅ approved 2026-11-29
 Branch `feat/phase-5-backend` (stacked on `feat/phase-4-data-pipeline`). PRs #1–#4 are unmerged;
 nothing is merged into `main`.
@@ -48,8 +93,7 @@ nothing is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Waiting for permission to merge PRs #1–#5 into `main` (in order). The Phase 6 plan has been
-presented.
+Phase 6 (see above).
 
 
 ## Phase 4 — Data pipeline ✅ approved 2026-11-28
