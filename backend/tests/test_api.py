@@ -50,6 +50,28 @@ def test_get_responses_are_cacheable(client: TestClient) -> None:
     assert sum(c["event_count"] for c in r.json()) == len(SEED)
 
 
+def test_unchanged_responses_revalidate_with_etag(client: TestClient) -> None:
+    first = client.get("/api/v1/categories")
+    etag = first.headers["etag"]
+    assert etag.startswith('W/"')
+    again = client.get("/api/v1/categories", headers={"If-None-Match": etag})
+    assert again.status_code == 304
+    assert again.content == b""
+    assert again.headers["etag"] == etag
+    assert again.headers["cache-control"] == "public, max-age=300"
+    other = client.get("/api/v1/categories", headers={"If-None-Match": 'W/"stale"'})
+    assert other.status_code == 200
+    assert other.json() == first.json()
+
+
+def test_large_responses_are_compressed(client: TestClient) -> None:
+    r = client.get("/api/v1/events", params={"limit": 200}, headers={"Accept-Encoding": "gzip"})
+    assert r.headers["content-encoding"] == "gzip"
+    assert "Accept-Encoding" in r.headers["vary"]
+    small = client.get("/api/v1/health", headers={"Accept-Encoding": "gzip"})
+    assert "content-encoding" not in small.headers
+
+
 # --- the overlap rule ------------------------------------------------------------------------
 
 

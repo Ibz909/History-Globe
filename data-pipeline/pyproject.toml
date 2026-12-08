@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "History Globe data pipeline: basemap build and (later) Wikidata import"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "fonttools[woff]>=4.60,<5",
     "httpx>=0.29,<0.30",
     "pydantic>=2.14,<3",
     "pyshp>=3",

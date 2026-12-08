@@ -117,8 +117,10 @@ def main() -> int:
         "--no-tile-size-limit",
         "--detect-shared-borders",
         "--simplification=4",
-        # Low zooms carry every era at once; coarser geometry there keeps tiles near 1 MB.
-        "--low-detail=10",
+        # Low zooms carry every era at once, so their tiles are the heaviest: 512-unit detail there
+        # cut the largest world tile from about 1.1 MB to 0.7 MB (with ancient places from zoom
+        # 3) and looked the same on screen (Phase 10b).
+        "--low-detail=9",
         "--name=History Globe historical geography",
         "--attribution=Cliopatria (Seshat, CC BY 4.0); Pleiades (CC BY 3.0)",
         "--quiet",

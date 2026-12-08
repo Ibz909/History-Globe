@@ -48,8 +48,9 @@ export function SourcesPage() {
         <h2>Fonts and software</h2>
         <ul>
           <li>
-            Source Serif 4 and Source Sans 3 by Adobe, SIL Open Font License 1.1. Map labels use
-            converted copies under neutral names, as the licence requires.
+            Source Serif 4 and Source Sans 3 by Adobe, SIL Open Font License 1.1. The site and map
+            labels use trimmed or converted copies under neutral names (HG Serif, HG Sans), as the
+            licence requires.
           </li>
           <li>
             MapLibre GL JS and PMTiles (BSD-3-Clause); React, React Router, TanStack Query, Zustand

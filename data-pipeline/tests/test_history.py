@@ -88,6 +88,7 @@ def test_pleiades_place_feature():
     assert f is not None
     assert f["properties"] == {"name": "Roma", "from": -749, "to": 640, "pid": "423025", "n": 2}
     assert f["geometry"]["coordinates"] == [12.49, 41.89]
+    assert f["tippecanoe"] == {"minzoom": 3}  # not in world-scale tiles (shown from zoom 3.5)
     assert pleiades.place_feature({**place, "location_precision": "rough"}, [(1, 2)]) is None
     assert pleiades.place_feature(place, []) is None
 

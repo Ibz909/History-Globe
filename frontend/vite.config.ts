@@ -40,6 +40,9 @@ export default defineConfig({
     proxy: { '/api': 'http://127.0.0.1:8000' },
   },
   preview: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  // MapLibre alone is about 1 MB minified (300 kB gzipped) and can't be split; it loads only with
+  // a map. Every other chunk is far below this (ADR-018, Phase 10b measurements).
+  build: { chunkSizeWarningLimit: 1150 },
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],

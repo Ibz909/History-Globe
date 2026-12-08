@@ -4,7 +4,7 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 
 ## Data and fonts
 - **Natural Earth**: public domain. https://www.naturalearthdata.com/
-- **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as WOFF2 and as map glyph PBFs.
+- **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as renamed, trimmed WOFF2 subsets (HG Serif, HG Sans) and as map glyph PBFs under neutral names; see `docs/DATA_LICENSES.md`.
 - **Wikidata**: CC0 1.0 (seed dataset facts).
 - **Cliopatria** v0.2.2 (Seshat Global History Databank): CC BY 4.0. Historical borders, modified (see `docs/DATA_LICENSES.md`). https://github.com/Seshat-Global-History-Databank/cliopatria
 - **Pleiades** (ISAW, NYU), `pleiades.datasets` v4.1: CC BY 3.0. Ancient place names, modified (see `docs/DATA_LICENSES.md`). https://pleiades.stoa.org/
@@ -34,5 +34,6 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - fontnik 0.7.7: BSD-3-Clause
 - pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause · shapely 2.2: BSD-3-Clause · Pydantic 2.14: MIT
 - Playwright 1.65 (`@playwright/test`, and the Chromium it downloads for tests): Apache-2.0
+- fontTools 4.69 (MIT), with Brotli (MIT) and Zopfli (Apache-2.0) for WOFF2: build-time only, to make the web font subsets
 - axe-core / `@axe-core/playwright` 4.14: MPL-2.0. Test-only (accessibility checks); never shipped to visitors, not modified (owner approved 2026-12-03)
 - Vite, TypeScript, ESLint, Prettier, Vitest, Ruff, Pytest: see each package's licence

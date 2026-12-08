@@ -7,8 +7,8 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:justify-between">
         <p className="max-w-xl">
           Map data: Natural Earth (public domain). Event facts: Wikidata (CC0). Images: Wikimedia
-          Commons, credited where shown. Fonts: Source Serif 4 and Source Sans 3 (SIL OFL 1.1).
-          Borders shown are modern borders.
+          Commons, credited where shown. Fonts: HG Serif and HG Sans, based on Source Serif 4 and
+          Source Sans 3 (SIL OFL 1.1). Borders shown are modern borders.
         </p>
         <nav aria-label="About this site">
           <ul className="flex flex-wrap gap-x-5 gap-y-2">

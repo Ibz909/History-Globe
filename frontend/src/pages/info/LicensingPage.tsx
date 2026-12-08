@@ -62,7 +62,10 @@ export function LicensingPage() {
         <h2>Fonts</h2>
         <p>
           Source Serif 4 and Source Sans 3 are © Adobe, under the{' '}
-          <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>.
+          <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. This site serves
+          trimmed copies renamed HG Serif and HG Sans, as the licence requires for modified fonts,
+          under the same licence (<a href="/fonts/web/LICENSE-source-serif.md">serif licence</a>,{' '}
+          <a href="/fonts/web/LICENSE-source-sans.md">sans licence</a>).
         </p>
         <h2>This project</h2>
         <p>

@@ -54,8 +54,8 @@
   --color-cat-space: #3b3f78;
 
   /* Type */
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'HG Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'HG Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;

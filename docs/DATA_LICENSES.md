@@ -12,11 +12,17 @@
 ## Source Serif 4 and Source Sans 3 (fonts → web fonts and glyph PBFs)
 - **Licence:** SIL Open Font License 1.1. © 2014–2023 Adobe, with Reserved Font Names
   "Source" (per each repository's LICENSE.md, downloaded to `data/raw/fonts/`).
-- **Use:** Adobe's WOFF2 files are served **unmodified** under their own names. The map glyph
-  PBFs are a converted (so modified) format. To respect the Reserved Font Name, they are published
-  under neutral names (`hg-sans-regular`, `hg-sans-semibold`, `hg-serif-semibold`,
-  `hg-serif-italic`), never as "Source …".
-- If the web fonts are ever subset (Phase 10 performance), the subsets must also be renamed.
+- **Use:** both are modified, so neither is published under the Reserved Font Name:
+  - **Web fonts** (since Phase 10b): Adobe's variable WOFF2 files, trimmed to weights 400–700 and
+    split into a core-Latin file and a file with the remaining characters
+    (`data-pipeline/basemap/webfonts.py`). They are renamed **HG Serif** and **HG Sans** in every
+    font name record except Adobe's copyright, trademark, designer and licence records, which are
+    kept word for word. Each repository's LICENSE.md is served next to them
+    (`/fonts/web/LICENSE-source-*.md`) and linked from the Licensing page.
+  - **Map glyph PBFs:** a converted format, published under neutral names (`hg-sans-regular`,
+    `hg-sans-semibold`, `hg-serif-semibold`, `hg-serif-italic`).
+- Credits on the site say the fonts are based on Source Serif 4 and Source Sans 3 by Adobe; that
+  acknowledges the original and is not used as the fonts' name.
 
 ## Wikidata
 - **Licence:** CC0 1.0 for all structured data. https://www.wikidata.org/wiki/Wikidata:Licensing

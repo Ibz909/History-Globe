@@ -50,8 +50,9 @@ export function AboutPage() {
         <h2>Built with</h2>
         <p>
           React, TypeScript and MapLibre GL JS in the browser; Python, FastAPI and PostgreSQL with
-          PostGIS on the server. Fonts are Source Serif 4 and Source Sans 3. Third-party software
-          and its licences are listed in the project’s <code>THIRD_PARTY_NOTICES.md</code>.
+          PostGIS on the server. Fonts are HG Serif and HG Sans, based on Adobe’s Source Serif 4 and
+          Source Sans 3. Third-party software and its licences are listed in the project’s{' '}
+          <code>THIRD_PARTY_NOTICES.md</code>.
         </p>
       </Prose>
     </PageShell>
