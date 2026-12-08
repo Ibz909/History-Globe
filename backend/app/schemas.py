@@ -42,6 +42,24 @@ class SourceOut(BaseModel):
     retrieved: dt.datetime | None
 
 
+class ImageOut(BaseModel):
+    """An image plus everything needed to credit it; shown with creator, licence and source."""
+
+    file: str
+    page_url: str
+    thumb_url: str
+    width: int
+    height: int
+    creator: str
+    credit: str
+    licence: str
+    licence_url: str | None
+    public_domain: bool
+    share_alike: bool
+    restrictions: str
+    description: str
+
+
 class EventSummary(BaseModel):
     id: str
     title: str
@@ -79,6 +97,7 @@ class EventDetail(EventSummary):
     historical_context: list[Linked]
     participants: list[Linked]
     sources: list[SourceOut]
+    images: list[ImageOut]
     licence: str
     retrieved: dt.datetime
 

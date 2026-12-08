@@ -61,4 +61,20 @@ export interface HistoricalEvent {
   participants?: string[];
   /** Other dates on record when sources disagree (dateDisputed). */
   dateVariants?: HistoricalDate[];
+  /** Licensed Wikimedia Commons image with its credit (Phase 8a). */
+  image?: EventImage | null;
+}
+
+export interface EventImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  creator: string;
+  licence: string;
+  licenceUrl: string | null;
+  sourceUrl: string;
+  publicDomain: boolean;
+  shareAlike: boolean;
+  restrictions: string;
 }

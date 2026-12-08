@@ -34,6 +34,22 @@ export interface ApiEventSummary {
   status: string;
 }
 
+export interface ApiImage {
+  file: string;
+  page_url: string;
+  thumb_url: string;
+  width: number;
+  height: number;
+  creator: string;
+  credit: string;
+  licence: string;
+  licence_url: string | null;
+  public_domain: boolean;
+  share_alike: boolean;
+  restrictions: string;
+  description: string;
+}
+
 export interface ApiEventDetail extends ApiEventSummary {
   wikidata_id: string;
   alt_names: string[];
@@ -48,6 +64,7 @@ export interface ApiEventDetail extends ApiEventSummary {
   historical_context: ApiLinked[];
   participants: ApiLinked[];
   sources: { kind: string; url: string; licence: string; use: string; retrieved: string | null }[];
+  images: ApiImage[];
   licence: string;
   retrieved: string;
 }

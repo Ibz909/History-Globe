@@ -27,7 +27,16 @@ from sqlalchemy.orm import Session
 
 from app.config import ROOT
 from app.database import SessionLocal
-from app.models import Category, Country, Event, EventCountry, EventLocation, ImportRun, Source
+from app.models import (
+    Category,
+    Country,
+    Event,
+    EventCountry,
+    EventImage,
+    EventLocation,
+    ImportRun,
+    Source,
+)
 
 SEED = ROOT / "data" / "seed" / "events.json"
 COUNTRIES = ROOT / "frontend" / "src" / "data" / "countries.json"
@@ -78,6 +87,25 @@ class SeedSource(Strict):
     retrieved: str | None = None
 
 
+class SeedImage(Strict):
+    file: str
+    page_url: str
+    thumb_url: str
+    width: int
+    height: int
+    creator: str
+    credit: str
+    licence: str
+    licence_code: str
+    licence_url: str | None
+    public_domain: bool
+    share_alike: bool
+    attribution_required: bool
+    restrictions: str
+    description: str
+    retrieved: str
+
+
 class SeedEvent(Strict):
     id: str
     wikidata_id: str
@@ -105,6 +133,7 @@ class SeedEvent(Strict):
     participants: list[SeedLinked]
     related: list[SeedRelated]
     content_notice: bool
+    images: list[SeedImage] = []
     sources: list[SeedSource]
     licence: str
     status: Literal["imported", "pending_review", "disputed"]
@@ -243,6 +272,10 @@ def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -
         event.locations = [
             EventLocation(position=i, geom=_point(loc.lng, loc.lat))
             for i, loc in enumerate(s.locations)
+        ]
+        event.images = [
+            EventImage(position=i, **{**img.model_dump(), "retrieved": _ts(img.retrieved)})
+            for i, img in enumerate(s.images)
         ]
         event.sources = [
             Source(

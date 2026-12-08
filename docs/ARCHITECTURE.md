@@ -350,3 +350,34 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   without auto-advance.
 - **Mobile:** the compact timeline has step/play/step and the readout; mode and speed are in the
   expanded bottom sheet.
+
+## ADR-034 — Bigger seed with linked groups (Phase 8a)
+- **Manifest:** grown to 479 candidates and **433 events**. The new names come in linked groups (wars
+  with their battles, crusades, the Space Race, revolutions, independence movements), with the
+  parent events included, so Wikidata's part-of / has-part / follows / followed-by links connect
+  inside the dataset. **74 events** now have related events.
+- **Resolver fixes:**
+  - Search hits whose descriptions mark them as media (video game, film, painting, album,
+    article, coin, episode…) are never picked. This happened for Antietam, the Battle of Britain,
+    Pearl Harbor and the Space Race.
+  - Wikidata's `cirrussearch-too-busy-error` and `ratelimited` are retried with backoff, like
+    `maxlag`.
+- 45 candidates are skipped with a reason in the file: no date on Wikidata, no event item, a
+  duplicate, or rebalancing.
+
+## ADR-035 — Images from Wikimedia Commons (Phase 8a)
+- **Source:** each event's Wikidata P18 file, with its licence read from that file's own Commons
+  metadata.
+- **Policy** (`pipeline/commons.py`): PD/CC0, CC BY and CC BY-SA are accepted; CC licences also
+  need a named creator and a licence URL; everything else is rejected with a reason in the report.
+  Commons HTML metadata becomes plain text.
+- **Thumbnails:** Wikimedia's own, linked rather than copied (owner decision). Two hosts are accepted
+  (`upload.wikimedia.org`, and the newer `thumb.wikimedia.org`, which the first build wrongly
+  rejected), and `utm_*` tracking parameters are stripped.
+- **Storage:** `event_images` (migration `0002`) holds the full credit record. Database checks
+  require a licence URL unless public domain, and a Wikimedia host.
+- **UI:** `ImageFigure` shows the image with lazy loading and fixed dimensions, plus creator ·
+  licence (linked) · Wikimedia Commons (linked), a share-alike notice for BY-SA, and any
+  restrictions.
+- **Result:** 377 of 384 linked images kept (72 CC BY-SA). The 6 rejected are 2 CC files with no
+  named creator, "No restrictions", GFDL, "Copyrighted free use" and GODL-India.

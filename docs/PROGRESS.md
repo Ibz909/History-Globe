@@ -1,5 +1,50 @@
 # Progress
 
+## Phase 8a — Richer data (dataset + images) ✅ approved — 2026-11-29
+Branch `feat/phase-8a-data` (stacked on `feat/phase-7-timeline`). PRs #1–#7 are unmerged; nothing is
+merged into `main`.
+
+### Done
+- **Dataset: 433 events** (was 176), from 479 curated candidates (45 skipped with reasons, 1
+  rejected: Olduvai Gorge has no date). Linked groups mean **74 events now have related events**
+  inside the dataset (e.g. Second Punic War → Cannae, Zama, Third Punic War).
+- **Coverage:** Europe **25%**. Every continent, period and category is present, and Antarctica
+  appears for the first time (the British Antarctic Expedition, 1907–09).
+- **Images:** 377 licensed Commons images (72 CC BY-SA), each with creator, licence and URL, source
+  page, restrictions and retrieval time. 6 rejected by the policy, with reasons in the report.
+- **Backend:** `event_images` table (migration `0002`, with licence and host checks). Imported;
+  served in event detail.
+- **Frontend:** the event panel shows the image with its full credit line and share-alike notice; a
+  clear message when there's no licensed image.
+- **Pipeline robustness:** media search hits are never picked, and Wikidata "busy" errors are
+  retried.
+
+### Validation (all run 2026-11-29)
+| Check | Result |
+|---|---|
+| Pipeline Pytest | **38/38** (licence policy: PD/CC0/BY/BY-SA kept; NC, GFDL, no creator, no URL, foreign host rejected; new thumb host; tracking stripped; HTML to text; client busy-retry) |
+| Backend Pytest | **45/45** against PostGIS, incl. image credit fields in the API and the database refusing non-Wikimedia or unlicensed images. Migration 0002 down/up |
+| Frontend | Vitest **108/108** (incl. image credit and share-alike rendering, adapter mapping) |
+| Browser | Battle of Lake Trasimene: Wikimedia image loads, captioned "Tom Bennett · CC BY-SA 3.0 · Wikimedia Commons" plus the share-alike note; "Part of: Second Punic War" opens that event, which lists Cannae, Zama and the Third Punic War; 433 events; console clean |
+
+### Known issues and limitations
+- **Wars now make up 35% of events** (151 of 433), up from 27%, because the linked groups lean on
+  wars. Category balance could be restored in a later data pass.
+- **191 events (44%) have no coordinates** on Wikidata, so they're unmapped (mostly wars, campaigns
+  and movements). 59 have no derivable continent.
+- **The Americas before 1500 remain thin:** the candidates I tried don't exist on Wikidata as dated
+  event items. Prehistory now has 4 events.
+- **Image credits are shown as Commons gives them.** Some creator fields are long or mix several
+  people.
+- **Hotlinked images contact Wikimedia** from the visitor's browser. The Privacy page (Phase 8b)
+  must say so.
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Approved by the owner 2026-11-29. Next: plan Phase 8b (event and country pages, collections and journeys, supporting
+pages). PRs #1–#8 are waiting for merge permission.
+
+
 ## Phase 7 — Timeline + playback (MVP) ✅ approved 2026-11-29 — **MVP complete**
 Branch `feat/phase-7-timeline` (stacked on `feat/phase-6-map-data`). PRs #1–#6 are unmerged; nothing
 is merged into `main`.
@@ -39,8 +84,7 @@ is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Waiting for permission to merge PRs #1–#7 into `main` (in order). The Phase 8 plan has been
-presented.
+Phase 8a (see above).
 
 
 ## Phase 6 — Map + data ✅ approved 2026-11-29

@@ -128,6 +128,9 @@ class Event(Base):
     )
     countries: Mapped[list[Country]] = relationship(secondary="event_countries")
     sources: Mapped[list[Source]] = relationship(cascade="all, delete-orphan")
+    images: Mapped[list[EventImage]] = relationship(
+        cascade="all, delete-orphan", order_by="EventImage.position"
+    )
 
     __table_args__ = (
         CheckConstraint(STATUS_CHECK, name="ck_events_status"),
@@ -183,6 +186,47 @@ class Source(Base):
     use: Mapped[str] = mapped_column(String(32))
     retrieved: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (Index("ix_sources_event", "event_id"),)
+
+
+class EventImage(Base):
+    """Wikimedia Commons image with everything needed to credit it (SPEC §8).
+
+    Only images whose licence passed the pipeline's policy are imported; the app links Wikimedia's
+    own thumbnail (`thumb_url`) and always shows creator + licence + source.
+    """
+
+    __tablename__ = "event_images"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(SmallInteger)
+    file: Mapped[str] = mapped_column(Text)
+    page_url: Mapped[str] = mapped_column(Text)
+    thumb_url: Mapped[str] = mapped_column(Text)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    creator: Mapped[str] = mapped_column(Text)
+    credit: Mapped[str] = mapped_column(Text)
+    licence: Mapped[str] = mapped_column(Text)
+    licence_code: Mapped[str] = mapped_column(String(64))
+    licence_url: Mapped[str | None] = mapped_column(Text)
+    public_domain: Mapped[bool] = mapped_column(Boolean)
+    share_alike: Mapped[bool] = mapped_column(Boolean)
+    attribution_required: Mapped[bool] = mapped_column(Boolean)
+    restrictions: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text)
+    retrieved: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        Index("ix_event_images_event", "event_id"),
+        CheckConstraint(
+            "public_domain OR licence_url IS NOT NULL", name="ck_event_images_licence_url"
+        ),
+        CheckConstraint(
+            "thumb_url LIKE 'https://upload.wikimedia.org/%' "
+            "OR thumb_url LIKE 'https://thumb.wikimedia.org/%'",
+            name="ck_event_images_wikimedia",
+        ),
+    )
 
 
 class ImportRun(Base):

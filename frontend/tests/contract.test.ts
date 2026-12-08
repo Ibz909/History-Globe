@@ -64,6 +64,24 @@ const detail: ApiEventDetail = {
       retrieved: null,
     },
   ],
+  images: [
+    {
+      file: 'File:Example.jpg',
+      page_url: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      thumb_url:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/960px-Example.jpg',
+      width: 960,
+      height: 640,
+      creator: 'Ann Example',
+      credit: '',
+      licence: 'CC BY-SA 4.0',
+      licence_url: 'https://creativecommons.org/licenses/by-sa/4.0',
+      public_domain: false,
+      share_alike: true,
+      restrictions: '',
+      description: 'A painting of the battle',
+    },
+  ],
   licence: 'CC0-1.0',
   retrieved: '2026-11-28T00:00:00+00:00',
 };
@@ -83,5 +101,11 @@ describe('API adapters', () => {
     expect(e.sourceUrl).toBe('https://www.wikidata.org/wiki/Q31900');
     expect(e.wikipediaUrl).toBe('https://en.wikipedia.org/wiki/Battle_of_Marathon');
     expect(e.start.year).toBe(-489);
+    expect(e.image).toMatchObject({
+      creator: 'Ann Example',
+      licence: 'CC BY-SA 4.0',
+      shareAlike: true,
+      alt: 'A painting of the battle',
+    });
   });
 });

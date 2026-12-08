@@ -18,6 +18,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from pipeline.commons import ImageRecord, classify
 from pipeline.geography import Geography, split_countries
 from pipeline.paths import MANIFEST, NATURAL_EARTH_RAW, RAW_WIKIDATA, REFERENCE, SEED
 from pipeline.report import write_report
@@ -79,6 +80,15 @@ def pick_dates(entity: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def image_file(entity: dict[str, Any]) -> str | None:
+    """The event's Wikidata image (P18): a Commons file name, preferred rank first."""
+    for c in statements(entity, "P18"):
+        snak = c["mainsnak"]
+        if snak.get("snaktype") == "value" and snak["datavalue"].get("type") == "string":
+            return str(snak["datavalue"]["value"])
+    return None
+
+
 def coordinates(entity: dict[str, Any]) -> list[dict[str, float]]:
     points = []
     for c in statements(entity, "P625"):
@@ -132,6 +142,7 @@ def build_record(
     class_map: dict[str, str],
     period_table: list[dict[str, Any]],
     places: dict[str, dict[str, Any]],
+    image: ImageRecord | None = None,
 ) -> dict[str, Any]:
     qid = entry["qid"]
     dates = pick_dates(entity)
@@ -228,6 +239,7 @@ def build_record(
         ],
         "related": related,
         "content_notice": bool(entry.get("notice", False)),
+        "images": [image.to_dict()] if image else [],
         "sources": sources,
         "licence": "CC0-1.0",
         "status": "imported",
@@ -258,7 +270,19 @@ def main(argv: list[str]) -> int:
             {v["id"] for entity in fetched.entities.values() for v in item_values(entity, "P276")}
         )
         places = client.entities(place_ids, props="claims").entities
+        # Images: Commons metadata for each event's P18 file, then the licence policy.
+        files = {qid: f for qid, e in fetched.entities.items() if (f := image_file(e)) is not None}
+        infos, info_retrieved = client.commons_imageinfo(sorted(set(files.values())))
         requests = client.requests
+    images: dict[str, ImageRecord] = {}
+    image_rejections: list[dict[str, str]] = []
+    for qid, file in files.items():
+        info = infos.get(file)
+        verdict = classify(info, f"File:{file}", info_retrieved[file]) if info else "file not found"
+        if isinstance(verdict, ImageRecord):
+            images[qid] = verdict
+        else:
+            image_rejections.append({"qid": qid, "file": file, "reason": verdict})
 
     records: list[dict[str, Any]] = []
     rejected: list[dict[str, str]] = []
@@ -278,7 +302,15 @@ def main(argv: list[str]) -> int:
             continue
         try:
             raw = build_record(
-                entry, entity, fetched.retrieved[qid], labels, geo, class_map, period_table, places
+                entry,
+                entity,
+                fetched.retrieved[qid],
+                labels,
+                geo,
+                class_map,
+                period_table,
+                places,
+                images.get(qid),
             )
             event = Event.model_validate(raw)
         except (ValueError, ValidationError) as exc:
@@ -302,7 +334,8 @@ def main(argv: list[str]) -> int:
             {
                 "generated": generated,
                 "notice": "Facts from Wikidata (CC0). Categories are editorial. No prose. "
-                "Status 'imported': nothing here is owner-verified.",
+                "Images: Wikimedia Commons, each with its own licence and attribution (see "
+                "images[].licence). Status 'imported': nothing here is owner-verified.",
                 "licence": "CC0-1.0",
                 "events": records,
             },
@@ -312,7 +345,16 @@ def main(argv: list[str]) -> int:
         + "\n",
         encoding="utf-8",
     )
-    write_report(SEED / "report.md", records, rejected, duplicates, fetched.redirects, generated)
+    write_report(
+        SEED / "report.md",
+        records,
+        rejected,
+        duplicates,
+        fetched.redirects,
+        generated,
+        image_rejections,
+        len(files),
+    )
 
     print(f"{len(records)} events written, {len(rejected)} rejected, {len(duplicates)} duplicates")
     print(f"Wikidata requests this run: {requests}")

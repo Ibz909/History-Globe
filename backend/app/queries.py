@@ -13,7 +13,16 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import Country, Event, EventCountry, EventLocation
-from app.schemas import CountryRef, DateOut, EventDetail, EventSummary, Linked, Point, SourceOut
+from app.schemas import (
+    CountryRef,
+    DateOut,
+    EventDetail,
+    EventSummary,
+    ImageOut,
+    Linked,
+    Point,
+    SourceOut,
+)
 
 MAX_LIMIT = 200
 MAX_GEOJSON = 5000
@@ -222,6 +231,24 @@ def detail(session: Session, e: Event) -> EventDetail:
         sources=[
             SourceOut(kind=s.kind, url=s.url, licence=s.licence, use=s.use, retrieved=s.retrieved)
             for s in e.sources
+        ],
+        images=[
+            ImageOut(
+                file=i.file,
+                page_url=i.page_url,
+                thumb_url=i.thumb_url,
+                width=i.width,
+                height=i.height,
+                creator=i.creator,
+                credit=i.credit,
+                licence=i.licence,
+                licence_url=i.licence_url,
+                public_domain=i.public_domain,
+                share_alike=i.share_alike,
+                restrictions=i.restrictions,
+                description=i.description,
+            )
+            for i in e.images
         ],
         licence=e.licence,
         retrieved=e.retrieved,
