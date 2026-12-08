@@ -309,3 +309,44 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   before moving.
 - Verified: after searching for Hastings, its point projects to the exact centre of the visible
   map.
+
+## ADR-031 — Timeline scale (Phase 7)
+- **Scale:** linear and zoomable (`features/timeline/scale.ts`, no D3). The visible span is page-level
+  UI state, opening on 3000 BCE – 2030 CE, or on the chosen range.
+- **Navigation:** wheel zooms around the cursor; Shift + wheel or trackpad sideways pans; the buttons
+  are −, +, fit the selected range, and show all of time; keys are ←/→ pan, +/− zoom and Home for all
+  of time. "+N earlier" and "+N later" jump the view to events outside it.
+- **Ticks:** "nice" steps (1, 2 or 5 × 10^k years) placed on round *historical* years on both sides of
+  the era boundary (500 BCE = −499, 500 CE = 500), plus "1 CE" when there is room. A test sweeps 8
+  spans × 8 centres and finds no year-0 label.
+- **Events:** multi-year events are bars from start to end in their own lane; single dates are dots.
+  Each mark is a button named with its title, date and category.
+
+## ADR-032 — Choosing a time range on the timeline (Phase 7)
+- Dragging across the track chooses a range. Two handles (WAI-ARIA sliders, `aria-valuetext` like
+  "500 BCE") adjust it by pointer or keyboard (arrows, PageUp/Down, Home/End).
+- It writes the same URL `from`/`to` as the filter panel, so the two always agree. Ends at the
+  timeline's limits are stored as open.
+- Keyboard changes commit after 600 ms or on blur, so holding a key adds one history entry, not one
+  per press.
+
+## ADR-033 — Playback (Phase 7)
+- **Logic:** pure functions in `features/timeline/playback.ts`; temporary state in a Zustand store
+  (the playhead is not in the URL, by owner decision).
+- **Range:** the chosen `from`/`to`, or, if none, the visible span ("play what you see"). The range is
+  fixed when playback starts, so zooming doesn't change the steps.
+- **Steps:** about 30 per range, on round years. CE steps sit on multiples (1900, 1905…), BCE steps on
+  round historical years. The BCE side ends "200 BCE – 1 BCE", followed by "1 CE – 199 CE" and then
+  "200 CE …". Tests prove every year of a range is covered exactly once and that no step starts at
+  year 0.
+- **Modes:** *During period* (overlap rule against the step) and *Cumulative* (started by the end of
+  the step). A test compares the client-side rule with the API's overlap rule on the real seed.
+- **No request floods:** map points, the list and the counts are filtered client-side from the data
+  already loaded for the current filters. Any filter change stops playback.
+- **Accessibility:** buttons with names, a speed select (½×–4×), a mode radiogroup and a large
+  readout. The step is announced politely only when paused or stepped, never on every automatic step.
+- **Reduced motion:** playback never moves the camera, map flights are instant, and CSS durations are
+  0. Play remains available because it is user-started and pausable; stepping offers the same content
+  without auto-advance.
+- **Mobile:** the compact timeline has step/play/step and the readout; mode and speed are in the
+  expanded bottom sheet.

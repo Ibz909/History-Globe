@@ -2,6 +2,7 @@ import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
+import { PlaybackControls } from '../components/explorer/PlaybackControls';
 import { CountryDetails } from '../components/explorer/CountryDetails';
 import { EventDetails } from '../components/explorer/EventDetails';
 import { EventList } from '../components/explorer/EventList';
@@ -37,6 +38,19 @@ import {
   useRelated,
 } from '../services/queries';
 import { selectMapSettings, useMapSettings } from '../store/mapSettings';
+import { usePlayback } from '../store/playback';
+import {
+  BASE_INTERVAL_MS,
+  activePoints,
+  firstYear,
+  isActive,
+  nextYear,
+  previousYear,
+  stepWindow,
+  type YearRange,
+} from '../features/timeline/playback';
+import type { HistoricalEvent } from '../types/event';
+import { DEFAULT_VIEW, viewAround, type TimeView } from '../features/timeline/scale';
 import type { ApiEventSummary } from '../types/api';
 import type { CategoryId } from '../types/event';
 import { eventDateText } from '../utils/eventDates';
@@ -214,6 +228,134 @@ export function ExplorerPage() {
     () => countryEventsQuery.data?.items.map(fromSummary) ?? [],
     [countryEventsQuery.data],
   );
+  // --- timeline + playback ---------------------------------------------------------------------
+  const allEvents = allEventsQuery.data?.items;
+  const bounds = useMemo(() => {
+    const starts = (allEvents ?? []).map((e) => e.start.year);
+    const earliest = starts.length ? Math.min(...starts) : -3000;
+    return { min: Math.min(-3000, earliest - Math.max(50, Math.abs(earliest) * 0.02)), max: 2030 };
+  }, [allEvents]);
+  // The timeline's visible span (UI state): it opens on 3000 BCE – today, or on the chosen range.
+  const [timelineView, setTimelineView] = useState<TimeView>(() =>
+    filters.from !== null || filters.to !== null
+      ? viewAround(filters.from ?? -80000, filters.to ?? 2030, { min: -80000, max: 2030 })
+      : DEFAULT_VIEW,
+  );
+  const updateTimelineView = useCallback((update: (v: TimeView) => TimeView) => {
+    setTimelineView(update);
+  }, []);
+  // Playback runs over the chosen time range; without one it plays what the timeline shows.
+  const derivedRange = useMemo<YearRange | null>(() => {
+    if (events.length === 0) return null;
+    const from = filters.from ?? Math.round(timelineView.start);
+    const to = filters.to ?? Math.min(2030, Math.round(timelineView.end));
+    return { from, to: Math.max(from, to) };
+  }, [events.length, filters.from, filters.to, timelineView]);
+  const playback = usePlayback();
+  const { year: playYear, playing, mode, speed } = playback;
+  // Fixed while playing or paused, so zooming the timeline doesn't change the steps.
+  const playRange = playback.range ?? derivedRange;
+  const playWindow = playYear !== null && playRange ? stepWindow(playYear, playRange) : null;
+
+  // Any change to the range or other filters ends playback (its steps no longer apply).
+  const rangeKey = `${filters.from}:${filters.to}:${searchParams.get('cat')}:${searchParams.get('cont')}:${searchParams.get('in')}:${searchParams.get('q')}`;
+  const { stop: stopPlayback } = playback;
+  useEffect(() => {
+    stopPlayback();
+  }, [rangeKey, stopPlayback]);
+
+  // Driver: one step per interval while playing; stops at the end of the range.
+  useEffect(() => {
+    if (!playing || playYear === null || !playRange) return;
+    const timer = window.setTimeout(() => {
+      const next = nextYear(playYear, playRange);
+      if (next === null) usePlayback.getState().setPlaying(false);
+      else usePlayback.getState().setYear(next);
+    }, BASE_INTERVAL_MS / speed);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [playing, playYear, playRange, speed]);
+
+  const activeAt = useCallback(
+    (e: HistoricalEvent) =>
+      playWindow === null || isActive(e.start.year, e.end?.year ?? null, mode, playWindow),
+    [playWindow, mode],
+  );
+  const mapPoints = useMemo(
+    () =>
+      pointsQuery.data && playWindow
+        ? activePoints(pointsQuery.data, mode, playWindow)
+        : (pointsQuery.data ?? null),
+    [pointsQuery.data, playWindow, mode],
+  );
+  const shownEvents = useMemo(
+    () => (playWindow ? events.filter(activeAt) : events),
+    [events, playWindow, activeAt],
+  );
+
+  const controls = (variant: 'full' | 'compact' | 'settings') => (
+    <PlaybackControls
+      variant={variant}
+      window={playWindow}
+      range={playRange}
+      playing={playing}
+      mode={mode}
+      speed={speed}
+      activeCount={playWindow ? shownEvents.length : null}
+      onPlayPause={() => {
+        if (!playRange) return;
+        if (playYear === null || (!playing && nextYear(playYear, playRange) === null)) {
+          playback.start(firstYear(playRange), playRange);
+        } else {
+          playback.setPlaying(!playing);
+        }
+      }}
+      onRestart={() => {
+        if (playRange) playback.start(firstYear(playRange), playRange);
+      }}
+      onStepBack={() => {
+        if (!playRange) return;
+        playback.setPlaying(false);
+        playback.setYear(
+          playYear === null ? firstYear(playRange) : previousYear(playYear, playRange),
+        );
+      }}
+      onStepForward={() => {
+        if (!playRange) return;
+        if (playYear === null) {
+          playback.start(firstYear(playRange), playRange);
+          playback.setPlaying(false);
+          return;
+        }
+        playback.setPlaying(false);
+        playback.setYear(nextYear(playYear, playRange) ?? playYear);
+      }}
+      onStop={playback.stop}
+      onMode={playback.setMode}
+      onSpeed={playback.setSpeed}
+    />
+  );
+
+  const timeline = (compact: boolean) => (
+    <Timeline
+      compact={compact}
+      events={events}
+      selectedEvent={event?.id ?? null}
+      onSelectEvent={selectEventFromList}
+      range={{ from: filters.from, to: filters.to }}
+      onRangeChange={(r) => {
+        updateFilters(r);
+      }}
+      bounds={bounds}
+      view={timelineView}
+      onViewChange={updateTimelineView}
+      playhead={playWindow}
+      isActive={playWindow ? activeAt : undefined}
+      controls={controls(compact ? 'compact' : 'full')}
+    />
+  );
+
   const nameOf = useCallback(
     (id: string) => countries?.find((c) => c.id === id)?.name ?? id,
     [countries],
@@ -331,7 +473,7 @@ export function ExplorerPage() {
             projection={urlState.projection}
             selectedCountry={country}
             selectedEvent={event?.id ?? null}
-            eventPoints={pointsQuery.data ?? null}
+            eventPoints={mapPoints}
             onViewChange={handleViewChange}
             onSelectCountry={selectCountry}
             onSelectEvent={(id) => {
@@ -429,14 +571,7 @@ export function ExplorerPage() {
                   </span>
                 )
               }
-              footer={
-                <Timeline
-                  compact
-                  events={events}
-                  selectedEvent={event?.id ?? null}
-                  onSelectEvent={selectEventFromList}
-                />
-              }
+              footer={timeline(true)}
             >
               {details ? (
                 <div className="space-y-4">
@@ -451,6 +586,7 @@ export function ExplorerPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
+                  <section aria-label="Playback settings">{controls('settings')}</section>
                   <SegmentedControl
                     label="Show"
                     options={SHEET_VIEWS}
@@ -460,8 +596,8 @@ export function ExplorerPage() {
                   />
                   {sheetView === 'filters' ? (
                     <div className="-mx-4">{filterPanel()}</div>
-                  ) : events.length > 0 ? (
-                    <EventList events={events} onSelectEvent={selectEventFromList} />
+                  ) : shownEvents.length > 0 ? (
+                    <EventList events={shownEvents} onSelectEvent={selectEventFromList} />
                   ) : (
                     <EmptyState>
                       {noMatches ? 'No events match these filters.' : 'Loading events…'}
@@ -483,13 +619,7 @@ export function ExplorerPage() {
         )}
       </div>
 
-      <div className="hidden lg:block">
-        <Timeline
-          events={events}
-          selectedEvent={event?.id ?? null}
-          onSelectEvent={selectEventFromList}
-        />
-      </div>
+      <div className="hidden lg:block">{timeline(false)}</div>
     </div>
   );
 }
