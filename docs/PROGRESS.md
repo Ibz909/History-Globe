@@ -1,5 +1,74 @@
 # Progress
 
+## Phase 4 — Data pipeline ✅ approved 2026-11-28
+Branch `feat/phase-4-data-pipeline` (stacked on `feat/phase-3-map-engine`). PRs #1–#3 are
+unmerged; nothing is merged into `main`.
+
+### Done
+- **Manifest:** 192 curated candidates (`data/manifests/candidates.toml`) were resolved to 176
+  QIDs (`events.toml`) with Wikidata's label search.
+  - 16 were skipped with reasons: no date on Wikidata, item is a landform, no event item, or
+    removed in rebalancing.
+  - 6 wrong matches were corrected from the same search's results (a video game, a navy, a cruiser,
+    a film, a village, and the wrong siege). Manual choices are checked against the search results.
+- **Wikidata client:** User-Agent, ≤ 1 request/s, `maxlag`, backoff with `Retry-After`, redirects,
+  missing items, and an on-disk cache per field set.
+- **Dates:** astronomical years, the calendar model kept (no conversion), precision down to 100,000
+  years, circa and earliest/latest qualifiers, and every conflicting value kept (`date_uncertain`).
+- **Places:** only the event's own coordinates are used. Modern countries come via Natural Earth's
+  Wikidata ids, with historical states kept separately; continent comes from a point-in-polygon
+  test with fallbacks.
+- **Categories:** editorial primary category, plus a mapping of 83 Wikidata classes that suggests
+  categories and flags 14 differences for review.
+- **Validation:** Pydantic schema with closed categories and statuses, no `verified`, no prose,
+  end ≥ start, coordinate ranges and a required source. Duplicates are checked by redirect and by
+  title + year.
+- **Outputs:** `data/seed/events.json` (176 events, all status `imported`, CC0) and
+  `data/seed/report.md` (continent by period, continent by category, and review lists).
+- **Shared periods:** `data/reference/periods.json`, half-open, now also used by the frontend. This
+  fixes the overlap at the year 500.
+- **Frontend:** handles the two new coarse precisions ("c. 70,000 BCE").
+- **Docs:** `docs/METHODOLOGY.md` (new), ADR-020 and ADR-021, data sources, notices; new root
+  commands `data:manifest` and `data:seed`.
+
+### Coverage (from `data/seed/report.md`)
+| | Prehist. | Ancient | Medieval | Early mod. | Modern | Contemp. | Total |
+|---|---|---|---|---|---|---|---|
+| Africa | · | 2 | 3 | 2 | 7 | 6 | 20 |
+| Asia | 1 | 9 | 12 | 7 | 4 | 11 | 44 |
+| Europe | · | 8 | 6 | 12 | 17 | 3 | 46 (26%) |
+| North America | · | · | · | 3 | 11 | 7 | 21 |
+| South America | · | · | · | 4 | 5 | 4 | 13 |
+| Oceania | · | 1 | · | · | 5 | 5 | 11 |
+| unknown | 1 | 2 | 2 | 6 | 4 | 6 | 21 |
+
+Every category is present. Wars is the largest (48), followed by politics (24) and disasters (18).
+The smallest are exploration (5), economy (6), space (6), art (8) and science (8).
+
+### Validation (all run 2026-11-28)
+| Check | Result |
+|---|---|
+| Pipeline Pytest | 30/30, on trimmed real Wikidata records (BCE/Julian/uncertain, Julian kept, launch date + unmapped, service entry + point→country, sources/licence, rejections, periods, coverage) and client mocks (retry, maxlag, redirects, missing, cache per field set) |
+| Ruff | pass |
+| Frontend | Vitest 58/58, typecheck and lint pass |
+| Pipeline runs | cold run about 30 Wikidata requests; cached rebuild 0–2, with the same output |
+
+### Known issues and limitations
+- **Gaps:** no Americas events before 1500, Oceania thin before 1800, and only 2 prehistoric events
+  (Wikidata has few dated ones).
+- 61 events have no coordinates on Wikidata and will be unmapped. 21 have no derivable continent.
+- Wars make up 27% of events (48). Battles are well dated and located on Wikidata; other kinds of
+  events are often missing coordinates.
+- Category choices are editorial. Please review the 14 differences listed in the report and the
+  manifest itself.
+- The app still shows the Phase 2 fixture; it switches to this seed through the API in Phases 5–6.
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Waiting for permission to merge PRs #1–#4 into `main` (in order). The Phase 5 plan has been
+presented.
+
+
 ## Phase 3 — Map engine ✅ approved 2026-11-28
 Branch `feat/phase-3-map-engine` (stacked on `feat/phase-2-design`). PR #1 and PR #2 are still
 unmerged; nothing is merged into `main`.
@@ -51,8 +120,7 @@ unmerged; nothing is merged into `main`.
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Waiting for permission to merge PRs #1–#3 into `main` (in order). The Phase 4 plan has been
-presented.
+Phase 4 (see above).
 
 
 ## Phase 2 — Design ✅ approved 2026-11-28

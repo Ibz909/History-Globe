@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { periodOf } from '../src/features/events/periods';
 import { formatYear, fromHistorical, overlapsRange, toHistorical } from '../src/utils/years';
 
 describe('astronomical years', () => {
@@ -35,5 +36,17 @@ describe('overlapsRange', () => {
     expect(overlapsRange(1337, 1453, 1400, 1500)).toBe(true); // ends inside
     expect(overlapsRange(1000, 1100, 1200, 1300)).toBe(false);
     expect(overlapsRange(1300, null, 1300, 1300)).toBe(true); // inclusive bounds
+  });
+});
+
+describe('periodOf', () => {
+  it('uses half-open ranges with no gaps or overlaps', () => {
+    expect(periodOf(-10000)?.id).toBe('prehistory');
+    expect(periodOf(-3001)?.id).toBe('prehistory');
+    expect(periodOf(-3000)?.id).toBe('ancient');
+    expect(periodOf(499)?.id).toBe('ancient');
+    expect(periodOf(500)?.id).toBe('medieval');
+    expect(periodOf(1945)?.id).toBe('contemporary');
+    expect(periodOf(2025)?.id).toBe('contemporary');
   });
 });

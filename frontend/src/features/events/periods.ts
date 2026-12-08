@@ -1,19 +1,21 @@
+import data from '../../../../data/reference/periods.json';
+
 /**
- * Period presets (SPEC §7). Boundaries are conventional, approximate and region-dependent;
- * the UI labels them as such. Years are astronomical (1 BCE = 0).
+ * Period presets (SPEC §7), shared with the data pipeline via data/reference/periods.json.
+ * Boundaries are conventional, approximate and region-dependent; the UI labels them as such.
+ * Astronomical years (1 BCE = 0); half-open ranges start ≤ year < end; null = open-ended.
  */
 export interface PeriodPreset {
   id: string;
   label: string;
-  start: number;
-  end: number;
+  start: number | null;
+  end: number | null;
 }
 
-export const PERIOD_PRESETS: readonly PeriodPreset[] = [
-  { id: 'prehistory', label: 'Prehistory', start: -9999, end: -3000 },
-  { id: 'ancient', label: 'Ancient', start: -2999, end: 500 },
-  { id: 'medieval', label: 'Medieval', start: 500, end: 1500 },
-  { id: 'early-modern', label: 'Early modern', start: 1500, end: 1800 },
-  { id: 'modern', label: 'Modern', start: 1800, end: 1945 },
-  { id: 'contemporary', label: 'Contemporary', start: 1945, end: 2025 },
-];
+export const PERIOD_PRESETS: readonly PeriodPreset[] = data.periods;
+
+export function periodOf(year: number): PeriodPreset | undefined {
+  return PERIOD_PRESETS.find(
+    (p) => (p.start === null || year >= p.start) && (p.end === null || year < p.end),
+  );
+}

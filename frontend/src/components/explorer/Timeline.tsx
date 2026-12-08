@@ -74,18 +74,24 @@ export function Timeline({ events, selectedEvent, onSelectEvent, compact = false
         {/* Period bands: approximate, region-dependent */}
         {!compact && (
           <div className="relative h-5" aria-hidden>
-            {PERIOD_PRESETS.filter((p) => p.end > DOMAIN[0]).map((p) => (
-              <div
-                key={p.id}
-                className="absolute top-0 flex h-5 items-center overflow-hidden border-l border-rule pl-1.5 text-[11px] tracking-[var(--tracking-caps)] whitespace-nowrap text-ink-muted uppercase"
-                style={{
-                  left: `${pct(Math.max(p.start, DOMAIN[0]))}%`,
-                  width: `${pct(Math.min(p.end, DOMAIN[1])) - pct(Math.max(p.start, DOMAIN[0]))}%`,
-                }}
-              >
-                {p.label}
-              </div>
-            ))}
+            {PERIOD_PRESETS.map((p) => ({
+              ...p,
+              from: Math.max(p.start ?? -Infinity, DOMAIN[0]),
+              to: Math.min(p.end ?? Infinity, DOMAIN[1]),
+            }))
+              .filter((p) => p.to > p.from)
+              .map((p) => (
+                <div
+                  key={p.id}
+                  className="absolute top-0 flex h-5 items-center overflow-hidden border-l border-rule pl-1.5 text-[11px] tracking-[var(--tracking-caps)] whitespace-nowrap text-ink-muted uppercase"
+                  style={{
+                    left: `${pct(p.from)}%`,
+                    width: `${pct(p.to) - pct(p.from)}%`,
+                  }}
+                >
+                  {p.label}
+                </div>
+              ))}
           </div>
         )}
 

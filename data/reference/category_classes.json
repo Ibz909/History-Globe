@@ -1,0 +1,420 @@
+{
+ "notice": "Wikidata instance-of (P31) classes -> SPEC §6 category. Editorial; used to SUGGEST a category and flag differences for review. Labels as on Wikidata (2026-11-28). Unmapped classes are listed in data/seed/report.md.",
+ "classes": [
+  {
+   "qid": "Q178561",
+   "label": "battle",
+   "category": "wars"
+  },
+  {
+   "qid": "Q188055",
+   "label": "siege",
+   "category": "wars"
+  },
+  {
+   "qid": "Q1261499",
+   "label": "naval battle",
+   "category": "wars"
+  },
+  {
+   "qid": "Q198",
+   "label": "war",
+   "category": "wars"
+  },
+  {
+   "qid": "Q2001676",
+   "label": "offensive",
+   "category": "wars"
+  },
+  {
+   "qid": "Q3817498",
+   "label": "last stand",
+   "category": "wars"
+  },
+  {
+   "qid": "Q831663",
+   "label": "military campaign",
+   "category": "wars"
+  },
+  {
+   "qid": "Q7883019",
+   "label": "undeclared war",
+   "category": "wars"
+  },
+  {
+   "qid": "Q8465",
+   "label": "civil war",
+   "category": "wars"
+  },
+  {
+   "qid": "Q2659056",
+   "label": "colonial war",
+   "category": "wars"
+  },
+  {
+   "qid": "Q124734",
+   "label": "rebellion",
+   "category": "social"
+  },
+  {
+   "qid": "Q13427116",
+   "label": "peasant revolt",
+   "category": "social"
+  },
+  {
+   "qid": "Q1155622",
+   "label": "slave rebellion",
+   "category": "social"
+  },
+  {
+   "qid": "Q3199915",
+   "label": "massacre",
+   "category": "social"
+  },
+  {
+   "qid": "Q273120",
+   "label": "protest",
+   "category": "social"
+  },
+  {
+   "qid": "Q15631336",
+   "label": "protest march",
+   "category": "social"
+  },
+  {
+   "qid": "Q5465517",
+   "label": "food riot",
+   "category": "social"
+  },
+  {
+   "qid": "Q179366",
+   "label": "boycott",
+   "category": "social"
+  },
+  {
+   "qid": "Q49776",
+   "label": "strike",
+   "category": "social"
+  },
+  {
+   "qid": "Q754479",
+   "label": "nonviolent resistance",
+   "category": "social"
+  },
+  {
+   "qid": "Q1937612",
+   "label": "tax resistance",
+   "category": "social"
+  },
+  {
+   "qid": "Q125506609",
+   "label": "LGBT+ protest",
+   "category": "social"
+  },
+  {
+   "qid": "Q138796",
+   "label": "resistance movement",
+   "category": "social"
+  },
+  {
+   "qid": "Q7944",
+   "label": "earthquake",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q727990",
+   "label": "megathrust earthquake",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q7692360",
+   "label": "volcanic eruption",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q1639789",
+   "label": "phreatomagmatic eruption",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q747501",
+   "label": "Plinian eruption",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q1067217",
+   "label": "phreatic eruption",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q2703194",
+   "label": "Peléan eruption",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q8070",
+   "label": "tsunami",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q8092",
+   "label": "tropical cyclone",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q8065",
+   "label": "natural disaster",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q5975740",
+   "label": "submarine landslide",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q838718",
+   "label": "city fire",
+   "category": "disasters"
+  },
+  {
+   "qid": "Q51645",
+   "label": "ecumenical council",
+   "category": "religion"
+  },
+  {
+   "qid": "Q111161",
+   "label": "synod",
+   "category": "religion"
+  },
+  {
+   "qid": "Q65083733",
+   "label": "schism in Christianity",
+   "category": "religion"
+  },
+  {
+   "qid": "Q7311342",
+   "label": "religious controversy",
+   "category": "religion"
+  },
+  {
+   "qid": "Q45382",
+   "label": "coup d'état",
+   "category": "politics"
+  },
+  {
+   "qid": "Q10931",
+   "label": "revolution",
+   "category": "politics"
+  },
+  {
+   "qid": "Q131569",
+   "label": "treaty",
+   "category": "politics"
+  },
+  {
+   "qid": "Q7157512",
+   "label": "peace conference",
+   "category": "politics"
+  },
+  {
+   "qid": "Q1464916",
+   "label": "declaration of independence",
+   "category": "politics"
+  },
+  {
+   "qid": "Q3882219",
+   "label": "assassination",
+   "category": "politics"
+  },
+  {
+   "qid": "Q1139665",
+   "label": "political murder",
+   "category": "politics"
+  },
+  {
+   "qid": "Q518554",
+   "label": "partition",
+   "category": "politics"
+  },
+  {
+   "qid": "Q17317625",
+   "label": "South African general election",
+   "category": "politics"
+  },
+  {
+   "qid": "Q3002772",
+   "label": "political crisis",
+   "category": "politics"
+  },
+  {
+   "qid": "Q19841484",
+   "label": "sack",
+   "category": "empires"
+  },
+  {
+   "qid": "Q1361229",
+   "label": "conquest",
+   "category": "empires"
+  },
+  {
+   "qid": "Q209715",
+   "label": "coronation",
+   "category": "empires"
+  },
+  {
+   "qid": "Q172754",
+   "label": "world's fair",
+   "category": "art"
+  },
+  {
+   "qid": "Q135976384",
+   "label": "Summer Olympic Games edition",
+   "category": "art"
+  },
+  {
+   "qid": "Q14547231",
+   "label": "international sporting event",
+   "category": "art"
+  },
+  {
+   "qid": "Q4801521",
+   "label": "arts festival",
+   "category": "art"
+  },
+  {
+   "qid": "Q366301",
+   "label": "research expedition",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q2401485",
+   "label": "expedition",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q69502940",
+   "label": "polar expedition",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q107011650",
+   "label": "sea voyage",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q1135885",
+   "label": "circumnavigation",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q1194369",
+   "label": "first ascent",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q96741677",
+   "label": "mountaineering expedition",
+   "category": "exploration"
+  },
+  {
+   "qid": "Q11086064",
+   "label": "total solar eclipse",
+   "category": "science"
+  },
+  {
+   "qid": "Q3887",
+   "label": "solar eclipse",
+   "category": "science"
+  },
+  {
+   "qid": "Q12772819",
+   "label": "discovery",
+   "category": "science"
+  },
+  {
+   "qid": "Q210112",
+   "label": "nuclear weapons testing",
+   "category": "science"
+  },
+  {
+   "qid": "Q3388395",
+   "label": "atomic pile",
+   "category": "science"
+  },
+  {
+   "qid": "Q728937",
+   "label": "railway line",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q1064041",
+   "label": "transcontinental railroad",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q211382",
+   "label": "high-speed rail",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q949819",
+   "label": "ship canal",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q3497167",
+   "label": "gravity dam",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q1244922",
+   "label": "embankment dam",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q1355334",
+   "label": "buttress dam",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q15911738",
+   "label": "hydroelectric power station",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q12042110",
+   "label": "steel bridge",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q12570",
+   "label": "suspension bridge",
+   "category": "inventions"
+  },
+  {
+   "qid": "Q273182",
+   "label": "gold rush",
+   "category": "economy"
+  },
+  {
+   "qid": "Q207781",
+   "label": "economic bubble",
+   "category": "economy"
+  },
+  {
+   "qid": "Q1020018",
+   "label": "stock market crash",
+   "category": "economy"
+  },
+  {
+   "qid": "Q752783",
+   "label": "human spaceflight",
+   "category": "space"
+  },
+  {
+   "qid": "Q12832168",
+   "label": "artificial satellite of the Earth",
+   "category": "space"
+  }
+ ]
+}

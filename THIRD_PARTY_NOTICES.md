@@ -5,7 +5,7 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 ## Data and fonts
 - **Natural Earth**: public domain. https://www.naturalearthdata.com/
 - **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as WOFF2 and as map glyph PBFs.
-- **Wikidata**: CC0 1.0 (design fixture facts).
+- **Wikidata**: CC0 1.0 (seed dataset and design fixture facts).
 
 ## Frontend runtime (shipped to browsers)
 - MapLibre GL JS 6.20: BSD-3-Clause
@@ -22,5 +22,5 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 ## Build tools (not shipped)
 - tippecanoe 2.79: BSD-2-Clause
 - fontnik 0.7.7: BSD-3-Clause
-- pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause · shapely 2.2: BSD-3-Clause
+- pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause · shapely 2.2: BSD-3-Clause · Pydantic 2.14: MIT
 - Vite, TypeScript, ESLint, Prettier, Vitest, Ruff, Pytest: see each package's licence

@@ -1,0 +1,73 @@
+# Data methodology
+
+How events get into History Globe, and what the data does and does not claim.
+
+## 1. Selecting events
+- Events come from a **curated list**, never from broad queries. The list is
+  `data/manifests/candidates.toml`: names, an editorial primary category and an optional content
+  notice.
+- `data-pipeline/manifest/resolve.py` turns each name into a Wikidata QID using Wikidata's own
+  label search.
+  - An exact *label* match wins; an alias match is accepted only when no exact label matches.
+  - A wrong match is fixed by choosing another item **from that same search's results**. The tool
+    refuses any QID that wasn't in the results, so no ID is typed from memory. The reason is kept in
+    `why`.
+  - Candidates are skipped, with the reason recorded, when Wikidata has no usable item or no date.
+    For example, "Mount Mazama" is the mountain, not the eruption.
+- The resolved list, `data/manifests/events.toml`, is what the owner reviews.
+- **Balance targets** (SPEC §9): every inhabited continent, all periods and all categories, and at
+  most about 30% from Europe. `data/seed/report.md` measures this on every run.
+
+## 2. Facts and licences
+- Facts (title, aliases, description, dates, coordinates, countries, participants, related events)
+  come **only from Wikidata, under CC0**. Each record links its Wikidata page and retrieval time.
+- The English Wikipedia article is linked as a **reference only** (CC BY-SA 4.0). No text is copied.
+- **No prose is generated.** `summary` and `significance` are empty and appear in the app as labelled
+  placeholders. Any future drafted prose must cite sources and stay `pending_review` until the owner
+  verifies it.
+- Every pipeline record has status `imported`. Only the owner may set `verified`, and the schema
+  rejects `verified` from the pipeline.
+
+## 3. Dates
+- Years are stored **astronomically** (1 BCE = 0, 2 BCE = −1). Wikidata's JSON API uses historical
+  numbering (no year 0), so −0490 becomes −489. This was verified against the SPARQL output
+  (ARCHITECTURE ADR-012).
+- The **calendar model** (Julian or Gregorian) is kept as entered. Dates are **not converted**, so
+  the October Revolution stays 25 October 1917 (Julian).
+- **Precision** is kept, from day down to 100,000 years. Anything coarser than a millennium is
+  marked approximate, as is any date with Wikidata's "circa" qualifier. Earliest and latest bounds
+  are kept where Wikidata gives them.
+- **Which property gives the start date**, in order: start time, point in time, official opening,
+  launch, first performance, publication, service entry, and inception (last). The end date is the
+  end time. The property used is recorded.
+- **Conflicting values:** when Wikidata holds several different dates, the event is marked
+  `date_uncertain` and every variant is kept. The preferred-rank value, or otherwise the earliest,
+  is shown first. This is not the same as the `disputed` status, which is reserved for genuine
+  scholarly disputes flagged in review.
+
+## 4. Places
+- An event is placed on the map **only by its own coordinates** (P625). There are no fallbacks and
+  no centroids: broad events without coordinates stay unmapped (SPEC §6).
+- **Modern countries** come from Wikidata P17, matched to Natural Earth through Natural Earth's own
+  Wikidata ids, plus the country the event's point falls in. States that no longer exist (e.g. the
+  Byzantine Empire) are kept separately as *historical context*, never shown as modern countries.
+- **Continent**, used for coverage and filtering, is taken in this order: the event's point (Natural
+  Earth polygons), its modern country, Wikidata's continent (P30), and finally its location item's
+  country. That last step classifies the continent only; it never creates a map point.
+
+## 5. Categories
+- The **primary category is editorial**: chosen per event in the manifest.
+- `data/reference/category_classes.json` maps Wikidata "instance of" classes to categories. It is
+  used to **suggest** categories and to list differences for review, not to override the choice.
+
+## 6. Periods
+- Periods (Prehistory, Ancient, Medieval, Early modern, Modern, Contemporary) are conventional,
+  approximate and region-dependent.
+- They are defined once in `data/reference/periods.json` as half-open year ranges, and shared by
+  the pipeline and the app.
+
+## 7. Known limits
+- Wikidata is incomplete and sometimes wrong (one English label was truncated; some events lack
+  dates or coordinates). The pipeline reports these and does not "fix" facts itself.
+- Gaps in this seed: no events from the Americas before 1500, one from Oceania before 1800, and
+  only two dated prehistoric events. The report shows the full table.

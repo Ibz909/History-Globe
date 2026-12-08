@@ -8,6 +8,8 @@
     "map:data": "cd data-pipeline && uv run python -m basemap.build",
     "map:fonts": "npm run fonts --prefix frontend",
     "map:build": "npm run map:data && npm run map:fonts",
+    "data:manifest": "cd data-pipeline && uv run python -m manifest.resolve",
+    "data:seed": "cd data-pipeline && uv run python -m pipeline.build",
     "typecheck": "npm run typecheck --prefix frontend",
     "lint": "npm run lint --prefix frontend && npm run format:check --prefix frontend && cd backend && uv run ruff check . && uv run ruff format --check . && cd ../data-pipeline && uv run ruff check . && uv run ruff format --check .",
     "test": "npm test --prefix frontend && cd backend && uv run pytest -q && cd ../data-pipeline && uv run pytest -q",

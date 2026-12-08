@@ -30,7 +30,8 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`). Run from the repo root.
 - Install: `npm ci --prefix frontend && (cd backend && uv sync) && (cd data-pipeline && uv sync)`
 - Map + font assets (Natural Earth → PMTiles; Source Serif/Sans → glyph PBFs + WOFF2; gitignored): `npm run map:build` (parts: `map:data`, `map:fonts`)
-- Design fixture (Wikidata, ≤1 req/s): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
+- Seed data (Wikidata, ≤1 req/s, cached in data/raw): `npm run data:manifest` (names → QIDs → data/manifests/events.toml) then `npm run data:seed` (→ data/seed/events.json + report.md; add `-- --refresh` to re-fetch)
+- Design fixture (Phase 2, Wikidata): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Dev server: `npm run dev` → http://localhost:5173 · API: `npm run api` → http://localhost:8000/api/v1/health
 - Typecheck: `npm run typecheck`
 - Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`

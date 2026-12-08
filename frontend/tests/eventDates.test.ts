@@ -24,6 +24,8 @@ describe('formatHistoricalDate', () => {
     expect(formatHistoricalDate(d(-449, 'century'))).toBe('5th century BCE');
     expect(formatHistoricalDate(d(1201, 'century'))).toBe('13th century CE');
     expect(formatHistoricalDate(d(1911, 'century'))).toBe('20th century CE');
+    expect(formatHistoricalDate(d(-71859, 'ten-thousand-years'))).toBe('c. 70,000 BCE');
+    expect(formatHistoricalDate(d(-149999, 'hundred-thousand-years'))).toBe('c. 200,000 BCE');
   });
 });
 

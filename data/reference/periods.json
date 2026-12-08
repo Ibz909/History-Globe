@@ -1,0 +1,11 @@
+{
+  "notice": "Conventional, approximate and region-dependent period boundaries (SPEC §7). Astronomical years (1 BCE = 0). Half-open ranges: start <= year < end; null = open-ended.",
+  "periods": [
+    { "id": "prehistory", "label": "Prehistory", "start": null, "end": -3000 },
+    { "id": "ancient", "label": "Ancient", "start": -3000, "end": 500 },
+    { "id": "medieval", "label": "Medieval", "start": 500, "end": 1500 },
+    { "id": "early-modern", "label": "Early modern", "start": 1500, "end": 1800 },
+    { "id": "modern", "label": "Modern", "start": 1800, "end": 1945 },
+    { "id": "contemporary", "label": "Contemporary", "start": 1945, "end": null }
+  ]
+}

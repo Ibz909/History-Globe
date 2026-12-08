@@ -4,7 +4,7 @@ An interactive historical atlas for exploring world history by place and time, o
 map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
 read-only.
 
-> **Status:** Phases 1–3 approved; Phase 4 (data pipeline) next. See `docs/PROGRESS.md`.
+> **Status:** Phases 1–4 approved; Phase 5 (backend) next. See `docs/PROGRESS.md`.
 
 ## Stack
 React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
@@ -35,8 +35,10 @@ npm run typecheck && npm run lint && npm test && npm run build
 ```
 frontend/        React app (map POC in src/components/map)
 backend/         FastAPI app (/api/v1/health for now)
-data-pipeline/   basemap build (Natural Earth → PMTiles), later Wikidata import
-data/reference/  recorded source metadata (URLs, versions, checksums)
+data-pipeline/   basemap build (Natural Earth → PMTiles) and the Wikidata seed pipeline
+data/manifests/  curated event list (names → QIDs)
+data/seed/       seed dataset (CC0) + coverage report
+data/reference/  recorded source metadata, shared periods, category mapping
 docs/            spec, architecture decisions, progress, data sources and licences
 ```
 

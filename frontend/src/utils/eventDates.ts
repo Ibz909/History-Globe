@@ -39,6 +39,13 @@ export function formatHistoricalDate(date: HistoricalDate): string {
       const c = Math.ceil(y / 100);
       return `${ordinal(c)} century ${era}`;
     }
+    case 'ten-thousand-years':
+    case 'hundred-thousand-years': {
+      // Show the stored year rounded to the stated precision, always as approximate.
+      const step = date.precision === 'ten-thousand-years' ? 10_000 : 100_000;
+      const rounded = Math.max(step, Math.round(y / step) * step);
+      return `c. ${new Intl.NumberFormat('en-GB').format(rounded)} ${era}`;
+    }
     case 'millennium': {
       const k = Math.ceil(y / 1000);
       return `${ordinal(k)} millennium ${era}`;

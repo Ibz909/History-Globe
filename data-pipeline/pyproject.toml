@@ -5,6 +5,7 @@ description = "History Globe data pipeline: basemap build and (later) Wikidata i
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "httpx>=0.29,<0.30",
+    "pydantic>=2.14,<3",
     "pyshp>=3",
     "shapely>=2.1,<3",
 ]

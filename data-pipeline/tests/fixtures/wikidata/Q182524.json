@@ -1,0 +1,219 @@
+{
+ "id": "Q182524",
+ "labels": {
+  "en": {
+   "language": "en",
+   "value": "Vostok 1"
+  }
+ },
+ "descriptions": {
+  "en": {
+   "language": "en",
+   "value": "spaceflight of the Vostok programme"
+  }
+ },
+ "aliases": {
+  "en": []
+ },
+ "sitelinks": {
+  "enwiki": {
+   "site": "enwiki",
+   "title": "Vostok 1",
+   "badges": []
+  }
+ },
+ "claims": {
+  "P619": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P619",
+     "hash": "5c9135733afc956ead8ae04832d2923112127f42",
+     "datavalue": {
+      "value": {
+       "time": "+1961-04-12T00:00:00Z",
+       "timezone": 0,
+       "before": 0,
+       "after": 0,
+       "precision": 11,
+       "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+      },
+      "type": "time"
+     },
+     "datatype": "time"
+    },
+    "type": "statement",
+    "id": "q182524$1A4A5C32-05AE-4723-9BB1-3B29494D7E85",
+    "rank": "normal",
+    "references": [
+     {
+      "hash": "5ba6cdcbe4fe3321cb0b2a4b7792abd6f60c8817",
+      "snaks": {
+       "P248": [
+        {
+         "snaktype": "value",
+         "property": "P248",
+         "hash": "bcb6341b0e75f7d01c920138ffab519c55ddf940",
+         "datavalue": {
+          "value": {
+           "entity-type": "item",
+           "numeric-id": 6272367,
+           "id": "Q6272367"
+          },
+          "type": "wikibase-entityid"
+         },
+         "datatype": "wikibase-item"
+        }
+       ]
+      },
+      "snaks-order": [
+       "P248"
+      ]
+     }
+    ]
+   }
+  ],
+  "P31": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P31",
+     "hash": "03438673f5016ebbd87eb27f821af01abcd72137",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 752783,
+       "id": "Q752783"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q182524$6f5d7906-4231-e905-8639-872c4b453733",
+    "rank": "normal"
+   },
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P31",
+     "hash": "b01624b36fb6b53b6de23dc609e570a7d7b6d653",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 624038,
+       "id": "Q624038"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q182524$1ef1df88-4a72-ef25-ae3b-82448089c1ea",
+    "rank": "normal"
+   }
+  ],
+  "P361": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P361",
+     "hash": "73028e7c1a4dfde441ad32ab104e4059a8804488",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 623873,
+       "id": "Q623873"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q182524$0107f526-4b37-5027-ac91-68ace9f336ff",
+    "rank": "normal"
+   }
+  ],
+  "P156": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P156",
+     "hash": "b6f105201340b8e6dfb03011b7deb21cdafb3dc4",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 221678,
+       "id": "Q221678"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q182524$4cc4a141-489d-c321-b197-46d7bf91a564",
+    "rank": "normal"
+   }
+  ],
+  "P17": [
+   {
+    "mainsnak": {
+     "snaktype": "value",
+     "property": "P17",
+     "hash": "07fa6eb2d1e5f1c75fc204938373173411385a84",
+     "datavalue": {
+      "value": {
+       "entity-type": "item",
+       "numeric-id": 15180,
+       "id": "Q15180"
+      },
+      "type": "wikibase-entityid"
+     },
+     "datatype": "wikibase-item"
+    },
+    "type": "statement",
+    "id": "Q182524$a589e8a4-4725-1585-c2fe-f844cf6e866b",
+    "rank": "normal",
+    "references": [
+     {
+      "hash": "c3b618a68699d5283f6b1f2fe01cbaec5bd9ce7c",
+      "snaks": {
+       "P143": [
+        {
+         "snaktype": "value",
+         "property": "P143",
+         "hash": "6a164248fc96bfa583bbb495cb63ae6401ec203c",
+         "datavalue": {
+          "value": {
+           "entity-type": "item",
+           "numeric-id": 206855,
+           "id": "Q206855"
+          },
+          "type": "wikibase-entityid"
+         },
+         "datatype": "wikibase-item"
+        }
+       ],
+       "P4656": [
+        {
+         "snaktype": "value",
+         "property": "P4656",
+         "hash": "c9270f990d3dbebfa59378b9add93a35fabdc5c9",
+         "datavalue": {
+          "value": "https://ru.wikipedia.org/?oldid=130243043",
+          "type": "string"
+         },
+         "datatype": "url"
+        }
+       ]
+      },
+      "snaks-order": [
+       "P143",
+       "P4656"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
