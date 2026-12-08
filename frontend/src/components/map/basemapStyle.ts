@@ -1,11 +1,15 @@
 import type {
   DataDrivenPropertyValueSpecification,
   ExpressionSpecification,
+  Map as MapLibreMap,
   StyleSpecification,
 } from 'maplibre-gl';
+import { ANCIENT_PLACES_END } from '../../features/map/historicalBorders';
 import type { MapSettings, MapStyleId } from '../../store/mapSettings';
 
 export const BASEMAP_SOURCE = 'basemap';
+export const HISTORY_SOURCE = 'history';
+export const POLITY_FILL_LAYER = 'polities-fill';
 export const COUNTRY_LAYER = 'countries';
 export const COUNTRY_FILL_LAYER = 'countries-fill';
 
@@ -86,6 +90,78 @@ export function countryFill(
   ];
 }
 
+/** Historical geography layers (Cliopatria polities, Pleiades places), shown together. */
+const POLITY_LAYERS = [POLITY_FILL_LAYER, 'polities-line', 'polity-labels'] as const;
+const ANCIENT_PLACE_LAYERS = ['ancient-places'] as const;
+const ANCIENT_DOT = 'ancient-dot';
+export const HISTORY_LAYERS = [...POLITY_LAYERS, ...ANCIENT_PLACE_LAYERS] as const;
+
+/** Modern layers that give way while historical borders are on (names would contradict). */
+const MODERN_NAME_LAYERS = ['country-labels', 'cities-dot', 'cities-label'] as const;
+const MODERN_BORDER_LAYERS = ['boundaries-international', 'boundaries-disputed'] as const;
+const MODERN_BORDER_OPACITY = { on: 0.35, off: 1 };
+
+/** Features whose span (astronomical years, inclusive) contains `year`; none when null. */
+export function historicalFilter(year: number | null): ExpressionSpecification {
+  if (year === null) return ['boolean', false];
+  return ['all', ['<=', ['get', 'from'], year], ['>=', ['get', 'to'], year]];
+}
+
+/** The dot drawn under each ancient place name (added at style load). */
+export function addAncientPlaceImage(map: MapLibreMap, c: MapColors) {
+  if (map.hasImage(ANCIENT_DOT)) return;
+  const size = 12; // device pixels at pixelRatio 2: a 6 px dot
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+  ctx.fillStyle = c.inkMuted;
+  ctx.strokeStyle = c.paper;
+  ctx.lineWidth = 2;
+  ctx.fill();
+  ctx.stroke();
+  map.addImage(ANCIENT_DOT, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
+}
+
+/**
+ * Applies the historical layer state in place: visibility, year filter and the modern layers
+ * (land turns blank so polities stand out; modern names hide; modern borders dim).
+ */
+export function applyHistorical(
+  map: MapLibreMap,
+  on: boolean,
+  year: number | null,
+  settings: MapSettings,
+  c: MapColors,
+) {
+  if (on && map.getLayer(COUNTRY_FILL_LAYER)) {
+    map.setPaintProperty(COUNTRY_FILL_LAYER, 'fill-color', c.paper);
+  }
+  const shown = on ? year : null;
+  const ancient = shown !== null && shown <= ANCIENT_PLACES_END ? shown : null;
+  for (const id of HISTORY_LAYERS) {
+    if (!map.getLayer(id)) continue;
+    map.setLayoutProperty(id, 'visibility', visibility(on));
+    map.setFilter(id, historicalFilter(id.startsWith('ancient') ? ancient : shown));
+  }
+  for (const id of MODERN_NAME_LAYERS) {
+    const group = id === 'country-labels' ? 'labels' : 'cities';
+    if (map.getLayer(id))
+      map.setLayoutProperty(id, 'visibility', visibility(!on && settings[group]));
+  }
+  for (const id of MODERN_BORDER_LAYERS) {
+    if (map.getLayer(id))
+      map.setPaintProperty(
+        id,
+        'line-opacity',
+        on ? MODERN_BORDER_OPACITY.on : MODERN_BORDER_OPACITY.off,
+      );
+  }
+}
+
 /** Id of the layer event markers are inserted below (markers never hide city/country labels). */
 export const MARKERS_BEFORE_LAYER = 'cities-dot';
 
@@ -108,6 +184,13 @@ export function buildBasemapStyle(
         attribution:
           '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Modern borders.',
       },
+      // Tiles load only while a layer from it is visible (the historical borders toggle).
+      [HISTORY_SOURCE]: {
+        type: 'vector',
+        url: `pmtiles://${origin}/map-assets/history.pmtiles`,
+        attribution:
+          'Historical borders: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a> (Seshat, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Ancient places: <a href="https://pleiades.stoa.org/" target="_blank" rel="noopener">Pleiades</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>).',
+      },
     },
     // The globe sits on the page like an object: space is paper, with a faint blue rim.
     sky: {
@@ -126,6 +209,23 @@ export function buildBasemapStyle(
         paint: { 'fill-color': countryFill(settings.style, c) },
       },
       {
+        id: POLITY_FILL_LAYER,
+        type: 'fill',
+        source: HISTORY_SOURCE,
+        'source-layer': 'polities',
+        filter: historicalFilter(null),
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-color': [
+            'match',
+            ['get', 'c'],
+            ...c.political.flatMap((col, i) => [i, col]),
+            c.land,
+          ] as unknown as ExpressionSpecification,
+          'fill-opacity': 0.92,
+        },
+      },
+      {
         id: 'coastline',
         type: 'line',
         source: BASEMAP_SOURCE,
@@ -134,6 +234,19 @@ export function buildBasemapStyle(
         paint: {
           'line-color': c.coast,
           'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.3, 4, 0.7, 8, 1.2],
+        },
+      },
+      {
+        id: 'polities-line',
+        type: 'line',
+        source: HISTORY_SOURCE,
+        'source-layer': 'polities',
+        filter: historicalFilter(null),
+        layout: { 'line-join': 'round', visibility: 'none' },
+        paint: {
+          'line-color': c.label,
+          'line-opacity': 0.55,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.1],
         },
       },
       {
@@ -228,6 +341,47 @@ export function buildBasemapStyle(
           'symbol-sort-key': ['get', 'scalerank'],
         },
         paint: { 'text-color': c.inkMuted, 'text-halo-color': c.paper, 'text-halo-width': 1.2 },
+      },
+      {
+        // One symbol per place: the dot and its name are placed (or hidden) together, so dense
+        // areas thin out instead of filling with dots.
+        id: 'ancient-places',
+        type: 'symbol',
+        source: HISTORY_SOURCE,
+        'source-layer': 'ancient_places',
+        minzoom: 3.5,
+        filter: historicalFilter(null),
+        layout: {
+          visibility: 'none',
+          'icon-image': ANCIENT_DOT,
+          'text-field': ['get', 'name'],
+          'text-font': ['hg-serif-italic'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 3.5, 11, 8, 14],
+          'text-anchor': 'top',
+          'text-offset': [0, 0.45],
+          'text-padding': 4,
+          // Better-attested places first (a display order only, not a ranking of importance).
+          'symbol-sort-key': ['-', 0, ['get', 'n']],
+        },
+        paint: { 'text-color': c.inkMuted, 'text-halo-color': c.paper, 'text-halo-width': 1.2 },
+      },
+      {
+        id: 'polity-labels',
+        type: 'symbol',
+        source: HISTORY_SOURCE,
+        'source-layer': 'polity_labels',
+        filter: historicalFilter(null),
+        layout: {
+          visibility: 'none',
+          'text-field': ['get', 'name'],
+          'text-font': ['hg-serif-semibold'],
+          // Larger territories get larger labels and are placed first.
+          'text-size': ['interpolate', ['linear'], ['get', 'area'], 0, 10, 500000, 12, 5000000, 15],
+          'text-max-width': 8,
+          'text-padding': 3,
+          'symbol-sort-key': ['-', 0, ['get', 'area']],
+        },
+        paint: { 'text-color': c.label, 'text-halo-color': c.land, 'text-halo-width': 1.2 },
       },
       {
         id: 'country-labels',

@@ -4,7 +4,7 @@ An interactive historical atlas for exploring world history by place and time, o
 map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
 read-only.
 
-> **Status:** MVP complete (Phases 1–7 approved). Phase 8a (dataset + images) approved; Phase 8b (pages, collections, journeys) approved; Phase 9 next. See `docs/PROGRESS.md`.
+> **Status:** MVP complete (Phases 1–7 approved). Phase 8a (dataset + images) approved; Phase 8b (pages, collections, journeys) approved; Phase 9 (historical borders, ancient places) approved; Phase 10 next. See `docs/PROGRESS.md`.
 
 ## Stack
 React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap

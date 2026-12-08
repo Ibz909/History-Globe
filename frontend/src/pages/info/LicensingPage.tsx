@@ -25,6 +25,13 @@ export function LicensingPage() {
             Natural Earth map data is in the public domain (
             <a href="https://www.naturalearthdata.com/about/terms-of-use/">terms of use</a>).
           </li>
+          <li>
+            Historical borders come from Cliopatria under{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and ancient place
+            names from Pleiades under{' '}
+            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Both may be reused
+            with credit; what was changed is listed on the Sources page.
+          </li>
         </ul>
         <h2>Images</h2>
         <p>Images come from Wikimedia Commons and keep their own licences. Only these are used:</p>

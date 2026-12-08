@@ -80,3 +80,15 @@ How events get into History Globe, and what the data does and does not claim.
 - The selection is drafted, then reviewed: every collection starts `pending_review` and only the
   owner sets `verified`. Introductions are written by the owner; until then a placeholder shows.
 
+
+## 9. Historical borders and ancient places
+- **Borders** come from Cliopatria (Seshat). Its authors call these maps "one version" of past
+  territory, so every view of them says *approximate*. The map shows one year: the selected
+  event's start year, else the playback year, else the start of the time range.
+- Cliopatria nests entities (a kingdom and the duchies it held). Only the top level is drawn;
+  members are part of it. Land without a recorded state for that year is left blank, not guessed.
+- Today's borders stay visible, dimmed, and today's names are hidden while the layer is on.
+- **Ancient places** come from Pleiades: settlements with a precise location and dated records,
+  each shown for the span of its dated attestations (modern-name records excluded), and only up to
+  AD 640.
+- Neither source is edited here; the changes made for the map are listed in `DATA_LICENSES.md`.

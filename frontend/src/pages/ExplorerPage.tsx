@@ -8,6 +8,7 @@ import { EventDetails } from '../components/explorer/EventDetails';
 import { EventList } from '../components/explorer/EventList';
 import { FilterPanel } from '../components/explorer/FilterPanel';
 import { GlobalSearch } from '../components/explorer/GlobalSearch';
+import { HistoricalLegend } from '../components/explorer/HistoricalLegend';
 import { JourneyBar } from '../components/explorer/JourneyBar';
 import { MobileSheet } from '../components/explorer/MobileSheet';
 import { RelatedEvents } from '../components/explorer/RelatedEvents';
@@ -38,6 +39,7 @@ import {
   writeJourney,
 } from '../features/collections/journey';
 import { periodOf } from '../features/events/periods';
+import { bordersYear } from '../features/map/historicalBorders';
 import {
   useCollection,
   useCountryEvents,
@@ -349,6 +351,12 @@ export function ExplorerPage() {
   const playRange = playback.range ?? derivedRange;
   const playWindow = playYear !== null && playRange ? stepWindow(playYear, playRange) : null;
 
+  // Historical borders follow the selected event, else playback, else the range start.
+  const bordersAt = urlState.historical
+    ? bordersYear({ eventStart: event?.start.year ?? null, playYear, rangeFrom: filters.from })
+    : null;
+  const historicalLegend = urlState.historical ? <HistoricalLegend at={bordersAt} /> : null;
+
   // Any change to the range or other filters ends playback (its steps no longer apply).
   const rangeKey = `${filters.from}:${filters.to}:${searchParams.get('cat')}:${searchParams.get('cont')}:${searchParams.get('in')}:${searchParams.get('q')}`;
   const { stop: stopPlayback } = playback;
@@ -559,7 +567,17 @@ export function ExplorerPage() {
           <LazyMapView
             ref={mapRef}
             settings={settings}
-            extraControls={<MapSettingsMenu />}
+            extraControls={
+              <MapSettingsMenu
+                historical={{
+                  on: urlState.historical,
+                  onChange: (historical) => {
+                    update({ historical });
+                  },
+                }}
+              />
+            }
+            historical={urlState.historical ? { year: bordersAt?.year ?? null } : null}
             initialCenter={initialView.center}
             initialZoom={initialView.zoom}
             projection={urlState.projection}
@@ -624,9 +642,12 @@ export function ExplorerPage() {
             </div>
           )}
 
-          {journeyBar && (
-            <div className="absolute top-[7.25rem] right-16 left-3 z-20 lg:right-auto lg:top-auto lg:bottom-4 lg:left-4">
+          {/* Journey and borders legend stack: under the projection toggle on mobile (journey
+              first), bottom-left on desktop (journey at the bottom). */}
+          {(journeyBar || historicalLegend) && (
+            <div className="absolute top-[7.25rem] right-16 left-3 z-20 flex flex-col items-start gap-2 lg:top-auto lg:right-auto lg:bottom-4 lg:left-4 lg:flex-col-reverse">
               {journeyBar}
+              {historicalLegend}
             </div>
           )}
 

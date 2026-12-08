@@ -21,11 +21,15 @@ describe('map URL state', () => {
       zoom: 4.25,
       country: 'FRA',
       event: null,
+      historical: true,
     };
     const params = writeMapUrlState(new URLSearchParams('from=-500'), state);
     expect(params.get('from')).toBe('-500');
     expect(parseMapUrlState(params)).toEqual(state);
+    expect(params.get('hist')).toBe('1');
     expect(writeMapUrlState(params, { ...state, country: null }).has('sel')).toBe(false);
+    expect(writeMapUrlState(params, { ...state, historical: false }).has('hist')).toBe(false);
+    expect(parseMapUrlState(new URLSearchParams('hist=yes')).historical).toBe(false);
   });
 
   it('accepts only valid QIDs and shows one selection at a time', () => {

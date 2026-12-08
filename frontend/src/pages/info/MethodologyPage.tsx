@@ -66,6 +66,24 @@ export function MethodologyPage() {
             separately, as the historical context of an event.
           </li>
         </ul>
+        <h2>Historical borders</h2>
+        <ul>
+          <li>
+            The optional historical borders layer shows the states recorded by Cliopatria for one
+            year: the selected event’s start year, otherwise the playback year, otherwise the start
+            of the time range. Its authors describe these maps as one version of past territory;
+            borders were often uncertain or contested, so they are always labelled approximate.
+          </li>
+          <li>
+            Land with no state recorded for that year is left blank. Today’s borders stay on the
+            map, dimmed, and today’s country names are hidden so they are not mistaken for past
+            ones.
+          </li>
+          <li>
+            Ancient place names come from the Pleiades gazetteer and are shown only up to AD 640,
+            each for the years in which Pleiades records it.
+          </li>
+        </ul>
         <h2>Categories and periods</h2>
         <ul>
           <li>Each event’s main category is an editorial choice.</li>

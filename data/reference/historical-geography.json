@@ -1,0 +1,60 @@
+{
+  "max_tile_zoom": 6,
+  "years": "astronomical in the tiles (1 BCE = 0); sources use signed years, no year zero",
+  "sources": [
+    {
+      "dataset": "Cliopatria cliopatria.geojson",
+      "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/v0.2.2/cliopatria.geojson.zip",
+      "version": "v0.2.2",
+      "sha256": "20d8e38baf8ea958d149883bc9b8e10f72c703bfdc79cb655b4fe16534c2f003",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "dataset": "Pleiades places.csv",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/gis/places.csv",
+      "version": "v4.1",
+      "sha256": "5dd09b1a92c53e50cb9962bab44df12c5f0b7b683d4f228367d843637cfe5a59",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "dataset": "Pleiades places_place_types.csv",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/gis/places_place_types.csv",
+      "version": "v4.1",
+      "sha256": "846acc52098771ead0ee673bf92e8304906389fc681c1750107f28d584e09d24",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "dataset": "Pleiades location_points.csv",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/gis/location_points.csv",
+      "version": "v4.1",
+      "sha256": "20edc5ef9748354fe917a17ba949a17c7af8cc593e07522926924eada64d080d",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "dataset": "Pleiades location_polygons.csv",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/gis/location_polygons.csv",
+      "version": "v4.1",
+      "sha256": "4946c2e5be47797c5e80dffba66c26e40fd2be94e4677c770d1f82ddac124452",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "dataset": "Pleiades names.csv",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/v4.1/data/gis/names.csv",
+      "version": "v4.1",
+      "sha256": "04716712d78dce2b43c9d093ba908d8397ee17496ffec8644e84a4bad1dac02d",
+      "retrieved": "2026-12-02",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  ]
+}

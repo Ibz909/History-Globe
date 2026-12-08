@@ -46,3 +46,30 @@
   covers), and all together on `/sources`.
 - Metadata text from Commons (creator, description) is HTML. It is converted to plain text and
   never rendered as HTML.
+
+## Cliopatria (historical borders, Phase 9)
+- **Source:** Seshat Global History Databank, Cliopatria v0.2.2,
+  https://github.com/Seshat-Global-History-Databank/cliopatria (description: Scientific Data 2025,
+  https://doi.org/10.1038/s41597-025-04516-9). File, URL and SHA-256 in
+  `data/reference/historical-geography.json`.
+- **Licence:** CC BY 4.0 (the dataset's own `LICENSE.md`, downloaded to `data/raw/cliopatria/`).
+- **Attribution:** on the map whenever the layer is on (MapLibre attribution: "Historical borders:
+  Cliopatria (Seshat, CC BY 4.0)"), in every polity card, on `/sources` and in
+  `THIRD_PARTY_NOTICES.md`.
+- **Changes made (CC BY asks for them to be indicated):** only top-level rows are kept (rows with a
+  `MemberOf` are drawn as part of their grouping); parentheses are removed from grouping names;
+  years are converted to astronomical years (BCE − 1); attributes are reduced to name, years,
+  area, Wikidata id and a colour index; label points are computed; geometry is simplified per zoom
+  by tippecanoe (tiles capped at z6). Borders are labelled approximate everywhere they appear.
+
+## Pleiades (ancient place names, Phase 9)
+- **Source:** Pleiades gazetteer (ISAW, New York University), `pleiades.datasets` release v4.1
+  (2025-05-28), https://pleiades.stoa.org/. Files, URLs and SHA-256 in
+  `data/reference/historical-geography.json`.
+- **Licence:** CC BY 3.0 (Pleiades download page and the dataset README).
+- **Attribution:** on the map whenever the layer is on ("Ancient places: Pleiades (CC BY 3.0)"), on
+  `/sources` and in `THIRD_PARTY_NOTICES.md`.
+- **Changes made:** only settlements with a precise location and at least one dated location or
+  name; one point per place (Pleiades' representative point) with its title; the years span its
+  dated attestations, leaving out modern ones (starting 1500 or later), converted to astronomical
+  years. Shown only for years up to AD 640, the end of Pleiades' Late Antique period.

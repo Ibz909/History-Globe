@@ -27,6 +27,19 @@ export function SourcesPage() {
             coastlines, cities and place names for the map. Public domain.
           </li>
           <li>
+            <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a>{' '}
+            v0.2.2 (Seshat Global History Databank): historical borders, 3400 BCE – 2024 CE.{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Modified: only
+            top-level states are drawn, years are converted and shapes simplified for the map.
+          </li>
+          <li>
+            <a href="https://pleiades.stoa.org/">Pleiades</a> (ISAW, New York University), release
+            v4.1: ancient place names, shown up to AD 640.{' '}
+            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Modified:
+            settlements with a precise location and dated records only, one point and name per
+            place.
+          </li>
+          <li>
             <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>: images, each under its
             own licence and credited below and wherever it appears.
           </li>

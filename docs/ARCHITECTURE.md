@@ -411,3 +411,29 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
 - Image credits appear wherever an image does, including collection covers; `/credits` lists them
   all for the Sources page.
 
+
+## ADR-039 — Historical borders and ancient places as one optional layer (Phase 9)
+- **Data:** Cliopatria v0.2.2 (CC BY 4.0) for polities, Pleiades v4.1 (CC BY 3.0) for ancient
+  places; non-commercial and copyleft sets were rejected (DATA_SOURCES). `npm run map:history`
+  (`data-pipeline/history/`) → `frontend/public/map-assets/history.pmtiles` (17.3 MB, z0–6, layers
+  `polities`, `polity_labels`, `ancient_places`), separate from the basemap so either can be rebuilt
+  alone. Tiles load only while the layer is on.
+- **Years:** both sources use signed years without a year 0; converted once, in the pipeline, to
+  astronomical years (`history/years.py`). Cliopatria's README says "negative for BCE" and its
+  known dates agree (Han from −206, Augustus from −27); its few rows ending at 0 are kept as 1 BCE.
+- **No dropped features:** each row is one polity for a span of years, so tippecanoe may simplify
+  geometry (`--low-detail=10` below z6) but never drop rows; a dropped row would silently erase a
+  state. Low-zoom tiles hold every era at once (~1 MB each); accepted because they load only on
+  demand.
+- **Nesting:** only rows without `MemberOf` are drawn; a grouping such as "(Kingdom of England)"
+  covers its members, so no land is painted twice in one year.
+- **One year at a time:** the selected event's start year, else the playback year, else the range
+  start; nothing chosen → nothing drawn and the legend asks for a year. A MapLibre filter
+  (`from ≤ year ≤ to`) switches years in place, with no tile reload.
+- **Modern vs historical:** while on, modern land is blank (paper), modern names and cities hide,
+  modern borders stay at 35 % opacity; the legend says "Modern borders, dimmed". A click names the
+  polity (span, Wikidata) and keeps the modern country one click away.
+- **State:** the layer is in the URL (`hist=1`), not the localStorage settings, so shared links and
+  journeys keep it (CLAUDE.md: the URL is the source of truth).
+- Pleiades names show only to AD 640 (Pleiades' end of Late Antiquity), one symbol per place so dot
+  and name collide together.

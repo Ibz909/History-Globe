@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-/** Map styles that exist. Atlas/terrain styles arrive in Phase 9 and are not listed until then. */
+/** Map styles that exist (a terrain style was dropped in Phase 9: large and mostly cosmetic). */
 export type MapStyleId = 'natural' | 'political';
 
 export interface MapSettings {

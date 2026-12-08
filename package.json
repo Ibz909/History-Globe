@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "npm run dev --prefix frontend",
     "map:data": "cd data-pipeline && uv run python -m basemap.build",
+    "map:history": "cd data-pipeline && uv run python -m history.build",
     "map:fonts": "npm run fonts --prefix frontend",
-    "map:build": "npm run map:data && npm run map:fonts",
+    "map:build": "npm run map:data && npm run map:history && npm run map:fonts",
     "data:manifest": "cd data-pipeline && uv run python -m manifest.resolve",
     "data:seed": "cd data-pipeline && uv run python -m pipeline.build",
     "typecheck": "npm run typecheck --prefix frontend",

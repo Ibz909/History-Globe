@@ -29,7 +29,7 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 ## Commands
 Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`). Run from the repo root.
 - Install: `npm ci --prefix frontend && (cd backend && uv sync) && (cd data-pipeline && uv sync)`
-- Map + font assets (Natural Earth → PMTiles; Source Serif/Sans → glyph PBFs + WOFF2; gitignored): `npm run map:build` (parts: `map:data`, `map:fonts`)
+- Map + font assets (Natural Earth → PMTiles; Cliopatria + Pleiades → history.pmtiles; Source Serif/Sans → glyph PBFs + WOFF2; gitignored): `npm run map:build` (parts: `map:data`, `map:history`, `map:fonts`)
 - Seed data (Wikidata, ≤1 req/s, cached in data/raw): `npm run data:manifest` (names → QIDs → data/manifests/events.toml) then `npm run data:seed` (→ data/seed/events.json + report.md; add `-- --refresh` to re-fetch)
 - Design fixture (Phase 2, Wikidata): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Local DB (Colima + Docker, PostGIS): `colima start` once per boot, then `npm run db:up` (needs repo-root `.env` from `.env.example`) → `npm run db:migrate` → `npm run db:seed` (events + `data/collections/collections.toml`); stop with `npm run db:down`
