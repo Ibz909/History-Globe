@@ -4,11 +4,23 @@ import { calendarNote, formatEventDate } from '../../utils/eventDates';
 import { CategoryBadge } from '../ui/CategoryBadge';
 import { EmptyState, PlaceholderText } from '../ui/Notices';
 
-export function EventDetails({ event }: { event: HistoricalEvent }) {
+export function EventDetails({
+  event,
+  loading = false,
+}: {
+  event: HistoricalEvent;
+  loading?: boolean;
+}) {
   const note = calendarNote(event.start);
   const where = [...new Set([...event.locationNames, ...event.modernCountries])];
   return (
     <article className="space-y-6">
+      {event.contentNotice && (
+        <p className="border-l-2 border-danger pl-3 text-sm text-ink">
+          <span className="font-semibold">Content notice.</span> This entry concerns violence and
+          loss of life.
+        </p>
+      )}
       <header className="space-y-3">
         <CategoryBadge category={event.category} />
         <h2 className="text-2xl first-letter:uppercase">{event.title}</h2>
@@ -33,12 +45,22 @@ export function EventDetails({ event }: { event: HistoricalEvent }) {
               <MapPinOff aria-hidden className="mt-0.5 size-4 shrink-0" />
             )}
             <dd>
-              {where.length > 0 ? where.join(' · ') : 'Location not recorded'}
+              {where.length > 0
+                ? where.join(' · ')
+                : loading
+                  ? 'Loading…'
+                  : 'Location not recorded'}
               {event.locations.length === 0 && (
                 <span className="block">No single mapped point for this event.</span>
               )}
             </dd>
           </div>
+          {event.historicalContext && event.historicalContext.length > 0 && (
+            <div className="text-ink-muted">
+              <dt className="inline">At the time: </dt>
+              <dd className="inline">{event.historicalContext.join(' · ')}</dd>
+            </div>
+          )}
         </dl>
       </header>
 
@@ -92,6 +114,21 @@ export function EventDetails({ event }: { event: HistoricalEvent }) {
             </a>
             <span className="text-ink-muted"> — CC0</span>
           </li>
+          {event.wikipediaUrl && (
+            <li>
+              <a
+                href={event.wikipediaUrl}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 text-focus underline decoration-focus/40 underline-offset-2 hover:decoration-focus"
+              >
+                Wikipedia article
+                <ExternalLink aria-hidden className="size-3.5" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <span className="text-ink-muted"> — reference only</span>
+            </li>
+          )}
         </ul>
       </section>
     </article>

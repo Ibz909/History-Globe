@@ -4,8 +4,12 @@ version = "0.1.0"
 description = "History Globe read-only API (FastAPI)"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20,<1.21",
     "fastapi>=0.165,<0.166",
+    "geoalchemy2>=0.21,<0.22",
+    "psycopg[binary]>=3.3,<3.4",
     "pydantic-settings>=2.12",
+    "sqlalchemy>=2.1,<2.2",
     "uvicorn[standard]>=0.55,<0.56",
 ]
 

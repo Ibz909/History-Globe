@@ -1,0 +1,143 @@
+"""API response models (Pydantic v2). Field names are camelCase-free snake_case JSON."""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import TypeVar
+
+from pydantic import BaseModel
+
+T = TypeVar("T")
+
+
+class DateOut(BaseModel):
+    year: int  # astronomical (1 BCE = 0)
+    month: int | None = None
+    day: int | None = None
+    precision: str
+    calendar: str
+    approximate: bool = False
+
+
+class Point(BaseModel):
+    lng: float
+    lat: float
+
+
+class Linked(BaseModel):
+    qid: str
+    label: str
+
+
+class CountryRef(BaseModel):
+    id: str
+    name: str
+
+
+class SourceOut(BaseModel):
+    kind: str
+    url: str
+    licence: str
+    use: str
+    retrieved: dt.datetime | None
+
+
+class EventSummary(BaseModel):
+    id: str
+    title: str
+    category: str
+    start: DateOut
+    end: DateOut | None
+    date_uncertain: bool
+    continent: str | None
+    period: str
+    location: Point | None  # first location, if any
+    content_notice: bool
+    status: str
+
+
+class RelatedOut(BaseModel):
+    relation: str
+    event: EventSummary
+
+
+class EventDetail(EventSummary):
+    wikidata_id: str
+    alt_names: list[str]
+    description: str | None
+    summary: str | None
+    significance: str | None
+    date_property: str
+    date_variants: list[DateOut]
+    earliest: DateOut | None
+    latest: DateOut | None
+    suggested_categories: list[str]
+    instance_of: list[Linked]
+    locations: list[Point]
+    location_names: list[str]
+    countries: list[CountryRef]
+    historical_context: list[Linked]
+    participants: list[Linked]
+    sources: list[SourceOut]
+    licence: str
+    retrieved: dt.datetime
+
+
+class Page[T](BaseModel):
+    items: list[T]
+    total: int
+    limit: int
+    offset: int
+
+
+class CategoryOut(BaseModel):
+    id: str
+    label: str
+    icon: str
+    event_count: int
+
+
+class CountrySummary(BaseModel):
+    id: str
+    name: str
+    continent: str
+    subregion: str
+    event_count: int
+
+
+class CountryDetail(CountrySummary):
+    name_long: str
+    aliases: list[str]
+    type: str
+    sovereign: str
+    region: str
+    wikidata: str | None
+    label_point: Point
+    bbox: tuple[float, float, float, float]
+
+
+class SearchResults(BaseModel):
+    query: str
+    countries: list[CountrySummary]
+    events: list[EventSummary]
+
+
+class DensityBucket(BaseModel):
+    start: int  # astronomical year, inclusive
+    end: int  # exclusive
+    count: int
+
+
+class Density(BaseModel):
+    bucket_years: int
+    buckets: list[DensityBucket]
+
+
+class Metadata(BaseModel):
+    events: int
+    countries: int
+    visible_statuses: list[str]
+    seed_generated: dt.datetime | None
+    last_import: dt.datetime | None
+    licence_note: str
+    sources: list[dict[str, str]]

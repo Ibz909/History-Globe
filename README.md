@@ -4,7 +4,7 @@ An interactive historical atlas for exploring world history by place and time, o
 map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
 read-only.
 
-> **Status:** Phases 1–4 approved; Phase 5 (backend) next. See `docs/PROGRESS.md`.
+> **Status:** Phases 1–5 approved; Phase 6 (map + data) next. See `docs/PROGRESS.md`.
 
 ## Stack
 React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
@@ -13,7 +13,7 @@ React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-host
 
 ## Prerequisites (macOS)
 ```bash
-brew install node@24 uv tippecanoe
+brew install node@24 uv tippecanoe colima docker docker-compose
 ```
 Node 24 must be first on your `PATH` (`node -v` should print v24). For example:
 `export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`.
@@ -23,6 +23,9 @@ Node 24 must be first on your `PATH` (`node -v` should print v24). For example:
 npm ci --prefix frontend
 (cd backend && uv sync) && (cd data-pipeline && uv sync)
 npm run map:build      # downloads Natural Earth + fonts; builds PMTiles, glyphs, web fonts
+cp .env.example .env   # then set a local HG_DB_PASSWORD (and the same in the two URLs)
+colima start && npm run db:up && npm run db:migrate && npm run db:seed
+npm run api            # http://localhost:8000/api/v1/docs
 npm run dev            # http://localhost:5173
 ```
 
@@ -34,7 +37,8 @@ npm run typecheck && npm run lint && npm test && npm run build
 ## Repository layout
 ```
 frontend/        React app (map POC in src/components/map)
-backend/         FastAPI app (/api/v1/health for now)
+backend/         FastAPI + SQLAlchemy/PostGIS API (read-only), Alembic migrations, seed importer
+db/              local PostGIS image (postgres:18 + PostGIS from PGDG; multi-arch)
 data-pipeline/   basemap build (Natural Earth → PMTiles) and the Wikidata seed pipeline
 data/manifests/  curated event list (names → QIDs)
 data/seed/       seed dataset (CC0) + coverage report

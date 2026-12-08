@@ -39,7 +39,7 @@ export function FilterPanel({ events, countrySearch, onCollapse }: FilterPanelPr
       </div>
       {countrySearch && <div className="px-5 pb-4">{countrySearch}</div>}
       <p className="mx-5 mb-3 border-l-2 border-bronze pl-3 text-xs text-ink-muted">
-        Event search and filters are switched off until real data arrives.
+        Event search and filters arrive in the next phase.
       </p>
 
       <fieldset disabled className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5">
@@ -104,7 +104,7 @@ export function FilterPanel({ events, countrySearch, onCollapse }: FilterPanelPr
 
       <div className="flex items-center justify-between border-t border-rule px-5 py-3">
         <p className="text-sm text-ink-muted">
-          <span className="font-semibold text-ink tabular-nums">{events.length}</span> sample events
+          <span className="font-semibold text-ink tabular-nums">{events.length}</span> events
         </p>
         <Button variant="quiet" disabled icon={<RotateCcw aria-hidden className="size-4" />}>
           Reset

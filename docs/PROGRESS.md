@@ -1,5 +1,57 @@
 # Progress
 
+## Phase 5 — Backend ✅ approved 2026-11-29
+Branch `feat/phase-5-backend` (stacked on `feat/phase-4-data-pipeline`). PRs #1–#4 are unmerged;
+nothing is merged into `main`.
+
+### Done
+- **Local database:**
+  - Colima, the Docker CLI and Compose installed with Homebrew.
+  - PostgreSQL 18 + PostGIS 3.7.0, built from official sources (`db/Dockerfile`), because the
+    upstream PostGIS image is amd64-only.
+  - Bound to 127.0.0.1 only; a random local password in the gitignored `.env`.
+- **Schema** (Alembic `0001`): categories, countries, events (integer dates, check constraints,
+  overlap and search indexes), event_locations (GiST), event_countries, sources, import_runs.
+- **Importer** (`npm run db:seed`): strict validation, one transaction, idempotent, removes events
+  dropped from the seed, and **never overwrites a review decision**.
+- **API** (12 endpoints, OpenAPI at `/api/v1/docs`): overlap-rule year filters, country, continent,
+  category, text and bbox (including across 180°). Pagination, GeoJSON for the map, grouped search,
+  timeline density, one error shape, limits, CORS, caching headers.
+- **Visibility:** development serves unverified imports with an "Unverified data" notice.
+  Production refuses to start unless only `verified` is visible.
+- **Frontend on real data:** TanStack Query client. Markers (all 119 locations), the timeline, the
+  list, the event panel (with "At the time", content notices and a Wikipedia reference link), the
+  country panel and Home featured events all come from the API. Clear error state; the fixture is
+  removed.
+- **CI:** separate frontend, data-pipeline and backend jobs; the backend job runs Pytest against a
+  PostGIS service container.
+
+### Validation (all run 2026-11-29)
+| Check | Result |
+|---|---|
+| Backend Pytest | **43/43** against real PostGIS: migration down/up, import matches seed, idempotent re-import, review status kept, stale removal, invalid seed rolls back; overlap rule on 9 ranges incl. BCE and open ends (expected values computed from the seed); multi-year match; category/continent/country combos; bbox incl. antimeridian; search; pagination; GeoJSON; density sums; detail (BCE/Julian/uncertain); related; errors (404/422/414/405); SQL-like input; status visibility; production guard |
+| Frontend | Vitest 64/64 (incl. category contract with the backend, adapters, API errors); typecheck and lint pass |
+| Pipeline | Pytest 30/30, Ruff pass |
+| Browser (dev + API) | Explorer shows 176 events, markers and counts from the DB; Battle of Adwa detail from the API; Egypt panel lists its 5 events; console clean |
+| API smoke | all 12 endpoints respond; `/api/v1/docs` served |
+
+### Known issues and limitations
+- **The "data unavailable" banner could not be shown live:** with the API stopped, the browser
+  served cached responses (5-minute caching, working as designed). The error path is covered by
+  API-client unit tests instead.
+- After a re-import, browsers may show old data for up to 5 minutes (the cache max-age).
+- Filters, search UI and playback are still off (Phase 6/7). The timeline's fixed range shows
+  pre-800 BCE events as "+N earlier".
+- No rate limiting in the app yet (for deployment, Phase 11). Collections, country histories and
+  the sources page come in Phase 8.
+- Backend tests need the local database running (`colima start`, `npm run db:up`).
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Waiting for permission to merge PRs #1–#5 into `main` (in order). The Phase 6 plan has been
+presented.
+
+
 ## Phase 4 — Data pipeline ✅ approved 2026-11-28
 Branch `feat/phase-4-data-pipeline` (stacked on `feat/phase-3-map-engine`). PRs #1–#3 are
 unmerged; nothing is merged into `main`.
@@ -65,8 +117,7 @@ The smallest are exploration (5), economy (6), space (6), art (8) and science (8
 - Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
 
 ### Next step
-Waiting for permission to merge PRs #1–#4 into `main` (in order). The Phase 5 plan has been
-presented.
+Phase 5 (see above).
 
 
 ## Phase 3 — Map engine ✅ approved 2026-11-28

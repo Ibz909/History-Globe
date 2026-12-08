@@ -12,7 +12,7 @@ import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import './maplibreWorker';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { HistoricalEvent } from '../../types/event';
+import type { FeatureCollection, Point as GeoPoint } from 'geojson';
 import { getCategory, isCategoryId } from '../../features/events/categories';
 import type { MapSettings } from '../../store/mapSettings';
 import type { ProjectionMode } from '../../utils/mapUrlState';
@@ -34,6 +34,7 @@ import {
   EVENT_SELECTED_LAYER,
   addCategoryImages,
   addEventLayers,
+  setEventData,
 } from './eventMarkers';
 
 // Register the pmtiles:// protocol once per page (module scope is StrictMode-safe).
@@ -54,7 +55,8 @@ interface MapViewProps {
   settings: MapSettings;
   selectedCountry: string | null;
   selectedEvent: string | null;
-  events: readonly HistoricalEvent[];
+  /** Event points (one feature per location) from the API's /events/geojson. */
+  eventPoints: FeatureCollection<GeoPoint> | null;
   onViewChange?: (center: [number, number], zoom: number) => void;
   onSelectCountry?: (id: string) => void;
   onSelectEvent?: (id: string) => void;
@@ -182,7 +184,7 @@ export function MapView(props: MapViewProps) {
       map.setProjection(toMaplibreProjection(latest.current.projection));
       addEventLayers(
         map,
-        latest.current.events,
+        latest.current.eventPoints,
         getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim(),
         latest.current.settings.markers,
       );
@@ -325,6 +327,12 @@ export function MapView(props: MapViewProps) {
     if (ready && map && colors)
       applySettings(map, { style, borders, labels, cities, markers }, colors);
   }, [ready, style, borders, labels, cities, markers]);
+
+  // New event data: swap the source's data in place.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (ready && map) setEventData(map, props.eventPoints);
+  }, [ready, props.eventPoints]);
 
   // Selected event ring.
   useEffect(() => {

@@ -30,6 +30,7 @@ stop. Status is tracked in `PROGRESS.md`.
 | `feat/phase-2-design` | `feat/phase-1-foundation` | Phase 2 approved 2026-11-28; PR #2 (stacked on #1); **merge awaiting permission** |
 | `feat/phase-3-map-engine` | `feat/phase-2-design` | Phase 3 approved 2026-11-28; PR #3 (stacked on #2); **merge awaiting permission** |
 | `feat/phase-4-data-pipeline` | `feat/phase-3-map-engine` | Phase 4 approved 2026-11-28; PR #4 (stacked on #3); **merge awaiting permission** |
+| `feat/phase-5-backend` | `feat/phase-4-data-pipeline` | Phase 5 approved 2026-11-29; PR #5 (stacked on #4); **merge awaiting permission** |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

@@ -9,6 +9,7 @@ import { EmptyState } from '../ui/Notices';
 interface CountryDetailsProps {
   code: string;
   country: Country | null;
+  /** Events within this country's present-day borders. */
   events: readonly HistoricalEvent[];
   onSelectEvent: (id: string) => void;
   onZoomTo: (country: Country) => void;
@@ -23,9 +24,7 @@ export function CountryDetails({
   onZoomTo,
 }: CountryDetailsProps) {
   const name = country?.name ?? null;
-  const here = name
-    ? events.filter((e) => e.modernCountries.some((c) => c === name || c === country?.nameLong))
-    : [];
+  const here = events; // already this country's events (from /countries/{id}/events)
   const dependent = country && country.type !== 'Sovereign country' && country.sovereign !== name;
   return (
     <article className="space-y-6">
@@ -70,7 +69,9 @@ export function CountryDetails({
             Filter to this country
           </Button>
         </div>
-        <p className="text-xs text-ink-muted">Filtering arrives with real event data.</p>
+        <p className="text-xs text-ink-muted">
+          Filtering by country arrives with the filters in the next phase.
+        </p>
       </header>
 
       <section className="space-y-2">
@@ -81,7 +82,7 @@ export function CountryDetails({
       <section className="space-y-2">
         <h3 className="text-lg">Events within its present-day borders</h3>
         {here.length === 0 ? (
-          <EmptyState>No sample events here yet.</EmptyState>
+          <EmptyState>No events here in the current dataset yet.</EmptyState>
         ) : (
           <ul className="divide-y divide-rule border-y border-rule">
             {here.map((e) => (

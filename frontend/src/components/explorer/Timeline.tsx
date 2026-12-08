@@ -8,7 +8,8 @@ import { IconButton } from '../ui/IconButton';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { cx } from '../ui/cx';
 
-// Static Phase 2 domain covering the fixture; Phase 7 makes it adaptive and zoomable.
+// Fixed domain until Phase 7 makes the timeline adaptive and zoomable. Earlier events are
+// counted in a "+N earlier" marker at the left edge rather than drawn off-chart.
 const DOMAIN: [number, number] = [-799, 2050];
 const TICKS = [-499, 1, 500, 1000, 1500, 2000]; // astronomical: 500 BCE, 1 CE, ...
 
@@ -24,6 +25,8 @@ interface TimelineProps {
 export function Timeline({ events, selectedEvent, onSelectEvent, compact = false }: TimelineProps) {
   const first = events[0];
   const last = events[events.length - 1];
+  const earlier = events.filter((e) => e.start.year < DOMAIN[0]);
+  const inRange = events.filter((e) => e.start.year >= DOMAIN[0]);
   return (
     <section
       aria-label="Timeline"
@@ -97,7 +100,17 @@ export function Timeline({ events, selectedEvent, onSelectEvent, compact = false
 
         {/* Event density strip: each event is a focusable button (non-map way to reach events) */}
         <ol className={cx('relative bg-paper-sunken', compact ? 'h-8' : 'h-10')}>
-          {events.map((e) => {
+          {earlier.length > 0 && (
+            <li className="absolute top-1/2 left-1 z-10 -translate-y-1/2">
+              <span
+                className="rounded-sm bg-paper-raised px-1 text-xs whitespace-nowrap text-ink-muted"
+                title={earlier.map((e) => e.title).join(', ')}
+              >
+                +{earlier.length} earlier
+              </span>
+            </li>
+          )}
+          {inRange.map((e) => {
             const { colorVar, label } = getCategory(e.category);
             const selected = e.id === selectedEvent;
             return (

@@ -6,7 +6,7 @@ import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { FilterChip, ToggleChip } from '../components/ui/Chip';
 import { Eyebrow } from '../components/ui/Eyebrow';
 import { IconButton } from '../components/ui/IconButton';
-import { EmptyState, PlaceholderText, SampleDataNotice } from '../components/ui/Notices';
+import { EmptyState, PlaceholderText, DataNotice } from '../components/ui/Notices';
 import { SearchField } from '../components/ui/SearchField';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { CATEGORIES } from '../features/events/categories';
@@ -154,7 +154,7 @@ export function DesignSystemPage() {
           <div className="grid max-w-3xl gap-4">
             <PlaceholderText what="summary" />
             <EmptyState />
-            <SampleDataNotice />
+            <DataNotice />
           </div>
         </Section>
       </main>

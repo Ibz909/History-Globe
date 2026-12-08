@@ -1,4 +1,5 @@
-import { FlaskConical, Info } from 'lucide-react';
+import { Info, ShieldAlert } from 'lucide-react';
+import { useMetadata } from '../../services/queries';
 import type { ReactNode } from 'react';
 
 /** Visible marker for prose that has not been written/reviewed yet (never fake content). */
@@ -22,20 +23,20 @@ export function EmptyState({ children }: { children?: ReactNode }) {
   );
 }
 
-/** Shown wherever fixture data is on screen (Phase 2 design only). */
-export function SampleDataNotice({
-  className,
-  short = false,
-}: {
-  className?: string;
-  short?: boolean;
-}) {
+/**
+ * Shown while this deployment serves records that the owner has not verified
+ * (development; production serves `verified` only, per CLAUDE.md).
+ */
+export function DataNotice({ className, short = false }: { className?: string; short?: boolean }) {
+  const { data } = useMetadata();
+  if (!data || data.visible_statuses.every((s) => s === 'verified')) return null;
   return (
     <p
+      title="Imported from Wikidata (CC0); not yet reviewed by the editor."
       className={`inline-flex items-center gap-1.5 rounded-sm bg-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-paper ${className ?? ''}`}
     >
-      <FlaskConical aria-hidden className="size-3.5" />
-      {short ? 'Sample data' : 'Sample data — design preview'}
+      <ShieldAlert aria-hidden className="size-3.5" />
+      {short ? 'Unverified data' : 'Unverified data — imported from Wikidata'}
     </p>
   );
 }

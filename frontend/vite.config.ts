@@ -33,7 +33,13 @@ function maplibreWorker(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), maplibreWorker()],
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Dev only: the browser talks to one origin; Vite forwards /api to the FastAPI server.
+    proxy: { '/api': 'http://127.0.0.1:8000' },
+  },
+  preview: { proxy: { '/api': 'http://127.0.0.1:8000' } },
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
