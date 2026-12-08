@@ -1,4 +1,5 @@
 import { Filter, ZoomIn } from 'lucide-react';
+import type { Country } from '../../features/countries/countryIndex';
 import type { HistoricalEvent } from '../../types/event';
 import { eventDateText } from '../../utils/eventDates';
 import { Button } from '../ui/Button';
@@ -7,14 +8,25 @@ import { EmptyState } from '../ui/Notices';
 
 interface CountryDetailsProps {
   code: string;
-  name: string | null;
+  country: Country | null;
   events: readonly HistoricalEvent[];
   onSelectEvent: (id: string) => void;
+  onZoomTo: (country: Country) => void;
 }
 
 /** SPEC §6: keep the modern state, events within its present borders and earlier polities apart. */
-export function CountryDetails({ code, name, events, onSelectEvent }: CountryDetailsProps) {
-  const here = name ? events.filter((e) => e.modernCountries.includes(name)) : [];
+export function CountryDetails({
+  code,
+  country,
+  events,
+  onSelectEvent,
+  onZoomTo,
+}: CountryDetailsProps) {
+  const name = country?.name ?? null;
+  const here = name
+    ? events.filter((e) => e.modernCountries.some((c) => c === name || c === country?.nameLong))
+    : [];
+  const dependent = country && country.type !== 'Sovereign country' && country.sovereign !== name;
   return (
     <article className="space-y-6">
       <header className="space-y-3">
@@ -22,15 +34,43 @@ export function CountryDetails({ code, name, events, onSelectEvent }: CountryDet
           Country · modern borders
         </p>
         <h2 className="text-2xl">{name ?? code}</h2>
+        {country && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            {country.nameLong !== country.name && (
+              <>
+                <dt className="text-ink-muted">Full name</dt>
+                <dd>{country.nameLong}</dd>
+              </>
+            )}
+            <dt className="text-ink-muted">Region</dt>
+            <dd>
+              {country.subregion}, {country.continent}
+            </dd>
+            {dependent && (
+              <>
+                <dt className="text-ink-muted">Status (Natural Earth)</dt>
+                <dd>
+                  {country.type}, {country.sovereign}
+                </dd>
+              </>
+            )}
+          </dl>
+        )}
         <div className="flex flex-wrap gap-2">
-          <Button disabled icon={<ZoomIn aria-hidden className="size-4" />}>
+          <Button
+            disabled={!country}
+            icon={<ZoomIn aria-hidden className="size-4" />}
+            onClick={() => {
+              if (country) onZoomTo(country);
+            }}
+          >
             Zoom to
           </Button>
           <Button disabled icon={<Filter aria-hidden className="size-4" />}>
             Filter to this country
           </Button>
         </div>
-        <p className="text-xs text-ink-muted">Zoom and filter arrive with the map engine.</p>
+        <p className="text-xs text-ink-muted">Filtering arrives with real event data.</p>
       </header>
 
       <section className="space-y-2">

@@ -26,7 +26,9 @@ does not use card stacks, gradients, glassmorphism, emoji or decorative icons.
 | `danger` | #9b2c2c | Errors |
 | `ocean` / `land` | #bfd0d6 / #ece5d3 | Map base |
 | `land-hover` / `land-selected` | #e2d6b8 / #d6bf8a | Map country states |
-| `map-border` / `map-label` | #8f8676 / #3a362f | Borders and map text |
+| `map-border` / `map-label` | #80776a / #3a362f | Borders (≥ 3.5:1 on land) and map text |
+| `ocean-label` / `coast` | #3b5561 / #8aa4ae | Sea names (≥ 4.9:1 on ocean) and coastline |
+| `pol-1` … `pol-7` | #ead9c3 #dbe2c6 #ecd5d0 #e2dbea #efe1b9 #d5e3d8 #e6d4c4 | Political style (MAPCOLOR7); map labels ≥ 8.3:1 on each |
 
 ### Categories
 There are 12 categories (SPEC §6), each a **colour + Lucide icon + label**. Colour is never used
@@ -54,7 +56,8 @@ under every colour-vision deficiency, which is why the icon and label carry the 
 
 ## Type
 - **Source Serif 4** (variable, roman + italic) for display, titles, panel headings and the
-  Wikidata description. On the map: country labels in Semibold caps.
+  Wikidata description. On the map: country labels in Semibold caps, and sea and ocean names in
+  Italic (oceans letter-spaced).
 - **Source Sans 3** (variable) for UI, body, captions and data. On the map: city labels (Regular,
   with capitals in Semibold).
 - Both are SIL OFL 1.1 and self-hosted as WOFF2. The map glyph PBFs are built from the same
@@ -103,6 +106,16 @@ under every colour-vision deficiency, which is why the icon and label carry the 
   - The expanded sheet shows the details, or the chronological event list (the non-map
     alternative from SPEC §14).
   - Touch targets are at least 44 px.
+
+## Map controls and settings
+- Floating column at top right: zoom in, zoom out, reset north/tilt, reset view, map settings.
+- Map settings is a non-modal disclosure panel. Escape closes it and returns focus to its button;
+  clicking outside also closes it. It holds style (Natural / Political), layer toggles, a disabled
+  "Historical borders (available later)", and reset. Preferences are saved in this browser.
+- Country search is a WAI-ARIA combobox: arrow keys move, Enter selects, Escape closes or clears.
+  Results show which alternative name matched ("Also: Deutschland"), and there is a clear no-match
+  message. On mobile it opens from the search button in the top bar.
+- Keyboard hint ("Arrow keys pan · + and − zoom …") appears while the map canvas has keyboard focus.
 
 ## Content rules shown in the UI
 - Prose that hasn't been written is shown as a labelled **Placeholder**, never as invented text.

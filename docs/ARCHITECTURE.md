@@ -141,3 +141,54 @@ in Phase 4 must use the astronomical rule instead and must not double-convert.
 - A clicked marker takes priority over the country beneath it.
 - Selection uses a ring layer filtered by id. Clustering and collision with labels come in
   Phases 3 and 6.
+
+## ADR-016 — Country index (Phase 3)
+- `data-pipeline/basemap/country_index.py` writes `frontend/src/data/countries.json` (258
+  countries, 175 kB, 62 kB gzipped; committed because it is derived from public-domain data).
+  Each record has the id (`ADM0_A3`), name, long name, aliases, type, sovereign, continent, UN
+  region and subregion, Wikidata id, label point and a "zoom to" box.
+- **Aliases** come from Natural Earth's own fields: `NAME_LONG`, `FORMAL_EN`, `NAME_ALT`, `ABBREV`
+  and so on, plus the 26 `NAME_xx` translations. Names that Natural Earth doesn't carry (e.g.
+  "Nippon") won't match; adding them later needs a sourced list, not invented aliases.
+- **Zoom box:** the largest part plus parts within 1.5× its size. Far-flung parts (French Guiana)
+  are left out. Parts across the antimeridian are shifted ±360°, so Fiji and Russia get tight
+  boxes, and east may exceed 180, which MapLibre's `fitBounds` handles (verified with Fiji:
+  174.9°–183.2°). The box for the USA still spans Alaska to Maine, which is correct.
+- The panel and search read names from this index, so the Phase 1/2 problem of names depending on
+  loaded tiles is gone.
+- It is loaded with a dynamic import (its own chunk) on first use.
+
+## ADR-017 — Map style and settings (Phase 3)
+- **Styles:** *Natural* (single land tone) and *Political* (Natural Earth `MAPCOLOR7`, which never
+  gives two neighbours the same class, mapped to 7 muted tokens `--color-pol-1…7`). Every style
+  token is contrast-tested. Atlas and terrain styles are Phase 9 and are not offered until they
+  exist.
+- **New layers:** a 10m coastline, and 295 sea and ocean names (Natural Earth marine polygons, placed
+  with `shapely.ops.polylabel`, so always inside the water) in serif italic.
+- **Settings** (Zustand `persist`, localStorage key `hg-map-settings`, version 1): style plus
+  toggles for borders, labels, cities and markers. They are applied in place with
+  `setLayoutProperty`/`setPaintProperty`, with no style or data reload. Invalid stored values are
+  ignored on load. Settings are preferences, so they are deliberately not part of the shareable URL.
+- **Markers vs labels:** markers are inserted *below* city and country labels and use
+  `icon-ignore-placement`, so they never hide labels.
+- **Camera:** the page drives the map through an imperative handle (`fitBounds`, `flyTo`), since the
+  URL holds the camera but the map stays uncontrolled. Animations are skipped under
+  `prefers-reduced-motion`.
+
+## ADR-018 — Performance (Phase 3, measured 2026-11-28)
+| | Before | After |
+|---|---|---|
+| Main JS | 1,428 kB (410 kB gzip) | **323 kB (102 kB gzip)** |
+| MapLibre + map code | in main | own chunk, 1,102 kB (307 kB gzip) |
+| CSS | 104 kB | 33 kB main + 71 kB with the map chunk |
+| Country index | own chunk, 171 kB (62 kB gzip) | unchanged |
+| Basemap PMTiles | 4.2 MB | 5.8 MB (coastline + sea labels; fetched by range, not whole) |
+
+- Explorer renders: 2 on load and 2 for a burst of 60 camera moves. These are counted in dev, where
+  StrictMode doubles renders, so it is 1 logical render each. The URL write is debounced at 250 ms.
+- Not measured: load time and frame rate. The in-app browser pane throttles background tabs, so
+  numbers from it would be misleading. Real profiling comes in Phase 10 (Playwright).
+
+## ADR-019 — CI triggers
+`push` runs only on `main`; branches are covered by their pull-request run. This avoids running
+every check twice.

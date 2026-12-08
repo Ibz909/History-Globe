@@ -14,6 +14,7 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - React Router 8.5: MIT
 - Tailwind CSS 4.3 (generated CSS): MIT
 - Lucide icons (`lucide`, `lucide-react` 1.83): ISC
+- Zustand 5.1: MIT
 
 ## Backend runtime
 - FastAPI: MIT · Starlette: BSD-3-Clause · Pydantic / pydantic-settings: MIT · Uvicorn: BSD-3-Clause
@@ -21,5 +22,5 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 ## Build tools (not shipped)
 - tippecanoe 2.79: BSD-2-Clause
 - fontnik 0.7.7: BSD-3-Clause
-- pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause
+- pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause · shapely 2.2: BSD-3-Clause
 - Vite, TypeScript, ESLint, Prettier, Vitest, Ruff, Pytest: see each package's licence

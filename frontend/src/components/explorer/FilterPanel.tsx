@@ -1,5 +1,5 @@
 import { ChevronLeft, RotateCcw } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { CATEGORIES } from '../../features/events/categories';
 import { PERIOD_PRESETS } from '../../features/events/periods';
 import type { HistoricalEvent } from '../../types/event';
@@ -11,6 +11,8 @@ import { SearchField } from '../ui/SearchField';
 
 interface FilterPanelProps {
   events: readonly HistoricalEvent[];
+  /** Country search: works now (Phase 3), unlike the event filters below. */
+  countrySearch?: ReactNode;
   onCollapse?: () => void;
 }
 
@@ -18,7 +20,7 @@ interface FilterPanelProps {
  * Phase 2: static layout. The controls are disabled (filters arrive in Phase 6) and say so,
  * so nothing looks like it works when it doesn't.
  */
-export function FilterPanel({ events, onCollapse }: FilterPanelProps) {
+export function FilterPanel({ events, countrySearch, onCollapse }: FilterPanelProps) {
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const e of events) m.set(e.category, (m.get(e.category) ?? 0) + 1);
@@ -35,14 +37,15 @@ export function FilterPanel({ events, onCollapse }: FilterPanelProps) {
           </IconButton>
         )}
       </div>
+      {countrySearch && <div className="px-5 pb-4">{countrySearch}</div>}
       <p className="mx-5 mb-3 border-l-2 border-bronze pl-3 text-xs text-ink-muted">
-        Preview layout. Search and filters are switched off until real data arrives.
+        Event search and filters are switched off until real data arrives.
       </p>
 
       <fieldset disabled className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5">
         <legend className="sr-only">Filters (not active yet)</legend>
         <SearchField
-          label="Search events, places and people"
+          label="Search events (not active yet)"
           placeholder="Search events, places, people"
           value=""
           onChange={() => undefined}
@@ -77,7 +80,7 @@ export function FilterPanel({ events, onCollapse }: FilterPanelProps) {
                     defaultChecked
                     className="size-4 accent-[var(--color-ink)]"
                   />
-                  <CategoryBadge category={c.id} size="sm" showLabel={false} />
+                  <CategoryBadge category={c.id} size="sm" showLabel={false} decorative />
                   <span className="flex-1 text-ink">{c.label}</span>
                   <span className="text-xs text-ink-muted tabular-nums">
                     {counts.get(c.id) ?? 0}

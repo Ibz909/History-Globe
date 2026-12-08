@@ -1,4 +1,9 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type {
+  DataDrivenPropertyValueSpecification,
+  ExpressionSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
+import type { MapSettings, MapStyleId } from '../../store/mapSettings';
 
 export const BASEMAP_SOURCE = 'basemap';
 export const COUNTRY_LAYER = 'countries';
@@ -8,6 +13,8 @@ export const COUNTRY_FILL_LAYER = 'countries-fill';
 export interface MapColors {
   paper: string;
   ocean: string;
+  oceanLabel: string;
+  coast: string;
   land: string;
   landHover: string;
   landSelected: string;
@@ -15,11 +22,14 @@ export interface MapColors {
   border: string;
   label: string;
   inkMuted: string;
+  political: string[];
 }
 
-const TOKEN_FOR: Record<keyof MapColors, string> = {
+const TOKEN_FOR: Record<Exclude<keyof MapColors, 'political'>, string> = {
   paper: '--color-paper',
   ocean: '--color-ocean',
+  oceanLabel: '--color-ocean-label',
+  coast: '--color-coast',
   land: '--color-land',
   landHover: '--color-land-hover',
   landSelected: '--color-land-selected',
@@ -31,16 +41,61 @@ const TOKEN_FOR: Record<keyof MapColors, string> = {
 
 export function readMapColors(root: HTMLElement = document.documentElement): MapColors {
   const style = getComputedStyle(root);
-  return Object.fromEntries(
-    Object.entries(TOKEN_FOR).map(([key, token]) => {
-      const value = style.getPropertyValue(token).trim();
-      if (!value) throw new Error(`Missing CSS token ${token}`);
-      return [key, value];
-    }),
-  ) as unknown as MapColors;
+  const read = (token: string) => {
+    const value = style.getPropertyValue(token).trim();
+    if (!value) throw new Error(`Missing CSS token ${token}`);
+    return value;
+  };
+  const colors = Object.fromEntries(
+    Object.entries(TOKEN_FOR).map(([key, token]) => [key, read(token)]),
+  ) as Omit<MapColors, 'political'>;
+  return { ...colors, political: [1, 2, 3, 4, 5, 6, 7].map((i) => read(`--color-pol-${i}`)) };
 }
 
-export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecification {
+/** Layer ids switched by each settings toggle (visibility only: no data reload). */
+export const LAYER_GROUPS = {
+  borders: ['disputed-areas', 'boundaries-international', 'boundaries-disputed'],
+  labels: ['country-labels', 'marine-labels'],
+  cities: ['cities-dot', 'cities-label'],
+  markers: ['event-markers', 'event-selected'],
+} as const satisfies Record<Exclude<keyof MapSettings, 'style'>, readonly string[]>;
+
+export const visibility = (on: boolean) => (on ? 'visible' : 'none');
+
+/** Country fill for a style; hover and selection look the same in every style. */
+export function countryFill(
+  style: MapStyleId,
+  c: MapColors,
+): DataDrivenPropertyValueSpecification<string> {
+  const base: ExpressionSpecification | string =
+    style === 'political'
+      ? ([
+          'match',
+          ['get', 'mapcolor7'],
+          ...c.political.flatMap((col, i) => [i + 1, col]),
+          c.land,
+        ] as unknown as ExpressionSpecification)
+      : c.land;
+  return [
+    'case',
+    ['boolean', ['feature-state', 'selected'], false],
+    c.landSelected,
+    ['boolean', ['feature-state', 'hover'], false],
+    c.landHover,
+    base,
+  ];
+}
+
+/** Id of the layer event markers are inserted below (markers never hide city/country labels). */
+export const MARKERS_BEFORE_LAYER = 'cities-dot';
+
+export function buildBasemapStyle(
+  origin: string,
+  c: MapColors,
+  settings: MapSettings,
+): StyleSpecification {
+  const vis = (group: keyof typeof LAYER_GROUPS) => visibility(settings[group]);
+  const isOcean: ExpressionSpecification = ['==', ['get', 'featurecla'], 'ocean'];
   return {
     version: 8,
     name: 'History Globe',
@@ -68,15 +123,17 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         type: 'fill',
         source: BASEMAP_SOURCE,
         'source-layer': COUNTRY_LAYER,
+        paint: { 'fill-color': countryFill(settings.style, c) },
+      },
+      {
+        id: 'coastline',
+        type: 'line',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'coastline',
+        layout: { 'line-join': 'round' },
         paint: {
-          'fill-color': [
-            'case',
-            ['boolean', ['feature-state', 'selected'], false],
-            c.landSelected,
-            ['boolean', ['feature-state', 'hover'], false],
-            c.landHover,
-            c.land,
-          ],
+          'line-color': c.coast,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.3, 4, 0.7, 8, 1.2],
         },
       },
       {
@@ -84,6 +141,7 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         type: 'fill',
         source: BASEMAP_SOURCE,
         'source-layer': 'disputed_areas',
+        layout: { visibility: vis('borders') },
         paint: { 'fill-color': c.disputed, 'fill-opacity': 0.7 },
       },
       {
@@ -92,10 +150,10 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         source: BASEMAP_SOURCE,
         'source-layer': 'boundaries',
         filter: ['==', ['get', 'disputed'], false],
-        layout: { 'line-join': 'round' },
+        layout: { 'line-join': 'round', visibility: vis('borders') },
         paint: {
           'line-color': c.border,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.45, 6, 1.3],
         },
       },
       {
@@ -104,11 +162,36 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         source: BASEMAP_SOURCE,
         'source-layer': 'boundaries',
         filter: ['==', ['get', 'disputed'], true],
+        layout: { visibility: vis('borders') },
         paint: {
           'line-color': c.border,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.1],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.45, 6, 1.2],
           'line-dasharray': [3, 2],
         },
+      },
+      {
+        id: 'marine-labels',
+        type: 'symbol',
+        source: BASEMAP_SOURCE,
+        'source-layer': 'marine_labels',
+        layout: {
+          visibility: vis('labels'),
+          'text-field': ['get', 'name'],
+          'text-font': ['hg-serif-italic'],
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1,
+            ['case', isOcean, 12, 9.5],
+            6,
+            ['case', isOcean, 17, 13],
+          ],
+          'text-letter-spacing': ['case', isOcean, 0.18, 0.06],
+          'text-max-width': 7,
+          'symbol-sort-key': ['get', 'scalerank'],
+        },
+        paint: { 'text-color': c.oceanLabel, 'text-halo-color': c.ocean, 'text-halo-width': 1 },
       },
       {
         id: 'cities-dot',
@@ -116,6 +199,7 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         source: BASEMAP_SOURCE,
         'source-layer': 'cities',
         minzoom: 3.5,
+        layout: { visibility: vis('cities') },
         paint: {
           'circle-radius': ['case', ['get', 'capital'], 2.75, 2],
           'circle-color': c.inkMuted,
@@ -130,6 +214,7 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         'source-layer': 'cities',
         minzoom: 3.5,
         layout: {
+          visibility: vis('cities'),
           'text-field': ['get', 'name'],
           'text-font': [
             'case',
@@ -150,12 +235,25 @@ export function buildBasemapStyle(origin: string, c: MapColors): StyleSpecificat
         source: BASEMAP_SOURCE,
         'source-layer': 'country_labels',
         layout: {
+          visibility: vis('labels'),
           'text-field': ['get', 'name'],
           'text-font': ['hg-serif-semibold'],
           'text-transform': 'uppercase',
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1, 9.5, 4, 12, 7, 15],
+          // Larger countries (low labelrank) get larger labels.
+          'text-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            1,
+            ['case', ['<=', ['get', 'labelrank'], 2], 10.5, 9],
+            4,
+            ['case', ['<=', ['get', 'labelrank'], 3], 13.5, 11.5],
+            7,
+            ['case', ['<=', ['get', 'labelrank'], 4], 17, 14],
+          ],
           'text-letter-spacing': 0.12,
           'text-max-width': 8,
+          'text-padding': 3,
           'symbol-sort-key': ['get', 'labelrank'],
         },
         paint: { 'text-color': c.label, 'text-halo-color': c.land, 'text-halo-width': 1.2 },

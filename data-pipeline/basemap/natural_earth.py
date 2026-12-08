@@ -15,6 +15,8 @@ from typing import Any
 
 import httpx
 import shapefile
+from shapely.geometry import shape
+from shapely.ops import polylabel
 
 BASE_URL = "https://naciscdn.org/naturalearth"
 USER_AGENT = "HistoryGlobe-pipeline/0.1 (educational, non-commercial)"
@@ -40,6 +42,8 @@ DATASETS: tuple[Dataset, ...] = (
     Dataset("ne_10m_admin_0_boundary_lines_disputed_areas", "10m", "cultural"),
     Dataset("ne_10m_admin_0_disputed_areas", "10m", "cultural"),
     Dataset("ne_10m_populated_places_simple", "10m", "cultural"),
+    Dataset("ne_10m_geography_marine_polys", "10m", "physical"),
+    Dataset("ne_10m_coastline", "10m", "physical"),
 )
 
 
@@ -84,7 +88,7 @@ def _zoom(value: float | None) -> int:
     return int(value) if value is not None else 0
 
 
-def _records(zip_path: Path) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+def read_records(zip_path: Path) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
     with shapefile.Reader(str(zip_path)) as reader:
         for shape_record in reader.iterShapeRecords():
             yield shape_record.shape.__geo_interface__, shape_record.record.as_dict()
@@ -168,6 +172,31 @@ def city_feature(geometry: dict[str, Any], rec: dict[str, Any]) -> dict[str, Any
     )
 
 
+def marine_label_feature(geometry: dict[str, Any], rec: dict[str, Any]) -> dict[str, Any] | None:
+    """Sea/ocean name at the polygon's pole of inaccessibility (always inside the water body)."""
+    name = rec["name"]
+    if not name:
+        return None
+    polygon = shape(geometry)
+    if polygon.geom_type == "MultiPolygon":
+        polygon = max(polygon.geoms, key=lambda g: g.area)
+    point = polylabel(polygon, tolerance=0.05)
+    return _feature(
+        {"type": "Point", "coordinates": [round(point.x, 4), round(point.y, 4)]},
+        {
+            "name": rec["label"] or name,
+            "featurecla": rec["featurecla"],
+            "scalerank": rec["scalerank"],
+            "min_label": rec["min_label"],
+        },
+        minzoom=_zoom(rec["min_label"]),
+    )
+
+
+def coastline_feature(geometry: dict[str, Any], rec: dict[str, Any]) -> dict[str, Any]:
+    return _feature(geometry, {}, minzoom=_zoom(rec["min_zoom"]))
+
+
 def build_layers(raw_dir: Path) -> dict[str, list[dict[str, Any]]]:
     """Return {tile_layer_name: features}."""
 
@@ -176,21 +205,29 @@ def build_layers(raw_dir: Path) -> dict[str, list[dict[str, Any]]]:
 
     countries_zip = path("ne_10m_admin_0_countries")
     layers: dict[str, list[dict[str, Any]]] = {
-        "countries": [country_feature(g, r) for g, r in _records(countries_zip)],
-        "country_labels": [country_label_feature(r) for _, r in _records(countries_zip)],
+        "countries": [country_feature(g, r) for g, r in read_records(countries_zip)],
+        "country_labels": [country_label_feature(r) for _, r in read_records(countries_zip)],
         "boundaries": [
-            boundary_feature(g, r) for g, r in _records(path("ne_10m_admin_0_boundary_lines_land"))
+            boundary_feature(g, r)
+            for g, r in read_records(path("ne_10m_admin_0_boundary_lines_land"))
         ]
         + [
             disputed_line_feature(g, r)
-            for g, r in _records(path("ne_10m_admin_0_boundary_lines_disputed_areas"))
+            for g, r in read_records(path("ne_10m_admin_0_boundary_lines_disputed_areas"))
         ],
         "disputed_areas": [
-            disputed_area_feature(g, r) for g, r in _records(path("ne_10m_admin_0_disputed_areas"))
+            disputed_area_feature(g, r)
+            for g, r in read_records(path("ne_10m_admin_0_disputed_areas"))
         ],
+        "marine_labels": [
+            f
+            for g, r in read_records(path("ne_10m_geography_marine_polys"))
+            if (f := marine_label_feature(g, r)) is not None
+        ],
+        "coastline": [coastline_feature(g, r) for g, r in read_records(path("ne_10m_coastline"))],
         "cities": [
             f
-            for g, r in _records(path("ne_10m_populated_places_simple"))
+            for g, r in read_records(path("ne_10m_populated_places_simple"))
             if (f := city_feature(g, r)) is not None
         ],
     }

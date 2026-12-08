@@ -53,3 +53,8 @@
     bottom: 11rem;
   }
 }
+
+/* Keyboard hint, shown only while the map canvas has keyboard focus. */
+.hg-map:has(canvas:focus-visible) .hg-keyhint {
+  display: block;
+}

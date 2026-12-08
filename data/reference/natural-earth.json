@@ -46,6 +46,24 @@
       "retrieved": "2026-11-28",
       "licence": "Public domain (Natural Earth terms of use)",
       "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_geography_marine_polys",
+      "url": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_geography_marine_polys.zip",
+      "version": "5.1.0",
+      "sha256": "a2d3395904c41e718e02c3ec5bc988712164c524c236fad32d95d282ca303b2a",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "dataset": "ne_10m_coastline",
+      "url": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_coastline.zip",
+      "version": "5.0.0-pre9",
+      "sha256": "bfa04cdbcbef07ef90dfca1dabb48062eca29900a113df0f389303e255484017",
+      "retrieved": "2026-11-28",
+      "licence": "Public domain (Natural Earth terms of use)",
+      "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
     }
   ]
 }

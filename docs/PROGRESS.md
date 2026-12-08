@@ -1,5 +1,60 @@
 # Progress
 
+## Phase 3 — Map engine ✅ approved 2026-11-28
+Branch `feat/phase-3-map-engine` (stacked on `feat/phase-2-design`). PR #1 and PR #2 are still
+unmerged; nothing is merged into `main`.
+
+### Done
+- **Country index** (258 countries): names plus Natural Earth's 26 translations as aliases,
+  region, Wikidata id, label point, and a "zoom to" box that handles the antimeridian and
+  far-flung territories. Tested in both the pipeline (4) and the frontend (3).
+- **Map style:**
+  - Natural and Political (MAPCOLOR7, 7 contrast-tested tints).
+  - 10m coastline, and 295 sea and ocean names in serif italic.
+  - Larger labels for larger countries; borders darkened to ≥ 3.5:1.
+  - Markers sit below labels, so they never hide them.
+- **Interaction:** hover and select as before. "Zoom to" now works (tested with Germany and Fiji
+  across the date line), plus a "Reset view" button, a keyboard hint on focus, and Escape to close
+  menus without clearing the selection.
+- **Country search:** accessible combobox (keyboard, live result count, no-match message) that
+  matches main and alternative names, accents and 3-letter codes. Choosing a result selects the
+  country and fits the view. It is in the left panel on desktop and behind the top-bar search
+  button on mobile.
+- **Settings:** style and toggles for borders, labels, cities and markers, saved in localStorage
+  and applied without reloading the map. "Historical borders" is shown disabled ("available
+  later").
+- **Country panel:** name, full name, region and Natural Earth status, all from the index.
+- **Home:** the globe slowly rotates (off under reduced motion; preview is inert).
+- **Performance:** MapLibre and the design-system page are split into their own chunks. Main JS
+  went from 1,428 kB to 323 kB (102 kB gzipped). Render counts were measured (ADR-018).
+- **CI:** push builds run only on `main`; PRs run the checks.
+
+### Validation (all run 2026-11-28)
+| Check | Result |
+|---|---|
+| `npm run typecheck` / `npm run lint` | pass |
+| `npm test` | Vitest 57/57, backend Pytest 1/1, pipeline Pytest 11/11 |
+| `npm run build` | pass (chunk sizes in ADR-018) |
+| Browser, desktop | globe and flat; sea names; Political style persists after reload; search "Deutschland" → Germany selected and framed; "Fiji" framed across 180°; settings panel; reset view |
+| Browser, mobile 375×812 | search overlay ("brasil" → Brazil, "Also: Brasil"); sheet; map credit visible |
+| Accessibility checks | combobox labelled "Find a country"; category checkboxes no longer have doubled names; Home preview canvas not focusable |
+
+### Known issues and limitations
+- **Mobile gestures:** pinch-zoom and rotate use MapLibre's built-in touch handlers, but they could
+  not truly be tested here (the pane emulates touch with a mouse). This needs a check on a real
+  phone.
+- **Load time and frame rate are not measured** (the pane throttles background tabs). Profiling
+  comes in Phase 10.
+- Search covers only names that Natural Earth provides (e.g. "Nippon" doesn't match Japan).
+- Very small island states are hard to click on the map; search covers them.
+- "Filter to this country", event search, filters and playback are still disabled (Phases 6 and 7).
+- Still outstanding from Phase 1: your default Node 22 needs `brew reinstall node@22`.
+
+### Next step
+Waiting for permission to merge PRs #1–#3 into `main` (in order). The Phase 4 plan has been
+presented.
+
+
 ## Phase 2 — Design ✅ approved 2026-11-28
 Branch `feat/phase-2-design` (based on `feat/phase-1-foundation`). Nothing merged into `main`;
 nothing pushed.
@@ -65,8 +120,7 @@ nothing pushed.
   pinned to `v10.4.0`.
 
 ### Next step
-Waiting for permission to merge PR #1 (Phase 1) and PR #2 (Phase 2) into `main`. The Phase 3 plan
-has been presented.
+Phase 3 (see above).
 
 
 ## Phase 1 — Foundation + map proof of concept ✅ approved 2026-11-28

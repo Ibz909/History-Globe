@@ -9,12 +9,18 @@ import { MobileSheet } from '../components/explorer/MobileSheet';
 import { SidePanel } from '../components/explorer/SidePanel';
 import { Timeline } from '../components/explorer/Timeline';
 import { TopNav, Wordmark } from '../components/layout/TopNav';
-import { MapView, type SelectedCountry } from '../components/map/MapView';
+import type { MapHandle } from '../components/map/MapView';
+import { LazyMapView } from '../components/map/LazyMapView';
+import { MapSettingsMenu } from '../components/map/MapSettingsMenu';
+import { CountrySearch } from '../components/explorer/CountrySearch';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
 import { IconButton } from '../components/ui/IconButton';
 import { SampleDataNotice } from '../components/ui/Notices';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { useShallow } from 'zustand/react/shallow';
 import { findFixtureEvent, fixtureEvents } from '../fixtures';
+import { useCountries, type Country } from '../features/countries/countryIndex';
+import { selectMapSettings, useMapSettings } from '../store/mapSettings';
 import {
   parseMapUrlState,
   writeMapUrlState,
@@ -32,9 +38,12 @@ export function ExplorerPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlState = useMemo(() => parseMapUrlState(searchParams), [searchParams]);
   const [initialView] = useState(() => ({ center: urlState.center, zoom: urlState.zoom }));
-  const [countryInfo, setCountryInfo] = useState<SelectedCountry | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const mapRef = useRef<MapHandle>(null);
+  const settings = useMapSettings(useShallow(selectMapSettings));
+  const countries = useCountries();
 
   const update = useCallback(
     (patch: Partial<MapUrlState>) => {
@@ -77,6 +86,16 @@ export function ExplorerPage() {
     },
     [update],
   );
+  // Search result: select it and fly there (fitBounds on the "zoom to" box).
+  const goToCountry = useCallback(
+    (c: Country) => {
+      update({ country: c.id, event: null });
+      mapRef.current?.fitBounds(c.bbox);
+      setMobileSearchOpen(false);
+    },
+    [update],
+  );
+
   const clearSelection = useCallback(() => {
     update({ country: null, event: null });
   }, [update]);
@@ -93,16 +112,18 @@ export function ExplorerPage() {
 
   const event = findFixtureEvent(urlState.event);
   const country = urlState.country;
-  const countryName = countryInfo?.id === country ? countryInfo.name : null;
+  const countryInfo = (country && countries?.find((c) => c.id === country)) || null;
+  const countryName = countryInfo?.name ?? null;
 
   const details = event ? (
     <EventDetails event={event} />
   ) : country ? (
     <CountryDetails
       code={country}
-      name={countryName}
+      country={countryInfo}
       events={fixtureEvents}
       onSelectEvent={selectEvent}
+      onZoomTo={(c) => mapRef.current?.fitBounds(c.bbox)}
     />
   ) : null;
 
@@ -133,6 +154,7 @@ export function ExplorerPage() {
           >
             <FilterPanel
               events={fixtureEvents}
+              countrySearch={<CountrySearch onSelect={goToCountry} />}
               onCollapse={() => {
                 setFiltersOpen(false);
               }}
@@ -160,7 +182,10 @@ export function ExplorerPage() {
         )}
 
         <main className="relative min-w-0 flex-1">
-          <MapView
+          <LazyMapView
+            ref={mapRef}
+            settings={settings}
+            extraControls={<MapSettingsMenu />}
             initialCenter={initialView.center}
             initialZoom={initialView.zoom}
             projection={urlState.projection}
@@ -170,7 +195,6 @@ export function ExplorerPage() {
             onViewChange={handleViewChange}
             onSelectCountry={selectCountry}
             onSelectEvent={selectEvent}
-            onSelectedCountryResolved={setCountryInfo}
             controlsClassName="right-3 top-16 lg:top-4 lg:right-4"
           />
 
@@ -178,10 +202,21 @@ export function ExplorerPage() {
           <div className="absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-rule bg-paper/95 px-3 lg:hidden">
             <Wordmark compact />
             <SampleDataNotice short className="ml-auto" />
-            <IconButton label="Search (not active yet)" disabled>
+            <IconButton
+              label={mobileSearchOpen ? 'Close country search' : 'Find a country'}
+              aria-expanded={mobileSearchOpen}
+              onClick={() => {
+                setMobileSearchOpen((o) => !o);
+              }}
+            >
               <Search aria-hidden className="size-5" />
             </IconButton>
           </div>
+          {mobileSearchOpen && (
+            <div className="absolute inset-x-0 top-14 z-30 border-b border-rule bg-paper-raised p-3 shadow-panel lg:hidden">
+              <CountrySearch onSelect={goToCountry} autoFocus />
+            </div>
+          )}
 
           <div className="absolute top-[4.25rem] left-3 z-10 lg:top-4 lg:left-1/2 lg:-translate-x-1/2">
             {projectionToggle}
