@@ -18,13 +18,21 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 - Record significant decisions in `docs/ARCHITECTURE.md` (short ADR-style entries).
 
 ## Fixed decisions (change only with approval)
-- Monorepo: `frontend/` (React 19, TS strict, Vite, Tailwind v4 with tokens in CSS `@theme`, React Router, TanStack Query, Zustand, Motion, Lucide), `backend/` (Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic), `data-pipeline/` (Python, pandas, httpx, SPARQL), `data/`, `docs/`.
+- Monorepo: `frontend/` (React 19, TS strict (TypeScript 6.0.x until typescript-eslint supports 7), Vite, Tailwind v4 with tokens in CSS `@theme`, React Router, TanStack Query, Zustand, Motion, Lucide), `backend/` (Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic), `data-pipeline/` (Python, pandas, httpx, SPARQL), `data/`, `docs/`.
 - Tooling: Node 24 LTS + npm; Python via `uv`; ESLint + Prettier; Ruff; Vitest + RTL; Playwright; Pytest; Docker Compose (PostgreSQL + PostGIS) for local dev; GitHub Actions CI.
-- Map: MapLibre GL JS v5, ONE map instance, switch with `setProjection` (`globe` / `mercator`). Basemap = Natural Earth → vector tiles via tippecanoe → **PMTiles** served statically. Self-hosted glyph PBFs for labels. No paid tiles/keys.
+- Map: MapLibre GL JS v6 (approved 2026-11-28; was v5), ONE map instance, switch with `setProjection` (`globe` / `mercator`). Basemap = Natural Earth → vector tiles via tippecanoe → **PMTiles** served statically. Self-hosted glyph PBFs for labels (fontnik from OFL fonts). No paid tiles/keys.
 - Dates: store **astronomical integer years** (1 BCE = 0, 2 BCE = −1) + optional month/day + precision + uncertainty. Convert only at display (never show "year 0"). Don't use JS `Date` or SQL `date` for historical dates. Record Wikidata calendar model (Julian/Gregorian).
 - State: the **URL is the source of truth** for filters, time range, selection and projection; Zustand holds UI-only state.
 - Events are fetched by a **curated list of Wikidata QIDs** (`data/manifests/`), not broad class queries.
 - Modern borders are labelled as modern when viewing past periods. Historical borders only from verified licensed datasets.
 
 ## Commands
-(Fill in during Phase 1: install, dev, typecheck, lint, test, build, db up/migrate/seed.)
+Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`). Run from the repo root.
+- Install: `npm ci --prefix frontend && (cd backend && uv sync) && (cd data-pipeline && uv sync)`
+- Map assets (Natural Earth → PMTiles + glyph PBFs, gitignored): `npm run map:build` (parts: `map:data`, `map:glyphs`)
+- Dev server: `npm run dev` → http://localhost:5173 · API: `npm run api` → http://localhost:8000/api/v1/health
+- Typecheck: `npm run typecheck`
+- Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`
+- Tests: `npm test` (Vitest + both Pytest suites)
+- Build: `npm run build`
+- DB up/migrate/seed: not yet (Phase 5).

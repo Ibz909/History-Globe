@@ -1,0 +1,47 @@
+# History Globe
+
+An interactive historical atlas for exploring world history by place and time, on a 3D globe or a 2D
+map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
+read-only.
+
+> **Status:** Phase 1 (foundation and map proof of concept). See `docs/PROGRESS.md`.
+
+## Stack
+React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
+(Natural Earth) · FastAPI (Python 3.13, uv) · data pipeline in Python. Details and rationale are in
+`docs/ARCHITECTURE.md`.
+
+## Prerequisites (macOS)
+```bash
+brew install node@24 uv tippecanoe
+```
+Node 24 must be first on your `PATH` (`node -v` should print v24). For example:
+`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`.
+
+## Setup
+```bash
+npm ci --prefix frontend
+(cd backend && uv sync) && (cd data-pipeline && uv sync)
+npm run map:build      # downloads Natural Earth + Noto Sans, builds PMTiles and glyphs (~10 s)
+npm run dev            # http://localhost:5173
+```
+
+## Checks
+```bash
+npm run typecheck && npm run lint && npm test && npm run build
+```
+
+## Repository layout
+```
+frontend/        React app (map POC in src/components/map)
+backend/         FastAPI app (/api/v1/health for now)
+data-pipeline/   basemap build (Natural Earth → PMTiles), later Wikidata import
+data/reference/  recorded source metadata (URLs, versions, checksums)
+docs/            spec, architecture decisions, progress, data sources and licences
+```
+
+## Data and credits
+Map data © Natural Earth (public domain). Fonts: Noto Sans (SIL OFL 1.1). See
+`THIRD_PARTY_NOTICES.md` and `docs/DATA_LICENSES.md`. Borders shown are **modern** borders.
+
+The project licence has not been chosen yet.

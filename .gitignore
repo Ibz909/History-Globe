@@ -1,0 +1,38 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Generated map assets (rebuild with `npm run map:build`)
+frontend/public/map-assets/
+frontend/public/fonts/
+
+# Downloaded and intermediate data (sources + checksums are recorded in data/reference/)
+data/raw/
+data/build/
+data-pipeline/.tools/
+
+# Local Claude Code config
+.claude/settings.local.json
+.claude/launch.json
