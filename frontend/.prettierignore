@@ -3,3 +3,5 @@ node_modules
 public/map-assets
 public/fonts
 package-lock.json
+playwright-report
+test-results

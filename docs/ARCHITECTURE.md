@@ -437,3 +437,19 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   journeys keep it (CLAUDE.md: the URL is the source of truth).
 - Pleiades names show only to AD 640 (Pleiades' end of Late Antiquity), one symbol per place so dot
   and name collide together.
+
+## ADR-040 — End-to-end and accessibility testing (Phase 10a)
+- **Playwright** against the production build (`vite preview`, which proxies `/api`) and the real
+  API with the seeded database: the tests exercise what visitors get, not dev-only code. Projects:
+  desktop Chromium (1280×800) and a Pixel 7 profile for `@mobile` tests. Local only for now
+  (owner, 2026-12-03); CI needs the generated map assets and a seeded PostGIS, planned for Phase 11.
+- **Waiting on the map, not on time:** MapView writes `data-map-state` (`loading` → `busy` /
+  `idle`) on its container from MapLibre's own events. Tests wait for `idle`; no fixed sleeps.
+- **axe-core** (MPL-2.0, test-only, owner-approved) checks WCAG 2.0–2.2 A/AA rules on every page
+  and the explorer's main states, at desktop and phone size. Assertions list the violations.
+- **Lists fetch every page:** the API caps a page at 200; `api.events` / `countryEvents` now fetch
+  the first page and the rest in parallel. Fine for hundreds of events; a much larger dataset
+  needs a paged UI.
+- **Keyboard patterns:** the timeline's events are one Tab stop (roving tabindex; arrows move
+  between events, the track's own arrows pan). On the focused map, Enter acts on the centre like a
+  click (event, polity card, or country); focus moves into the card and back on Escape.

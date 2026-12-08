@@ -33,4 +33,6 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 - tippecanoe 2.79: BSD-2-Clause
 - fontnik 0.7.7: BSD-3-Clause
 - pyshp 3.1: MIT · httpx 0.29: BSD-3-Clause · shapely 2.2: BSD-3-Clause · Pydantic 2.14: MIT
+- Playwright 1.65 (`@playwright/test`, and the Chromium it downloads for tests): Apache-2.0
+- axe-core / `@axe-core/playwright` 4.14: MPL-2.0. Test-only (accessibility checks); never shipped to visitors, not modified (owner approved 2026-12-03)
 - Vite, TypeScript, ESLint, Prettier, Vitest, Ruff, Pytest: see each package's licence

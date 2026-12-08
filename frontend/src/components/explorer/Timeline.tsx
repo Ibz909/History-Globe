@@ -185,6 +185,33 @@ export function Timeline({
   const visible = events.filter(inView);
   const bars = visible.filter((e) => endOf(e) > e.start.year);
   const dots = visible.filter((e) => endOf(e) === e.start.year);
+
+  // Roving focus: one event is a Tab stop (the selected one if shown, else the earliest); on an
+  // event, Left/Right move through the shown events in date order, Home/End to the ends.
+  const order = [...visible].sort((a, b) => a.start.year - b.start.year || endOf(a) - endOf(b));
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const tabStop =
+    [focusId, selectedEvent].find((id) => id && order.some((e) => e.id === id)) ?? order[0]?.id;
+  const eventButtons = useRef(new Map<string, HTMLButtonElement>());
+  const eventRef = (id: string) => (el: HTMLButtonElement | null) => {
+    if (el) eventButtons.current.set(id, el);
+    else eventButtons.current.delete(id);
+  };
+  const onEventKeyDown = (e: KeyboardEvent<HTMLButtonElement>, id: string) => {
+    const i = order.findIndex((x) => x.id === id);
+    const target = {
+      ArrowLeft: order[i - 1],
+      ArrowRight: order[i + 1],
+      Home: order[0],
+      End: order.at(-1),
+    }[e.key];
+    if (!(e.key in { ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1 })) return;
+    e.preventDefault();
+    e.stopPropagation(); // the track's own arrow keys pan the view
+    if (!target) return;
+    setFocusId(target.id);
+    eventButtons.current.get(target.id)?.focus();
+  };
   // Drop ticks whose labels would be cut off at the edges.
   const axis = useMemo(
     () =>
@@ -293,7 +320,7 @@ export function Timeline({
           tabIndex={0}
           aria-label={`Events from ${formatYear(Math.round(view.start))} to ${formatYear(
             Math.round(view.end),
-          )}. Left and right arrows move, plus and minus zoom, Home shows all of time. Drag to choose a range.`}
+          )}. Left and right arrows move, plus and minus zoom, Home shows all of time. Drag to choose a range. Tab to the events, then left and right arrows go from one event to the next.`}
           onKeyDown={onTrackKeyDown}
           onPointerDown={onTrackPointerDown}
           onPointerMove={onPointerMove}
@@ -303,7 +330,8 @@ export function Timeline({
             setDraft(null);
           }}
           className={cx(
-            'relative cursor-crosshair touch-none overflow-hidden bg-paper-sunken',
+            // A size container: bar widths below use cqw (percent of this track's width).
+            '@container relative cursor-crosshair touch-none overflow-hidden bg-paper-sunken',
             compact ? 'h-10' : 'h-14',
           )}
         >
@@ -332,32 +360,51 @@ export function Timeline({
           )}
 
           <ol aria-label="Events on the timeline" className="absolute inset-0">
-            {/* Multi-year events: bars from start to end (top lane) */}
+            {/* Multi-year events: bars from start to end (top lane). The button is at least
+                24 px each way (WCAG 2.5.8) and centred on the bar, which keeps its true length. */}
             {bars.map((e) => {
               const m = mark(e);
-              const left = clamp(yearToFraction(e.start.year, view), 0, 1);
-              const right = clamp(yearToFraction(endOf(e) + 1, view), 0, 1);
+              const left = clamp(yearToFraction(e.start.year, view), 0, 1) * 100;
+              const span = clamp(yearToFraction(endOf(e) + 1, view), 0, 1) * 100 - left;
+              const target = `max(24px, ${span}cqw)`;
               return (
                 <li
                   key={e.id}
-                  className="absolute top-1.5"
-                  style={{ left: pct(left), width: `max(8px, ${pct(right - left)})` }}
+                  className="absolute top-0"
+                  style={{
+                    left: `calc(${left}cqw + ${span / 2}cqw - ${target} / 2)`,
+                    width: target,
+                  }}
                 >
                   <button
                     type="button"
                     aria-label={m.name}
                     aria-current={m.selected ? 'true' : undefined}
                     title={m.name}
+                    ref={eventRef(e.id)}
+                    tabIndex={e.id === tabStop ? 0 : -1}
+                    onKeyDown={(k) => {
+                      onEventKeyDown(k, e.id);
+                    }}
+                    onFocus={() => {
+                      setFocusId(e.id);
+                    }}
                     onClick={() => {
                       onSelectEvent(e.id);
                     }}
                     className={cx(
-                      'block h-2.5 w-full rounded-full',
-                      m.selected && 'ring-2 ring-ink ring-offset-1',
+                      'flex h-6 w-full items-center justify-center',
                       m.dim && 'opacity-25',
                     )}
-                    style={{ backgroundColor: m.color }}
-                  />
+                  >
+                    <span
+                      className={cx(
+                        'block h-2.5 rounded-full',
+                        m.selected && 'ring-2 ring-ink ring-offset-1',
+                      )}
+                      style={{ backgroundColor: m.color, width: `max(8px, ${span}cqw)` }}
+                    />
+                  </button>
                 </li>
               );
             })}
@@ -375,6 +422,14 @@ export function Timeline({
                     aria-label={m.name}
                     aria-current={m.selected ? 'true' : undefined}
                     title={m.name}
+                    ref={eventRef(e.id)}
+                    tabIndex={e.id === tabStop ? 0 : -1}
+                    onKeyDown={(k) => {
+                      onEventKeyDown(k, e.id);
+                    }}
+                    onFocus={() => {
+                      setFocusId(e.id);
+                    }}
                     onClick={() => {
                       onSelectEvent(e.id);
                     }}

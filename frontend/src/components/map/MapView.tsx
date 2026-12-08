@@ -100,6 +100,8 @@ interface PolityCard {
   /** Card position in the map container (already kept inside it). */
   left: number;
   top: number;
+  /** Opened with Enter: focus moves into the card, and back to the map when it closes. */
+  viaKeyboard: boolean;
 }
 
 const CARD = { width: 256, height: 180, gap: 12 };
@@ -174,6 +176,15 @@ export function MapView(props: MapViewProps) {
   const [ready, setReady] = useState(false);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const [polity, setPolity] = useState<PolityCard | null>(null);
+  const polityCloseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (polity?.viaKeyboard) polityCloseRef.current?.focus();
+  }, [polity]);
+  const closePolity = () => {
+    const back = polity?.viaKeyboard;
+    setPolity(null);
+    if (back) mapRef.current?.getCanvas().focus();
+  };
   const [error, setError] = useState<string | null>(() => (hasWebGL() ? null : WEBGL_ERROR));
   const interactive = props.interactive ?? true;
 
@@ -255,6 +266,21 @@ export function MapView(props: MapViewProps) {
     // Dev-only handle for debugging and end-to-end checks.
     if (import.meta.env.DEV) (window as Window & { __hgMap?: MapLibreMap }).__hgMap = map;
     map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
+    // A plain signal of what the map is doing, for end-to-end tests and tooling: "loading" until
+    // the first full render, "busy" while moving or fetching tiles, "idle" when settled.
+    const setState = (state: 'busy' | 'idle') => {
+      container.dataset.mapState = state;
+    };
+    container.dataset.mapState = 'loading';
+    map.on('idle', () => {
+      setState('idle');
+    });
+    map.on('movestart', () => {
+      setState('busy');
+    });
+    map.on('dataloading', () => {
+      if (container.dataset.mapState !== 'loading') setState('busy');
+    });
     map.getCanvas().setAttribute('aria-describedby', hintId);
 
     map.on('style.load', () => {
@@ -422,9 +448,10 @@ export function MapView(props: MapViewProps) {
       showTooltip(null);
     });
 
-    // Click: a cluster zooms in; an event marker wins over the country beneath it.
-    map.on('click', (event) => {
-      const cluster = clusterAt(event.point);
+    // Click (or Enter on the focused map, for its centre): a cluster zooms in; an event marker
+    // wins over the country beneath it.
+    const activate = (point: { x: number; y: number }, viaKeyboard: boolean) => {
+      const cluster = clusterAt(point);
       if (cluster && cluster.geometry.type === 'Point') {
         const center = cluster.geometry.coordinates as [number, number];
         void map
@@ -435,17 +462,17 @@ export function MapView(props: MapViewProps) {
           });
         return;
       }
-      const eventId = prop(markerAt(event.point), 'id');
+      const eventId = prop(markerAt(point), 'id');
       if (eventId) {
         latest.current.onSelectEvent?.(eventId);
         return;
       }
-      const country = map.queryRenderedFeatures([event.point.x, event.point.y], {
+      const country = map.queryRenderedFeatures([point.x, point.y], {
         layers: [COUNTRY_FILL_LAYER],
       })[0];
       // With historical borders on, a click names the polity; the modern country stays one
       // click away in its card.
-      const historic = polityAt(event.point);
+      const historic = polityAt(point);
       const from = num(historic, 'from');
       const to = num(historic, 'to');
       if (historic && from !== null && to !== null) {
@@ -460,13 +487,25 @@ export function MapView(props: MapViewProps) {
             typeof country?.id === 'string' && countryName
               ? { id: country.id, name: countryName }
               : null,
-          ...cardPosition(event.point, map.getContainer()),
+          ...cardPosition(point, map.getContainer()),
+          viaKeyboard,
         });
         showTooltip(null);
         return;
       }
       setPolity(null);
       if (typeof country?.id === 'string') latest.current.onSelectCountry?.(country.id);
+    };
+    map.on('click', (event) => {
+      activate(event.point, false);
+    });
+    map.getCanvas().addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      // Focus may move into the card this turn; without this, the same Enter would "click"
+      // the newly focused Close button.
+      event.preventDefault();
+      const canvas = map.getCanvas();
+      activate({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 }, true);
     });
     // The card points at a spot on the map: it closes when the map moves.
     map.on('movestart', () => {
@@ -553,7 +592,7 @@ export function MapView(props: MapViewProps) {
         id={hintId}
         className="hg-keyhint pointer-events-none absolute bottom-3 left-3 z-10 hidden rounded-sm bg-ink px-2.5 py-1.5 text-xs text-paper"
       >
-        Arrow keys pan · + and − zoom · Shift + arrows rotate
+        Arrow keys pan · + and − zoom · Shift + arrows rotate · Enter selects what is at the centre
       </p>
       {interactive && (
         <div className={cx('absolute z-10 flex flex-col gap-1.5', props.controlsClassName)}>
@@ -603,7 +642,7 @@ export function MapView(props: MapViewProps) {
           className="absolute z-20 w-64 rounded-md border border-rule bg-paper-raised p-3 text-sm shadow-panel"
           style={{ left: polity.left, top: polity.top }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') setPolity(null);
+            if (e.key === 'Escape') closePolity();
           }}
         >
           <div className="flex items-start justify-between gap-2">
@@ -611,12 +650,7 @@ export function MapView(props: MapViewProps) {
               <p className="font-serif text-base font-semibold">{polity.name}</p>
               <p className="text-ink-muted">This territory: {spanText(polity.from, polity.to)}</p>
             </div>
-            <IconButton
-              label="Close"
-              onClick={() => {
-                setPolity(null);
-              }}
-            >
+            <IconButton ref={polityCloseRef} label="Close" onClick={closePolity}>
               <X aria-hidden className="size-4" />
             </IconButton>
           </div>
