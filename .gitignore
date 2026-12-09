@@ -15,6 +15,7 @@ dist/
 *.tsbuildinfo
 coverage/
 playwright-report/
+playwright-report-live/
 test-results/
 perf-results/
 

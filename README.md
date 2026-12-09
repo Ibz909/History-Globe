@@ -1,28 +1,78 @@
 # History Globe
 
-An interactive historical atlas for exploring world history by place and time, on a 3D globe or a 2D
-map with a timeline. It is a portfolio rebuild of a university CS project. It is educational and
-read-only.
+An interactive historical atlas: explore world history by place and time, on a 3D globe or a 2D map
+with a timeline. It is educational and read-only, and a portfolio rebuild of a university computer
+science project.
 
-> **Status:** MVP complete (Phases 1–7 approved). Phase 8a (dataset + images) approved; Phase 8b (pages, collections, journeys) approved; Phase 9 (historical borders, ancient places) approved; Phase 10a (end-to-end and accessibility tests) approved; Phase 10b (performance, caching, dependencies) approved; Phase 11a (static site for GitHub Pages) awaiting approval; Phase 11b (launch) next. See `docs/PROGRESS.md`.
+**Live site: https://ibz909.github.io/History-Globe/**. This is a public **preview**. Its 433 events
+are imported from Wikidata and not yet reviewed by the editor, and the site labels them "Unverified".
+
+![Explorer on the 3D globe, with the Battle of Hastings selected](docs/screenshots/explorer-globe.png)
+
+> **Status:** Phases 1–11a approved and merged; the site is deployed. Phase 11b (launch
+> documentation) awaiting approval. See `docs/PROGRESS.md`.
+
+## Features
+- **One map, two projections:** a 3D globe and a flat 2D map, switched without losing the view.
+- **Timeline and playback:** events on a zoomable timeline from prehistory to today, played back
+  "during period" or "cumulative", with BCE/CE dates handled correctly (there is no year 0).
+- **Filters and search:** period presets or a custom BCE/CE range, categories, continent and
+  country, word search in titles and descriptions, and a typo-tolerant search for countries and
+  events.
+- **Events and countries:** a side panel and a full page for each event, with its date, calendar
+  (Julian or Gregorian), place, the states involved, a credited image, sources and related events;
+  a page for each country.
+- **Historical borders and ancient places:** an optional layer showing polities around the selected
+  year, with modern borders dimmed and labelled as modern.
+- **Collections and guided journeys:** six curated sets (for example, the Roman world and the
+  Crusades) that you can step through on the map.
+- **Shareable state:** filters, time range, selection and projection live in the URL.
+- **Accessible:** keyboard use throughout, tested against WCAG 2.2 AA with axe; a phone layout with
+  a bottom sheet; reduced motion respected. No accounts, trackers, ads or cookies.
+
+| Historical borders (2D map) | Event page | Phone |
+|---|---|---|
+| ![2D map with historical borders around 1066](docs/screenshots/explorer-borders.png) | ![Battle of Hastings event page](docs/screenshots/event-page.png) | ![Explorer on a phone](docs/screenshots/mobile.png) |
+
+Screenshot credits: `docs/screenshots/README.md`.
+
+## How it works
+Events come from a curated list of Wikidata items, never from broad queries. A Python pipeline
+fetches them (at most one request a second, cached) into a committed seed file. A FastAPI +
+PostGIS backend imports and serves that data. For the public site, the API's answers are
+exported to static JSON, and the browser does the filtering and search itself, so the site runs on
+free static hosting. Map tiles are self-hosted PMTiles built from Natural Earth, Cliopatria and
+Pleiades; no tile service or API key is used.
+
+```mermaid
+flowchart LR
+  WD["Wikidata (CC0)"] -->|pipeline| SEED["seed JSON"] --> DB[("PostGIS")] --> API["FastAPI"]
+  API -->|export| JSON["static JSON"]
+  GEO["Natural Earth · Cliopatria · Pleiades"] -->|tippecanoe| PMT["PMTiles"]
+  JSON & PMT --> SITE["React site"] -->|GitHub Actions| PAGES["GitHub Pages"]
+```
+
+More: `docs/DEPLOYMENT.md` (full diagram, CI and hosting), `docs/ARCHITECTURE.md` (decisions),
+`docs/METHODOLOGY.md` (how data is selected, dated and checked).
 
 ## Stack
-React 19 + TypeScript + Vite + Tailwind v4 · MapLibre GL JS v6 with a self-hosted PMTiles basemap
-(Natural Earth) · FastAPI (Python 3.13, uv) · data pipeline in Python. Details and rationale are in
-`docs/ARCHITECTURE.md`.
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zustand
+  and Lucide icons. The map is MapLibre GL JS v6 with PMTiles.
+- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, and PostgreSQL + PostGIS
+  (Docker).
+- **Data pipeline:** Python with httpx (the Wikidata API), Pydantic, pyshp and Shapely, tippecanoe
+  for the tiles, and fontTools for the web fonts.
+- **Quality:** ESLint and Prettier, Ruff, Vitest + Testing Library, Pytest, Playwright + axe, and
+  GitHub Actions.
 
-## Prerequisites (macOS)
+## Run it locally (macOS)
 ```bash
 brew install node@24 uv tippecanoe colima docker docker-compose
-```
-Node 24 must be first on your `PATH` (`node -v` should print v24). For example:
-`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`.
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # node -v should print v24
 
-## Setup
-```bash
 npm ci --prefix frontend
 (cd backend && uv sync) && (cd data-pipeline && uv sync)
-npm run map:build      # downloads Natural Earth + fonts; builds PMTiles, glyphs, web fonts
+npm run map:build      # downloads Natural Earth, Cliopatria, Pleiades and fonts; builds tiles and fonts
 cp .env.example .env   # then set a local HG_DB_PASSWORD (and the same in the two URLs)
 colima start && npm run db:up && npm run db:migrate && npm run db:seed
 npm run data:export    # the database → static JSON the site reads (frontend/public/data)
@@ -30,26 +80,73 @@ npm run dev            # http://localhost:5173
 npm run api            # optional: the API itself, http://localhost:8000/api/v1/docs
 ```
 
-## Checks
+**Environment** (`.env`, from `.env.example`, never committed):
+- `HG_DB_PASSWORD`, `HG_DATABASE_URL`: the local PostGIS database.
+- `HG_TEST_DATABASE_URL`: a separate database for the backend tests.
+- `HG_VISIBLE_STATUSES` (optional): which review statuses are shown.
+
+The seed data is committed, so `data:seed` (re-fetching from Wikidata) is needed only to change the
+event list.
+
+## Tests
 ```bash
 npm run typecheck && npm run lint && npm test && npm run build
 npm run test:e2e       # builds for GitHub Pages and tests it on a local stand-in
+npm run test:live      # the same suite against the deployed site
+npm run perf           # performance baselines (see ADR-041)
 ```
+- **Unit and component tests:** Vitest. These include a parity test showing that browser search and
+  filters return the same results as the database.
+- **Backend:** Pytest against a real PostGIS database.
+- **Pipeline:** Pytest.
+- **End to end:** Playwright, covering the main flows and failure cases plus axe accessibility
+  checks on every page at desktop and phone sizes.
+
+CI runs all of them on every pull request. The site is deployed from `main` and then tested live.
+
+## Data, sources and licences
+- **Event facts:** Wikidata, CC0. Each event links its Wikidata item; Wikipedia is linked as a
+  reference only, and no text is copied.
+- **Images:** Wikimedia Commons, each credited with its creator, licence and source.
+- **Basemap and modern borders:** Natural Earth, public domain.
+- **Historical borders:** Cliopatria (Seshat), CC BY 4.0. **Ancient places:** Pleiades, CC BY 3.0.
+- **Fonts:** Source Serif 4 and Source Sans 3 by Adobe, SIL OFL 1.1, served as renamed subsets.
+- **Code libraries:** permissive licences only (MIT, ISC, BSD, Apache), checked by `npm run licences`.
+
+Details are in `docs/DATA_LICENSES.md`, `docs/DATA_SOURCES.md` and `THIRD_PARTY_NOTICES.md`.
+
+**Content policy:** event facts come from Wikidata, never from AI. Summaries are blank, labelled
+placeholders until written from cited sources and reviewed. Only the editor can mark a record
+verified.
+
+**Project licence:** none chosen yet, so the code is all rights reserved for now. The data and
+media keep their own licences, listed above.
+
+## Limitations
+- No event is verified yet; the site is a preview of Wikidata imports.
+- 433 events is a curated sample, not a complete history. Coverage is measured in
+  `data/seed/report.md`.
+- Event locations are single points; borders are approximate and the historical layer is
+  coarse at world scale.
+- Deep links are served by GitHub Pages' 404 page, so search engines may not index them.
+- The accessible list view described in the spec is not built yet.
+
+## Roadmap
+- Review and verify events, then write sourced summaries.
+- An accessible list view of events as an alternative to the map (SPEC §14).
+- Optional AI-assisted search, as a proposal only: server-side and limited to verified content
+  (SPEC §15, Phase 12).
 
 ## Repository layout
 ```
-frontend/        React app (map POC in src/components/map)
-backend/         FastAPI + SQLAlchemy/PostGIS API (read-only), Alembic migrations, seed importer
-db/              local PostGIS image (postgres:18 + PostGIS from PGDG; multi-arch)
-data-pipeline/   basemap build (Natural Earth → PMTiles) and the Wikidata seed pipeline
-data/manifests/  curated event list (names → QIDs)
-data/seed/       seed dataset (CC0) + coverage report
-data/reference/  recorded source metadata, shared periods, category mapping
-docs/            spec, architecture decisions, progress, data sources and licences
+frontend/        React app; e2e/ (Playwright), perf/, scripts/ (Pages stand-in, screenshots)
+backend/         FastAPI + SQLAlchemy/PostGIS API (read-only), migrations, importer, static export
+db/              local PostGIS image
+data-pipeline/   map tiles and fonts, the Wikidata seed pipeline
+data/            manifests (curated event list), seed data, collections, recorded source metadata
+docs/            spec, architecture decisions, deployment, methodology, progress, licences
+.github/         CI and Site workflows, issue templates
 ```
 
-## Data and credits
-Map data © Natural Earth (public domain). Event facts: Wikidata (CC0). Fonts: Source Serif 4 and Source Sans 3 (SIL OFL 1.1). Icons: Lucide (ISC). See
-`THIRD_PARTY_NOTICES.md` and `docs/DATA_LICENSES.md`. Borders shown are **modern** borders.
-
-The project licence has not been chosen yet.
+Found a mistake? [Report an issue](https://github.com/Ibz909/History-Globe/issues/new/choose).
+There are templates for inaccuracies, geography, attribution, copyright and broken links.

@@ -1,11 +1,59 @@
 # Progress
 
-## Phase 11a — Static site for GitHub Pages (awaiting approval)
+## Phase 11b — Launch documentation (awaiting approval)
+Branch `feat/phase-11b-launch` (from `main`), PR #14. Plan approved 2026-12-09 ("Approve"). The site
+went live during 11a's merge (2026-12-08); 11b documents and checks it.
+
+### Done
+- **Live checks:** `npm run test:live` runs the full e2e + axe suite against the deployed site
+  (`playwright.live.config.ts`, `HG_LIVE_URL` for another URL). The Site workflow now does the same
+  after every deploy (`live-check` job), so a broken deploy fails the run.
+- **Screenshots** (`docs/screenshots/`, with credits): globe explorer, 2D map with historical
+  borders, event page, home, phone. They are captured from the live site by
+  `node frontend/scripts/screenshots.mjs`, and the only photograph is public domain.
+- **Deployment guide** (`docs/DEPLOYMENT.md`): an architecture diagram (Mermaid); the Site workflow
+  step by step; the settings it needs; deploying, rolling back, pausing and unpublishing;
+  verified-only; caching, deep links, HTTPS/CORS and limits.
+- **README rewritten:** live link, screenshots, features, how it works (diagram), stack, local setup
+  and environment, tests, data sources and licences, content policy, project-licence status,
+  limitations, roadmap, layout, issue link.
+- **Link previews:** meta description and Open Graph / Twitter tags, plus a 1200×630
+  `social-preview.png` of the home page.
+- **Docs catch-up:** 11a recorded as approved, merged and launched.
+
+### Validation (all run 2026-12-09)
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅
+- `npm test` ✅ — Vitest 171/171, backend 56/56, pipeline 52/52
+- `npm run test:e2e` ✅ — 37/37 (local Pages stand-in)
+- `npm run test:live` ✅ — 37/37 against https://ibz909.github.io/History-Globe/
+- Checked each screenshot and the preview image by eye; README claims checked against the code
+  (stack line corrected: no Motion or pandas dependency is used)
+- The `live-check` job runs for the first time after this PR is merged
+
+### Known issues and limitations
+- University origins: the README says only that this is a rebuild of a university CS project. Details
+  (university, year, what the original did) need the owner.
+- No favicon yet (browsers show a default icon).
+- Repository description, homepage link and topics on GitHub are not set (owner's settings).
+- No project licence (owner: "not now").
+- Desktop list view (SPEC §14) remains on the backlog.
+
+### Next step
+Owner: approve and merge PR #14 (the merge redeploys the site, then tests it live). After that, the
+remaining optional phase is 12 (an AI proposal only) and the backlog (list view, verifying events).
+
+## Phase 11a — Static site for GitHub Pages ✅ approved 2026-12-08
 Branch `feat/phase-11a-static` (from `main`), PR #13. Owner decisions (2026-12-08): host on free
 GitHub Pages as a static site ("Yes, plan static Pages"); Phase 11 split into 11a (static site, CI)
 and 11b (launch); the public site is a labelled preview that also shows unverified content
-("Approve, preview"; exception recorded in CLAUDE.md). Nothing is public yet: the repository stays
-private and Pages is not enabled.
+("Approve, preview"; exception recorded in CLAUDE.md). At PR time nothing was public.
+
+**Approved and launched 2026-12-08:** owner made the repository public, enabled Pages (source:
+GitHub Actions) and approved the merge; PR #13 merged after all checks passed (merge commit
+`3d15afc`; CI ran the e2e suite, 37/37). On the owner's "Yes, set it", `PAGES_ENABLED=true` was set
+and the Site workflow deployed to https://ibz909.github.io/History-Globe/ (run 48100515743);
+checked in the browser: a deep link loads the map, tiles and event card with no failed requests.
+Project licence: not chosen yet (owner: "not now").
 
 ### Done
 - **Export** (`backend/app/export.py`, `npm run data:export`): the real API's answers written as

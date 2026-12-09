@@ -12,6 +12,7 @@ export default tseslint.config(
       'public/map-assets',
       'public/fonts',
       'playwright-report',
+      'playwright-report-live',
       'test-results',
       'perf-results',
     ],

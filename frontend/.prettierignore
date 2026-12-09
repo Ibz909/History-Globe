@@ -4,6 +4,7 @@ public/map-assets
 public/fonts
 package-lock.json
 playwright-report
+playwright-report-live
 test-results
 perf-results
 public/data

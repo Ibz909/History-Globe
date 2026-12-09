@@ -15,6 +15,7 @@
     "lint": "npm run lint --prefix frontend && npm run format:check --prefix frontend && cd backend && uv run ruff check . && uv run ruff format --check . && cd ../data-pipeline && uv run ruff check . && uv run ruff format --check .",
     "test": "npm test --prefix frontend && cd backend && uv run pytest -q && cd ../data-pipeline && uv run pytest -q",
     "test:e2e": "npm run e2e --prefix frontend",
+    "test:live": "npm run e2e:live --prefix frontend",
     "perf": "npm run perf --prefix frontend",
     "licences": "npm run licences --prefix frontend",
     "build": "npm run build --prefix frontend",
