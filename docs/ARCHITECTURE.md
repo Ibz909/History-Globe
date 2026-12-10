@@ -547,3 +547,15 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   the existing filters (no AI, free); (2) local-only drafting help behind a provider interface,
   output always `pending_review`; (3) visitor-facing AI on a separate endpoint, off by default,
   only after verification and an owner-set spending cap. Each stage needs its own approval.
+
+## ADR-044 — Events list page (Phase 13, 2026-12-10)
+- **Decision:** a separate page, `/events`, rather than a list tab in the explorer's side panel. It
+  serves both SPEC §14 (a non-map list of the same events) and §3 (a Timeline page), loads without
+  the map (useful where WebGL fails) and keeps the explorer uncluttered.
+- **Shared state:** it reads and writes the explorer's filter keys and reuses `FilterPanel`, so a
+  link moves between list and map with the same filters (`filterSearch()`); the URL stays the
+  source of truth.
+- **Grouping:** period presets (`data/reference/periods.json`), then centuries, by start year;
+  prehistory is not split. Done in the browser (`features/events/eventGroups.ts`); no export change.
+- **Header on phones:** below `md` the main navigation wraps to its own row and the data notice
+  uses its short form; desktop is unchanged.

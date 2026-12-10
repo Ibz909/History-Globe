@@ -97,7 +97,12 @@ export function hasFilters(f: EventFilters): boolean {
   );
 }
 
-/** Query string for the API (same names the backend expects). */
+/** The filters alone as a query string ("" when none), to carry them between the map and the list. */
+export function filterSearch(f: EventFilters): string {
+  const query = writeFilters(new URLSearchParams(), f).toString();
+  return query ? `?${query}` : '';
+}
+
 /** A period preset as an inclusive year range (presets are half-open: start ≤ y < end). */
 export function presetRange(p: PeriodPreset): { from: number | null; to: number | null } {
   return { from: p.start, to: p.end === null ? null : p.end - 1 };

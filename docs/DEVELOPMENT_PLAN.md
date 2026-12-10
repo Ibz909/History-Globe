@@ -42,7 +42,8 @@ stop. Status is tracked in `PROGRESS.md`.
 | `feat/phase-10b-perf` | `feat/phase-10a-qa` | Phase 10b approved 2026-12-03; PR #12 (stacked on #11); merged into `main` 2026-12-08 |
 | `feat/phase-11a-static` | `main` | Phase 11a approved 2026-12-08; PR #13; merged into `main` 2026-12-08 and deployed |
 | `feat/phase-11b-launch` | `main` | Phase 11b approved 2026-12-10; PR #14; merged into `main` 2026-12-10 and deployed |
-| `feat/phase-12-ai-proposal` | `main` | Phase 12 (AI proposal, docs only) awaiting approval |
+| `feat/phase-12-ai-proposal` | `main` | Phase 12 approved 2026-12-10; PR #15; merged into `main` 2026-12-10 and deployed |
+| `feat/phase-13-list-view` | `main` | Phase 13 (events list, SPEC §14 and §3) awaiting approval |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

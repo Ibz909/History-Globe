@@ -71,7 +71,7 @@ export function calendarNote(date: HistoricalDate): string | null {
   return date.calendar === 'julian' && date.precision === 'day' ? 'Julian calendar' : null;
 }
 
-function ordinal(n: number): string {
+export function ordinal(n: number): string {
   const rem100 = n % 100;
   if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
   return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;

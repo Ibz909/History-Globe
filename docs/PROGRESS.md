@@ -1,8 +1,59 @@
 # Progress
 
-## Phase 12 — AI proposal (awaiting approval)
+## Phase 13 — Events list (awaiting approval)
+Branch `feat/phase-13-list-view` (from `main`). Plan approved 2026-12-10 ("Approve"). Closes the
+SPEC §14 gap (an accessible, non-map list of the same events; desktop had none) and the SPEC §3
+Timeline page, which was never built.
+
+### Done
+- **Events page** (`/events`, `pages/EventsPage.tsx`, its own 2.7 kB gzipped chunk, no map code):
+  every event in date order, grouped by period (h2, with counts and a jump list) and century (h3;
+  prehistory is not split). Each row: title linking to the event page, date, category, a content
+  notice where set, and "Show on map" (opens the explorer with the event selected).
+- **Same filters as the map:** the explorer's filter panel and URL keys (`from`, `to`, `cat`,
+  `cont`, `in`, `q`), so a filtered list is shareable. "View these events on the map" carries the
+  filters to the explorer; the explorer's filter panel has "View these events as a list" back.
+  Phones: filters open on demand ("Show filters", `aria-expanded`). Desktop: a sticky panel that
+  scrolls on its own.
+- **Accessibility:** headings and ordered lists, "Skip to results", the filter panel's live result
+  count, keyboard-only use, accessible names for every "Show on map" link.
+- **Ways in:** "Events" in the top navigation; "Or browse events as a list" on the home page.
+- **Header on phones (fix):** the top navigation ran off the screen below 768 px on every page with
+  it (on the live site a 375 px phone laid the page out 687 px wide). The links now take their own
+  row there, with the short "Unverified data" notice; desktop is unchanged, and About now shows on
+  phones too.
+- **Code:** `features/events/eventGroups.ts` (period/century grouping, date order),
+  `filterSearch()` in `filterUrlState.ts` (replacing a stray comment), `ordinal` exported from
+  `eventDates.ts`.
+- **Tests:** unit tests for centuries (BCE/CE, no year 0), grouping and ordering, `filterSearch`;
+  page tests (grouping, links, filters in the URL, empty state); e2e: list ↔ map with filters kept,
+  an event from the list on the map, keyboard-only use, phone filters, and axe on the page
+  (desktop, filtered, phone). The phone axe checks now wait for the page to load (they compared
+  against `/explore` and never waited).
+
+### Validation (all run 2026-12-10)
+- `npm run typecheck` ✅ · `npm run lint` ✅ · `npm run build` ✅
+- `npm test` ✅ — Vitest 188/188, backend 56/56, pipeline 52/52
+- `npm run test:e2e` ✅ — 44/44 (was 37)
+- Browser (Pages build): desktop 1280/1440 and phone 375; filter panel scroll; no MapLibre or tile
+  requests on `/events`; header width 375 px on a 375 px phone.
+
+### Known issues and limitations
+- No screen-reader session (VoiceOver/NVDA) yet; axe and the keyboard tests cover only part of WCAG.
+- Events are listed under the year they began; a long event does not repeat in later centuries.
+- The phone screenshot in `docs/screenshots/` shows the old header until it is retaken after the
+  deploy (`node frontend/scripts/screenshots.mjs`).
+
+### Next step
+Owner: approve and merge this PR. Then the backlog: verifying events, or stage 1 of the AI proposal
+(the no-AI search parser).
+
+## Phase 12 — AI proposal ✅ approved 2026-12-10
 Branch `feat/phase-12-ai-proposal` (from `main`). Plan approved 2026-12-10 ("Approve"). SPEC §15:
 proposal only, so nothing is built, no provider account or key exists and the site is unchanged.
+
+**Approved and merged 2026-12-10** ("Approve and merge"): PR #15 merged after all checks passed
+(merge commit `d447f23`); the Site workflow's build, deploy and live check passed (run 48578877745).
 
 ### Done
 - **`docs/AI_PROPOSAL.md`:** use cases and non-goals; how each SPEC §15 rule is met (server-side
@@ -28,8 +79,7 @@ proposal only, so nothing is built, no provider account or key exists and the si
 - Hosting AI for visitors needs a new service and possibly costs: owner decision.
 
 ### Next step
-Owner: approve and merge this PR. Then, if wanted, stage 1 (the no-AI search parser) as its own
-phase; otherwise the backlog (list view, verifying events).
+Done: see the approval note above.
 
 ## Phase 11b — Launch documentation ✅ approved 2026-12-10
 Branch `feat/phase-11b-launch` (from `main`), PR #14. Plan approved 2026-12-09 ("Approve"). The site
