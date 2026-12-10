@@ -1,9 +1,14 @@
 # Progress
 
-## Phase 13 — Events list (awaiting approval)
+## Phase 13 — Events list ✅ approved 2026-12-10
 Branch `feat/phase-13-list-view` (from `main`). Plan approved 2026-12-10 ("Approve"). Closes the
 SPEC §14 gap (an accessible, non-map list of the same events; desktop had none) and the SPEC §3
 Timeline page, which was never built.
+
+**Approved and merged 2026-12-10** ("Approve and merge"): PR #16 merged after all checks passed
+(merge commit `6fd6370`); the Site workflow's build, deploy and live check passed (run
+48620709769). Afterwards the README screenshots and the link-preview image were retaken from the
+live site (they now show "Events" in the navigation and the home page's list link).
 
 ### Done
 - **Events page** (`/events`, `pages/EventsPage.tsx`, its own 2.7 kB gzipped chunk, no map code):
@@ -41,12 +46,11 @@ Timeline page, which was never built.
 ### Known issues and limitations
 - No screen-reader session (VoiceOver/NVDA) yet; axe and the keyboard tests cover only part of WCAG.
 - Events are listed under the year they began; a long event does not repeat in later centuries.
-- The phone screenshot in `docs/screenshots/` shows the old header until it is retaken after the
-  deploy (`node frontend/scripts/screenshots.mjs`).
+- The phone screenshot shows the explorer, which has its own top bar, so it never showed the header
+  fixed here; it was left as it was.
 
 ### Next step
-Owner: approve and merge this PR. Then the backlog: verifying events, or stage 1 of the AI proposal
-(the no-AI search parser).
+The backlog: verifying events, or stage 1 of the AI proposal (the no-AI search parser).
 
 ## Phase 12 — AI proposal ✅ approved 2026-12-10
 Branch `feat/phase-12-ai-proposal` (from `main`). Plan approved 2026-12-10 ("Approve"). SPEC §15:
