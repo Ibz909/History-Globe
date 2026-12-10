@@ -1,8 +1,45 @@
 # Progress
 
-## Phase 11b — Launch documentation (awaiting approval)
+## Phase 12 — AI proposal (awaiting approval)
+Branch `feat/phase-12-ai-proposal` (from `main`). Plan approved 2026-12-10 ("Approve"). SPEC §15:
+proposal only, so nothing is built, no provider account or key exists and the site is unchanged.
+
+### Done
+- **`docs/AI_PROPOSAL.md`:** use cases and non-goals; how each SPEC §15 rule is met (server-side
+  keys, provider interface with a disabled default, verified-only retrieval, schema-validated
+  filter output mirroring `EventFilters`, no SQL or code, untrusted retrieved text, stated
+  uncertainty, cost limits, works without AI); the hosting problem for a static site, with three
+  options; privacy (UK GDPR); testing (golden query set, prompt injection, grounding, failure,
+  accessibility); risks; decisions for the owner; rollout.
+- **Recommendation:** stage 1 a no-AI plain-English search parser in the browser (free, static);
+  stage 2 local-only drafting help for the owner (always `pending_review`); stage 3 visitor-facing
+  AI only after enough events are verified and with an owner-set budget.
+- **ADR-043** in `docs/ARCHITECTURE.md`. **Docs catch-up:** Phase 11b recorded as approved, merged
+  and deployed; repo metadata recorded; README status and roadmap updated.
+
+### Validation (run 2026-12-10)
+- Docs only (no code changed). `npm run lint` ✅. Facts in the proposal checked against the code:
+  the filter keys and `EventFilters` shape, the 12 category ids, 433 events all `imported`
+  (none verified), the existing privacy page.
+- No prices or free-tier limits are quoted: they change, and are left to confirm at decision time.
+
+### Known issues and limitations
+- Visitor-facing AI is blocked until events are verified (none are yet).
+- Hosting AI for visitors needs a new service and possibly costs: owner decision.
+
+### Next step
+Owner: approve and merge this PR. Then, if wanted, stage 1 (the no-AI search parser) as its own
+phase; otherwise the backlog (list view, verifying events).
+
+## Phase 11b — Launch documentation ✅ approved 2026-12-10
 Branch `feat/phase-11b-launch` (from `main`), PR #14. Plan approved 2026-12-09 ("Approve"). The site
 went live during 11a's merge (2026-12-08); 11b documents and checks it.
+
+**Approved and merged 2026-12-10** ("Approve and merge"): PR #14 merged after all checks passed
+(merge commit `5413a96`); the Site workflow deployed it and its first `live-check` passed, 37/37
+(run 48554309384). The live page carries the Open Graph tags and `social-preview.png`. On the
+owner's "Yes, set them", the GitHub repository's description, homepage link (the live site) and
+topics (history, maplibre, pmtiles, react, wikidata) were set.
 
 ### Done
 - **Live checks:** `npm run test:live` runs the full e2e + axe suite against the deployed site
@@ -34,13 +71,11 @@ went live during 11a's merge (2026-12-08); 11b documents and checks it.
 - University origins: the README says only that this is a rebuild of a university CS project. Details
   (university, year, what the original did) need the owner.
 - No favicon yet (browsers show a default icon).
-- Repository description, homepage link and topics on GitHub are not set (owner's settings).
 - No project licence (owner: "not now").
 - Desktop list view (SPEC §14) remains on the backlog.
 
 ### Next step
-Owner: approve and merge PR #14 (the merge redeploys the site, then tests it live). After that, the
-remaining optional phase is 12 (an AI proposal only) and the backlog (list view, verifying events).
+Done: see the approval note above.
 
 ## Phase 11a — Static site for GitHub Pages ✅ approved 2026-12-08
 Branch `feat/phase-11a-static` (from `main`), PR #13. Owner decisions (2026-12-08): host on free

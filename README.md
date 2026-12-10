@@ -9,8 +9,8 @@ are imported from Wikidata and not yet reviewed by the editor, and the site labe
 
 ![Explorer on the 3D globe, with the Battle of Hastings selected](docs/screenshots/explorer-globe.png)
 
-> **Status:** Phases 1–11a approved and merged; the site is deployed. Phase 11b (launch
-> documentation) awaiting approval. See `docs/PROGRESS.md`.
+> **Status:** Phases 1–11b approved and merged; the site is deployed. Phase 12 (an AI proposal,
+> nothing built) awaiting approval. See `docs/PROGRESS.md`.
 
 ## Features
 - **One map, two projections:** a 3D globe and a flat 2D map, switched without losing the view.
@@ -134,8 +134,8 @@ media keep their own licences, listed above.
 ## Roadmap
 - Review and verify events, then write sourced summaries.
 - An accessible list view of events as an alternative to the map (SPEC §14).
-- Optional AI-assisted search, as a proposal only: server-side and limited to verified content
-  (SPEC §15, Phase 12).
+- Optional AI, as a proposal only (`docs/AI_PROPOSAL.md`): first a plain-English search that needs
+  no AI, then drafting help for the editor, and visitor-facing AI only once content is verified.
 
 ## Repository layout
 ```

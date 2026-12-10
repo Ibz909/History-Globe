@@ -537,3 +537,13 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
 - **Visibility:** the export shows what `HG_VISIBLE_STATUSES` allows. The site is a labelled preview
   showing imported and pending content marked "Unverified" (owner-approved exception, CLAUDE.md,
   2026-12-08); setting the variable to `["verified"]` in the workflow makes it verified-only.
+
+## ADR-043 — AI is proposed, not built (Phase 12, 2026-12-10)
+- **Decision:** Phase 12 delivers `docs/AI_PROPOSAL.md` only (SPEC §15). No AI code, provider
+  account, key or dependency is added; the site is unchanged.
+- **Why staged:** the site is static (ADR-042), so visitor-facing AI needs a new hosted service and
+  a budget; and no event is verified yet, so verified-only retrieval has nothing to use.
+- **Proposed order:** (1) a deterministic plain-English search parser in the browser that outputs
+  the existing filters (no AI, free); (2) local-only drafting help behind a provider interface,
+  output always `pending_review`; (3) visitor-facing AI on a separate endpoint, off by default,
+  only after verification and an owner-set spending cap. Each stage needs its own approval.
