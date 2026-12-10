@@ -9,8 +9,7 @@ are imported from Wikidata and not yet reviewed by the editor, and the site labe
 
 ![Explorer on the 3D globe, with the Battle of Hastings selected](docs/screenshots/explorer-globe.png)
 
-> **Status:** Phases 1–12 approved and merged; the site is deployed. Phase 13 (the events list)
-> awaiting approval. See `docs/PROGRESS.md`.
+> **Status:** Phases 1–13 approved and merged; the site is deployed. See `docs/PROGRESS.md`.
 
 ## Features
 - **One map, two projections:** a 3D globe and a flat 2D map, switched without losing the view.
