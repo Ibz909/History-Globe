@@ -39,6 +39,7 @@ Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH
 - Lint/format check: `npm run lint` (ESLint + Prettier + Ruff); fix: `npm run format --prefix frontend`, `uv run ruff format .`
 - Tests: `npm test` (Vitest + both Pytest suites; backend tests need the DB up and `HG_TEST_DATABASE_URL`)
 - End-to-end + accessibility (Playwright + axe; also in CI, `.github/workflows/site.yml`): `npm run test:e2e` (needs `data:export` and map assets; builds for Pages and serves it under /History-Globe/ itself)
+- Live site (https://ibz909.github.io/History-Globe/, deployed by `.github/workflows/site.yml` from `main`; see docs/DEPLOYMENT.md): `npm run test:live` runs the e2e suite against it · screenshots + link-preview image: `node frontend/scripts/screenshots.mjs`
 - Performance baselines (Phase 10b; same prerequisites): `PERF_LABEL=<name> npm run perf` → tables in the output and `frontend/perf-results/<name>.json`
 - Licence check of shipped npm packages: `npm run licences`
 - Build: `npm run build` · for GitHub Pages: `npm run build:pages --prefix frontend`, then `npm run serve:pages --prefix frontend` → http://127.0.0.1:4173/History-Globe/

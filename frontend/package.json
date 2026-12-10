@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "e2e:live": "playwright test --config playwright.live.config.ts",
     "perf": "playwright test --config playwright.perf.config.ts",
     "fonts": "node scripts/build-fonts.mjs",
     "licences": "node scripts/licences.mjs"

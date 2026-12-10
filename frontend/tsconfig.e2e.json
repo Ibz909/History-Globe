@@ -11,5 +11,11 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "playwright.perf.config.ts", "e2e", "perf"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.perf.config.ts",
+    "playwright.live.config.ts",
+    "e2e",
+    "perf"
+  ]
 }
