@@ -106,6 +106,11 @@ under every colour-vision deficiency, which is why the icon and label carry the 
   - The expanded sheet shows the details, or the chronological event list (the non-map
     alternative from SPEC §14).
   - Touch targets are at least 44 px.
+- **Events list (`/events`, Phase 13):** the page column with a sticky filter panel on the left
+  (≥ lg; on phones it opens from "Show filters") and the events as ruled lists under period (serif
+  h2 with a count) and century (uppercase sans h3) headings, with a jump list of periods.
+- **Top nav on phones (< md):** wordmark and the short data notice on one row, the links on a
+  second row.
 
 ## Map controls and settings
 - Floating column at top right: zoom in, zoom out, reset north/tilt, reset view, map settings.

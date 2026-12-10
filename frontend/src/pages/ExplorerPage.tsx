@@ -1,5 +1,6 @@
 import { useDocumentTitle } from '../components/layout/useDocumentTitle';
-import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, List, Search, SlidersHorizontal } from 'lucide-react';
+import { Link } from 'react-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PlaybackControls } from '../components/explorer/PlaybackControls';
@@ -27,6 +28,7 @@ import { useCountries, type Country } from '../features/countries/countryIndex';
 import { fromDetail, fromSummary } from '../features/events/adapters';
 import {
   NO_FILTERS,
+  filterSearch,
   hasFilters,
   parseFilters,
   writeFilters,
@@ -538,9 +540,20 @@ export function ExplorerPage() {
             aria-label="Filters"
             className="hidden w-80 shrink-0 border-r border-rule bg-paper-raised lg:block"
           >
-            {filterPanel(() => {
-              setFiltersOpen(false);
-            })}
+            <div className="flex h-full flex-col">
+              <div className="min-h-0 flex-1">
+                {filterPanel(() => {
+                  setFiltersOpen(false);
+                })}
+              </div>
+              <Link
+                to={`/events${filterSearch(filters)}`}
+                className="flex items-center gap-2 border-t border-rule px-5 py-3 text-sm font-semibold text-focus underline underline-offset-2"
+              >
+                <List aria-hidden className="size-4" />
+                {hasFilters(filters) ? 'View these events as a list' : 'View events as a list'}
+              </Link>
+            </div>
           </aside>
         ) : (
           <div className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-rule bg-paper-raised pt-3 lg:flex">

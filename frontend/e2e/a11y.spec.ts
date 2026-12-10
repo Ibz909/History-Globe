@@ -12,6 +12,8 @@ const PAGES: [name: string, path: string, map?: boolean][] = [
   ['explorer, country selected', 'explore?sel=EGY', true],
   ['explorer, historical borders', 'explore?hist=1&event=Q83224&proj=flat', true],
   ['explorer, journey', 'explore?journey=crusades&step=3', true],
+  ['events list', 'events'],
+  ['events list, filtered', 'events?cat=wars&from=1000&to=1499'],
   ['event page', 'events/Q83224'],
   ['country page', 'countries/EGY'],
   ['collections', 'collections'],
@@ -46,10 +48,16 @@ for (const [name, path] of [
   ['home', './'],
   ['explorer', 'explore'],
   ['explorer, event selected', 'explore?event=Q83224'],
+  ['events list', 'events'],
 ] as const) {
   test(`@mobile axe: ${name}`, async ({ page }) => {
     await page.goto(path);
-    if (path.startsWith('/explore')) await mapSettled(page);
+    if (path.startsWith('explore')) await mapSettled(page);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached();
+    if (path === 'events') {
+      const results = page.getByRole('region', { name: 'Results' });
+      await expect(results.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    }
     const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     const summary = violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
     expect(summary).toEqual([]);

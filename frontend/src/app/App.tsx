@@ -8,6 +8,7 @@ const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>,
   lazy(() => load().then((m) => ({ default: m[name] })));
 
 const EventPage = page(() => import('../pages/EventPage'), 'EventPage');
+const EventsPage = page(() => import('../pages/EventsPage'), 'EventsPage');
 const CountryPage = page(() => import('../pages/CountryPage'), 'CountryPage');
 const CollectionsPage = page(() => import('../pages/CollectionsPage'), 'CollectionsPage');
 const CollectionPage = page(() => import('../pages/CollectionPage'), 'CollectionPage');
@@ -27,6 +28,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/explore" element={<ExplorerPage />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:id" element={<EventPage />} />
         <Route path="/countries/:id" element={<CountryPage />} />
         <Route path="/collections" element={<CollectionsPage />} />

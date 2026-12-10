@@ -49,13 +49,21 @@ export function HomePage() {
               Find what happened where, and when. Select a country or an event and follow its links
               to the places and periods around it, with every fact traced to its source.
             </p>
-            <Link
-              to="/explore"
-              className="inline-flex h-12 items-center gap-2 rounded-md bg-ink px-6 text-base font-semibold text-paper transition-colors hover:bg-ink/85"
-            >
-              Start exploring
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                to="/explore"
+                className="inline-flex h-12 items-center gap-2 rounded-md bg-ink px-6 text-base font-semibold text-paper transition-colors hover:bg-ink/85"
+              >
+                Start exploring
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+              <Link
+                to="/events"
+                className="font-semibold text-ink underline decoration-bronze underline-offset-4"
+              >
+                Or browse events as a list
+              </Link>
+            </div>
           </div>
           {/* Decorative preview: inert (not focusable or clickable); the map credit stays visible. */}
           <div inert className="aspect-square w-full max-w-[38rem] justify-self-center">
