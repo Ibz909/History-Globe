@@ -37,15 +37,23 @@ export function PrivacyPage() {
         </p>
         <h2>Everything else is served from this site</h2>
         <p>
-          The map, its labels, the fonts and the event data all come from History Globe’s own
-          server; no other third party is contacted. Links to Wikidata, Wikipedia and Wikimedia
-          Commons take you to those sites, under their own policies.
+          The map, its labels, the fonts and the event data all come from this site itself (see
+          Hosting below); no other third party is contacted. Links to Wikidata, Wikipedia and
+          Wikimedia Commons take you to those sites, under their own policies.
         </p>
-        <h2>Server logs</h2>
+        <h2>Hosting and server logs</h2>
         <p>
-          Like most websites, the server hosting History Globe may keep routine technical logs of
-          requests (such as IP address and time). The site is not yet publicly hosted; this page
-          will say who the host is and how long logs are kept once it is.
+          History Globe is hosted on GitHub Pages, run by GitHub. GitHub says that when anyone
+          visits a GitHub Pages site, the visitor’s IP address is logged and stored for security
+          purposes, whether or not they are signed in to GitHub. The{' '}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+            GitHub Privacy Statement
+          </a>{' '}
+          applies to those logs (see also GitHub’s{' '}
+          <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">
+            note on GitHub Pages data collection
+          </a>
+          ).
         </p>
         <h2>Questions</h2>
         <p>

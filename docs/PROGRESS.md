@@ -10,6 +10,10 @@ Timeline page, which was never built.
 48620709769). Afterwards the README screenshots and the link-preview image were retaken from the
 live site (they now show "Events" in the navigation and the home page's list link).
 
+**Follow-up fix (2026-12-11):** the Privacy page still said the site was not publicly hosted. It now
+names GitHub Pages as the host, says what GitHub's documentation says about visitor IP logging, and
+links the GitHub Privacy Statement (owner: "Yes, fix it").
+
 ### Done
 - **Events page** (`/events`, `pages/EventsPage.tsx`, its own 2.7 kB gzipped chunk, no map code):
   every event in date order, grouped by period (h2, with counts and a jump list) and century (h3;

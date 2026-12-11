@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollectionPage } from '../src/pages/CollectionPage';
 import { EventPage } from '../src/pages/EventPage';
+import { PrivacyPage } from '../src/pages/info/PrivacyPage';
 import { ReportIssuePage } from '../src/pages/info/ReportIssuePage';
 import { SourcesPage } from '../src/pages/info/SourcesPage';
 import { resetDataCache } from '../src/services/api';
@@ -151,6 +152,17 @@ describe('event page', () => {
 });
 
 describe('supporting pages', () => {
+  it('privacy names the host and links its policy', () => {
+    renderAt('/privacy', '/privacy', <PrivacyPage />);
+    expect(screen.getByRole('heading', { name: 'Hosting and server logs' })).toBeInTheDocument();
+    expect(screen.getByText(/hosted on GitHub Pages/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GitHub Privacy Statement' })).toHaveAttribute(
+      'href',
+      'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+    );
+    expect(screen.queryByText(/not yet publicly hosted/)).not.toBeInTheDocument();
+  });
+
   it('Sources & credits lists every image with creator, licence and source', async () => {
     renderAt('/sources', '/sources', <SourcesPage />);
     const file = await screen.findByRole('link', { name: 'Example.jpg' });
