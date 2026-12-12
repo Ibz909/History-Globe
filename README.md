@@ -29,7 +29,9 @@ are imported from Wikidata and not yet reviewed by the editor, and the site labe
   Crusades) that you can step through on the map.
 - **Shareable state:** filters, time range, selection and projection live in the URL.
 - **Accessible:** keyboard use throughout, tested against WCAG 2.2 AA with axe; a phone layout with
-  a bottom sheet; reduced motion respected. No accounts, trackers, ads or cookies.
+  a bottom sheet; reduced motion respected.
+- **Private by design:** no accounts, trackers, ads or cookies. The host, GitHub Pages, keeps its
+  own server logs; the site's Privacy page explains this.
 
 | Historical borders (2D map) | Event page | Phone |
 |---|---|---|
@@ -127,12 +129,15 @@ media keep their own licences, listed above.
 - No event is verified yet; the site is a preview of Wikidata imports.
 - 433 events is a curated sample, not a complete history. Coverage is measured in
   `data/seed/report.md`.
+- 191 of the 433 events have no coordinates on Wikidata, so they are not drawn on the map; the
+  events list and the event pages still show them.
 - Event locations are single points; borders are approximate and the historical layer is
   coarse at world scale.
 - Deep links are served by GitHub Pages' 404 page, so search engines may not index them.
 
 ## Roadmap
-- Review and verify events, then write sourced summaries.
+- Review and verify events, then write sourced summaries and introductions for the collections.
+- Fill data gaps: coordinates for unmapped events, and more events from the Americas before 1500.
 - Optional AI, as a proposal only (`docs/AI_PROPOSAL.md`): first a plain-English search that needs
   no AI, then drafting help for the editor, and visitor-facing AI only once content is verified.
 
