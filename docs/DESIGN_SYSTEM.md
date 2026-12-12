@@ -62,6 +62,16 @@ under every colour-vision deficiency, which is why the icon and label carry the 
   with capitals in Semibold).
 - Both are SIL OFL 1.1 and self-hosted as WOFF2. The map glyph PBFs are built from the same
   families.
+- **Space Grotesk SemiBold** (600) for the TimeByGlobe wordmark only (`font-brand`), self-hosted
+  as a subset holding just its letters; it falls back to HG Sans. Tracking −0.01em.
+
+### Brand
+- **Wordmark:** "TimeBy" in `ink`, "Globe" in `bronze`, beside the TimeByGlobe icon
+  (`brand-icon.webp`, 28 px in the top nav, 24 px in the explorer's phone bar, 8 px gap, centred).
+  It is the home link; the icon has empty alt text, so screen readers hear "TimeByGlobe" once.
+- **Icon:** the owner's artwork (`docs/brand/`), used as supplied: favicons and the header only.
+  Its navy and gold are not site colours; the site palette is unchanged.
+- **Tagline:** "Explore the world through time." It is the home page heading and opens About.
 
 | Token | Size / line | Use |
 |---|---|---|

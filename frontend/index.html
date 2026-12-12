@@ -3,18 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>History Globe</title>
+    <title>TimeByGlobe — Interactive World History</title>
     <meta
       name="description"
-      content="An interactive historical atlas: explore world history by place and time on a 3D globe or a 2D map with a timeline."
+      content="Explore the world through time with TimeByGlobe, an interactive history platform that lets you discover historical events, countries and guided collections through an immersive 3D globe and 2D world map."
     />
+    <meta name="application-name" content="TimeByGlobe" />
+    <meta name="apple-mobile-web-app-title" content="TimeByGlobe" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- Link previews (Open Graph). Absolute URLs: the canonical site is the GitHub Pages one. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="History Globe" />
-    <meta property="og:title" content="History Globe — an atlas of world history" />
+    <meta property="og:site_name" content="TimeByGlobe" />
+    <meta property="og:title" content="TimeByGlobe — Interactive World History" />
     <meta
       property="og:description"
-      content="Explore world history by place and time on a 3D globe or a 2D map with a timeline."
+      content="Explore the world through time: historical events, countries and guided collections on a 3D globe and a 2D world map, with a timeline."
     />
     <meta property="og:url" content="https://ibz909.github.io/History-Globe/" />
     <meta property="og:image" content="https://ibz909.github.io/History-Globe/social-preview.png" />
@@ -22,13 +29,20 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="History Globe home page: a globe with event markers beside the heading Explore world history by place and time."
+      content="TimeByGlobe home page: a globe with event markers beside the heading Explore the world through time."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Every page uses both core fonts: fetch them with the CSS instead of after it. -->
+    <!-- Every page uses both core fonts and the wordmark: fetch them with the CSS, not after it. -->
     <link
       rel="preload"
       href="/fonts/web/hg-sans-core.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/web/brand-wordmark.woff2"
       as="font"
       type="font/woff2"
       crossorigin

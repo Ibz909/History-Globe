@@ -7,6 +7,9 @@ Subsetting modifies the fonts, and the SIL OFL reserves the name "Source" for Ad
 are renamed "HG Serif" / "HG Sans" (as the map glyphs already are). Copyright, trademark, licence
 and designer records are kept unchanged, and the licence files are copied next to the fonts.
 
+The TimeByGlobe wordmark uses Space Grotesk SemiBold: a static 600 instance cut down to the
+letters of the name (its OFL reserves no font name, so it keeps it).
+
 Run by `npm run map:fonts` (frontend/scripts/build-fonts.mjs):
     uv run python -m basemap.webfonts <font dir> <out dir> <css file>
 """
@@ -81,7 +84,13 @@ FONTS: tuple[WebFont, ...] = (
         "SourceSans3VF-Italic.ttf.woff2", "hg-sans-italic", "Source Sans 3", "HG Sans", "italic"
     ),
 )
-LICENCES = ("LICENSE-source-serif.md", "LICENSE-source-sans.md")
+LICENCES = ("LICENSE-source-serif.md", "LICENSE-source-sans.md", "LICENSE-space-grotesk.txt")
+
+# The wordmark: only these letters, at one weight.
+WORDMARK_SOURCE = "SpaceGrotesk[wght].woff2"
+WORDMARK_TEXT = "TimeByGlobe"
+WORDMARK_WEIGHT = 600
+WORDMARK_FILE = "brand-wordmark.woff2"
 
 
 def in_core(cp: int) -> bool:
@@ -150,6 +159,39 @@ def _subset(path: Path, codepoints: set[int], webfont: WebFont, out: Path) -> No
     subset.save_font(font, str(out), options)
 
 
+def build_wordmark(source: Path, out: Path) -> str:
+    """Writes the wordmark font and returns its @font-face rule."""
+    options = subset.Options()
+    options.flavor = "woff2"
+    options.layout_features = ["kern"]
+    options.name_IDs = ["*"]
+    options.name_languages = ["*"]
+    options.name_legacy = True
+    options.notdef_outline = True
+    full = TTFont(str(source), lazy=False)
+    instancer.instantiateVariableFont(full, {"wght": WORDMARK_WEIGHT}, inplace=True)
+    static = io.BytesIO()
+    full.flavor = None
+    full.save(static)
+    static.seek(0)
+    font = subset.load_font(static, options)
+    codepoints = {ord(c) for c in WORDMARK_TEXT}
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=sorted(codepoints))
+    subsetter.subset(font)
+    subset.save_font(font, str(out), options)
+    return (
+        "@font-face {\n"
+        "  font-family: 'Space Grotesk';\n"
+        f"  src: url('/fonts/web/{out.name}') format('woff2');\n"
+        f"  font-weight: {WORDMARK_WEIGHT};\n"
+        "  font-style: normal;\n"
+        "  font-display: swap;\n"
+        f"  unicode-range: {unicode_range(codepoints)};\n"
+        "}"
+    )
+
+
 def build(font_dir: Path, out_dir: Path, css_path: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -173,6 +215,9 @@ def build(font_dir: Path, out_dir: Path, css_path: Path) -> list[Path]:
                 f"  unicode-range: {unicode_range(codepoints)};\n"
                 "}"
             )
+    wordmark = out_dir / WORDMARK_FILE
+    faces.append(build_wordmark(font_dir / WORDMARK_SOURCE, wordmark))
+    written.append(wordmark)
     for licence in LICENCES:
         shutil.copyfile(font_dir / licence, out_dir / licence)
     header = (
@@ -180,6 +225,7 @@ def build(font_dir: Path, out_dir: Path, css_path: Path) -> list[Path]:
         " * HG Serif and HG Sans: renamed subsets of Adobe's Source Serif 4 and Source Sans 3\n"
         " * (SIL OFL 1.1; the licence files are served next to the fonts). Each style is split\n"
         " * in two: core Latin, and the rest, fetched only when a page uses its characters.\n"
+        " * Space Grotesk (SIL OFL 1.1): SemiBold, only the letters of the TimeByGlobe wordmark.\n"
         " */\n"
     )
     css_path.write_text(header + "\n".join(faces) + "\n", encoding="utf-8")

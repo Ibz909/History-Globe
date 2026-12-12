@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 
-/** Sets the browser tab title ("Battle of Hastings — History Globe"). */
+/** Sets the browser tab title ("Battle of Hastings — TimeByGlobe"); the home page gets the
+ * full name. */
 export function useDocumentTitle(title: string | null) {
   useEffect(() => {
-    document.title = title ? `${title} — History Globe` : 'History Globe';
+    document.title = title ? `${title} — TimeByGlobe` : 'TimeByGlobe — Interactive World History';
   }, [title]);
 }

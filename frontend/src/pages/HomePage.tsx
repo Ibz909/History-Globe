@@ -43,7 +43,7 @@ export function HomePage() {
           <div className="max-w-xl space-y-6">
             <Eyebrow>An interactive historical atlas</Eyebrow>
             <h1 className="text-4xl text-ink lg:text-[4rem] lg:leading-[1.02]">
-              Explore world history by place and time.
+              Explore the world through time.
             </h1>
             <p className="text-lg text-ink-muted">
               Find what happened where, and when. Select a country or an event and follow its links

@@ -559,3 +559,18 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   prehistory is not split. Done in the browser (`features/events/eventGroups.ts`); no export change.
 - **Header on phones:** below `md` the main navigation wraps to its own row and the data notice
   uses its short form; desktop is unchanged.
+
+## ADR-045 — Rebrand to TimeByGlobe (Phase 14, 2026-12-12)
+- **Decision:** the visible name becomes **TimeByGlobe** (tagline "Explore the world through
+  time."), with the owner's icon as favicon and header icon and a Space Grotesk SemiBold wordmark.
+  Colours, layouts and the rest of the type are unchanged.
+- **Kept on purpose:** the repository name and Pages path (`/History-Globe/`), database and Docker
+  names (`history_globe`), the `hg-` prefixes (including the saved-settings key
+  `hg-map-settings`, so nobody loses their settings), the `HG Serif`/`HG Sans` font names and
+  internal plugin and logger names. Renaming these would break links, data or settings for no
+  visible gain. The pipeline's User-Agent now says TimeByGlobe and still gives the repository URL.
+- **Font:** a 2 KB subset of Space Grotesk (OFL, no Reserved Font Name) holding only the wordmark's
+  letters, built by the existing font pipeline and preloaded.
+- **Icons:** resized from the unchanged master by `data-pipeline/brand/icons.py` (Pillow via
+  `uv run --script`, no project dependency). A minimal web app manifest (name and icons; no
+  service worker) gives Android home screens the icon.

@@ -1,7 +1,7 @@
 [project]
-name = "history-globe-backend"
+name = "timebyglobe-backend"
 version = "0.1.0"
-description = "History Globe read-only API (FastAPI)"
+description = "TimeByGlobe read-only API (FastAPI)"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.20,<1.21",

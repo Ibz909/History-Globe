@@ -53,6 +53,10 @@ export function SourcesPage() {
             licence requires.
           </li>
           <li>
+            Space Grotesk by The Space Grotesk Project Authors, SIL Open Font License 1.1, for the
+            TimeByGlobe name.
+          </li>
+          <li>
             MapLibre GL JS and PMTiles (BSD-3-Clause); React, React Router, TanStack Query, Zustand
             and Tailwind CSS (MIT); Lucide icons (ISC). The full list is in the project’s{' '}
             <code>THIRD_PARTY_NOTICES.md</code>.

@@ -2,6 +2,7 @@
  * HG Serif and HG Sans: renamed subsets of Adobe's Source Serif 4 and Source Sans 3
  * (SIL OFL 1.1; the licence files are served next to the fonts). Each style is split
  * in two: core Latin, and the rest, fetched only when a page uses its characters.
+ * Space Grotesk (SIL OFL 1.1): SemiBold, only the letters of the TimeByGlobe wordmark.
  */
 @font-face {
   font-family: 'HG Serif';
@@ -170,4 +171,12 @@
     U+A722-A725, U+A74E-A74F, U+A75A-A75B, U+A764-A765, U+A779-A787, U+A789, U+A7AD-A7AE, U+A7B3,
     U+A7B5, U+A7F2-A7F4, U+AB53, U+AB66-AB67, U+FB00-FB04, U+1F10D-1F10F, U+1F12F, U+1F16A-1F16F,
     U+1F4A9, U+1F512, U+1F748, U+1F916;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/web/brand-wordmark.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+42, U+47, U+54, U+62, U+65, U+69, U+6C-6D, U+6F, U+79;
 }

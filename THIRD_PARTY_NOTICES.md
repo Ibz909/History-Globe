@@ -5,6 +5,7 @@ Licences were checked from package metadata or the publisher's site on 2026-11-2
 ## Data and fonts
 - **Natural Earth**: public domain. https://www.naturalearthdata.com/
 - **Source Serif 4, Source Sans 3**: SIL Open Font License 1.1, © Adobe (Reserved Font Name "Source"). Served as renamed, trimmed WOFF2 subsets (HG Serif, HG Sans) and as map glyph PBFs under neutral names; see `docs/DATA_LICENSES.md`.
+- **Space Grotesk** 2.0.0: SIL Open Font License 1.1, © The Space Grotesk Project Authors (no Reserved Font Name). Served as a SemiBold subset holding only the letters of the TimeByGlobe wordmark; see `docs/DATA_LICENSES.md`. https://github.com/floriankarsten/space-grotesk
 - **Wikidata**: CC0 1.0 (seed dataset facts).
 - **Cliopatria** v0.2.2 (Seshat Global History Databank): CC BY 4.0. Historical borders, modified (see `docs/DATA_LICENSES.md`). https://github.com/Seshat-Global-History-Databank/cliopatria
 - **Pleiades** (ISAW, NYU), `pleiades.datasets` v4.1: CC BY 3.0. Ancient place names, modified (see `docs/DATA_LICENSES.md`). https://pleiades.stoa.org/

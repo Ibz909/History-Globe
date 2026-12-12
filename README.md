@@ -1,15 +1,18 @@
-# History Globe
+# TimeByGlobe
 
-An interactive historical atlas: explore world history by place and time, on a 3D globe or a 2D map
-with a timeline. It is educational and read-only, and a portfolio rebuild of a university computer
-science project.
+**Explore the world through time.**
+
+TimeByGlobe is an interactive historical atlas: explore world history by place and time, on a 3D
+globe or a 2D map with a timeline. It is educational and read-only, and a portfolio rebuild of a
+university computer science project. It was called History Globe until Phase 14; the repository
+and the site's address still use that name.
 
 **Live site: https://ibz909.github.io/History-Globe/**. This is a public **preview**. Its 433 events
 are imported from Wikidata and not yet reviewed by the editor, and the site labels them "Unverified".
 
 ![Explorer on the 3D globe, with the Battle of Hastings selected](docs/screenshots/explorer-globe.png)
 
-> **Status:** Phases 1–13 approved and merged; the site is deployed. See `docs/PROGRESS.md`.
+> **Status:** Phases 1–14 approved and merged; the site is deployed. See `docs/PROGRESS.md`.
 
 ## Features
 - **One map, two projections:** a 3D globe and a flat 2D map, switched without losing the view.

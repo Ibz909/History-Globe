@@ -56,6 +56,8 @@
   /* Type */
   --font-serif: 'HG Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'HG Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The TimeByGlobe wordmark only (the font holds just its letters). */
+  --font-brand: 'Space Grotesk', 'HG Sans', system-ui, sans-serif;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;

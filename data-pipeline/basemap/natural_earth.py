@@ -19,7 +19,7 @@ from shapely.geometry import shape
 from shapely.ops import polylabel
 
 BASE_URL = "https://naciscdn.org/naturalearth"
-USER_AGENT = "HistoryGlobe-pipeline/0.1 (educational, non-commercial)"
+USER_AGENT = "TimeByGlobe-pipeline/0.1 (educational, non-commercial)"
 
 # Highest tile zoom we build. MapLibre overzooms beyond it.
 MAX_TILE_ZOOM = 6

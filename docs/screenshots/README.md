@@ -1,7 +1,8 @@
 # Screenshots
 
-Taken from the deployed site (https://ibz909.github.io/History-Globe/) on 2026-12-09 with
-`node frontend/scripts/screenshots.mjs`. Event records shown are unverified Wikidata imports, as the
+Taken on 2026-12-12 (Phase 14, TimeByGlobe branding) from the Phase 14 build served locally as
+GitHub Pages serves it (`node frontend/scripts/screenshots.mjs http://127.0.0.1:4173/History-Globe/`),
+before deployment; the same build is what deploys. Event records shown are unverified Wikidata imports, as the
 site's "Unverified data" label says.
 
 | File | View |

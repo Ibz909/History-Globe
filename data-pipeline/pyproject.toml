@@ -1,7 +1,7 @@
 [project]
-name = "history-globe-pipeline"
+name = "timebyglobe-pipeline"
 version = "0.1.0"
-description = "History Globe data pipeline: basemap build and (later) Wikidata import"
+description = "TimeByGlobe data pipeline: basemap build and (later) Wikidata import"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fonttools[woff]>=4.60,<5",

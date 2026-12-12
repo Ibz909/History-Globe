@@ -1,4 +1,5 @@
-"""Download the OFL fonts used by the site and the map (Adobe Source Serif 4 + Source Sans 3).
+"""Download the OFL fonts used by the site and the map (Adobe Source Serif 4 + Source Sans 3, and
+Space Grotesk for the TimeByGlobe wordmark).
 
 Pinned to tagged GitHub releases. The zips are cached in data/raw/fonts/zips; the files listed
 below are extracted to data/raw/fonts. `frontend/scripts/build-fonts.mjs` then builds the map glyph
@@ -22,16 +23,21 @@ class FontRelease:
     tag: str
     asset: str
     members: tuple[str, ...]  # paths inside the zip to extract (flattened)
+    owner: str = "adobe-fonts"
+    licence_file: str = "LICENSE.md"  # in the repository at `tag`
 
     @property
     def url(self) -> str:
         return (
-            f"https://github.com/adobe-fonts/{self.repo}/releases/download/{self.tag}/{self.asset}"
+            f"https://github.com/{self.owner}/{self.repo}/releases/download/{self.tag}/{self.asset}"
         )
 
     @property
     def licence_url(self) -> str:
-        return f"https://raw.githubusercontent.com/adobe-fonts/{self.repo}/{self.tag}/LICENSE.md"
+        return (
+            f"https://raw.githubusercontent.com/{self.owner}/{self.repo}/{self.tag}/"
+            f"{self.licence_file}"
+        )
 
 
 RELEASES: tuple[FontRelease, ...] = (
@@ -69,6 +75,16 @@ RELEASES: tuple[FontRelease, ...] = (
         "WOFF2-source-sans-3.052R.zip",
         ("WOFF2/VF/SourceSans3VF-Upright.ttf.woff2", "WOFF2/VF/SourceSans3VF-Italic.ttf.woff2"),
     ),
+    # No Reserved Font Name in its OFL.txt, so subsets may keep the name Space Grotesk.
+    FontRelease(
+        "Space Grotesk",
+        "space-grotesk",
+        "2.0.0",
+        "SpaceGrotesk-2.0.0.zip",
+        ("SpaceGrotesk-2.0.0/woff2/SpaceGrotesk[wght].woff2",),
+        owner="floriankarsten",
+        licence_file="OFL.txt",
+    ),
 )
 
 
@@ -94,7 +110,11 @@ def download_fonts(target_dir: Path, client: httpx.Client) -> list[dict[str, str
             for member in release.members:
                 (target_dir / Path(member).name).write_bytes(zf.read(member))
         if release.repo not in licences_done:
-            _fetch(release.licence_url, target_dir / f"LICENSE-{release.repo}.md", client)
+            _fetch(
+                release.licence_url,
+                target_dir / f"LICENSE-{release.repo}{Path(release.licence_file).suffix}",
+                client,
+            )
             licences_done.add(release.repo)
         records.append(
             {

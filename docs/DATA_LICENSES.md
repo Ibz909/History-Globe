@@ -24,6 +24,23 @@
 - Credits on the site say the fonts are based on Source Serif 4 and Source Sans 3 by Adobe; that
   acknowledges the original and is not used as the fonts' name.
 
+## Space Grotesk (font → wordmark)
+- **Licence:** SIL Open Font License 1.1, © 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk). Its OFL.txt names no Reserved Font Name
+  (checked 2026-12-12 in release 2.0.0), so the modified copy keeps the name Space Grotesk.
+- **Use (Phase 14):** the variable WOFF2 from release 2.0.0, instanced at weight 600 and cut down to
+  the letters of "TimeByGlobe" (`data-pipeline/basemap/webfonts.py`), about 2 KB. Name, copyright
+  and licence records are kept. OFL.txt is served next to it
+  (`/fonts/web/LICENSE-space-grotesk.txt`) and linked from the Licensing page.
+
+## TimeByGlobe icon (brand artwork)
+- **Owner:** supplied by the project owner, all rights reserved (recorded 2026-12-12). Not covered
+  by any open licence; not for reuse.
+- **Master:** `docs/brand/TimeByGlobe-historical-favicon.png` (1254×1254, unchanged).
+- **Derived files:** resized only, by `data-pipeline/brand/icons.py` (favicons, Apple touch icon,
+  manifest icons, header icon in `frontend/public/`). The Apple touch icon's transparent corners
+  are filled with the artwork's own navy, because iOS would fill them with black.
+
 ## Wikidata
 - **Licence:** CC0 1.0 for all structured data. https://www.wikidata.org/wiki/Wikidata:Licensing
 - **Use (Phase 2):** facts only, for the labelled design fixture. Each event links to its QID page.

@@ -8,13 +8,14 @@ export function AboutPage() {
   return (
     <PageShell>
       <Eyebrow>About</Eyebrow>
-      <h1 className="mt-3 mb-8 text-4xl">About History Globe</h1>
+      <h1 className="mt-3 mb-8 text-4xl">About TimeByGlobe</h1>
       <Prose>
+        <p className="font-serif text-xl text-ink">Explore the world through time.</p>
         <p>
-          History Globe is an interactive historical atlas. It answers, for each event: what
-          happened, where, when, and how it connects to other events, places and periods. Choose a
-          place on the globe or the flat map, choose a time on the timeline, and open an event to
-          see its date, place, image and sources.
+          TimeByGlobe is an interactive historical atlas. It answers, for each event: what happened,
+          where, when, and how it connects to other events, places and periods. Choose a place on
+          the globe or the flat map, choose a time on the timeline, and open an event to see its
+          date, place, image and sources.
         </p>
         <p>
           It is a rebuild of a university computer science project, made for students, teachers and
@@ -51,8 +52,8 @@ export function AboutPage() {
         <p>
           React, TypeScript and MapLibre GL JS in the browser; Python, FastAPI and PostgreSQL with
           PostGIS on the server. Fonts are HG Serif and HG Sans, based on Adobe’s Source Serif 4 and
-          Source Sans 3. Third-party software and its licences are listed in the project’s{' '}
-          <code>THIRD_PARTY_NOTICES.md</code>.
+          Source Sans 3; the TimeByGlobe name is set in Space Grotesk. Third-party software and its
+          licences are listed in the project’s <code>THIRD_PARTY_NOTICES.md</code>.
         </p>
       </Prose>
     </PageShell>

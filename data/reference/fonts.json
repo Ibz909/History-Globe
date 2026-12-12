@@ -30,5 +30,13 @@
     "files": "SourceSans3VF-Upright.ttf.woff2, SourceSans3VF-Italic.ttf.woff2",
     "licence": "SIL Open Font License 1.1",
     "licence_url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/3.052R/LICENSE.md"
+  },
+  {
+    "family": "Space Grotesk",
+    "url": "https://github.com/floriankarsten/space-grotesk/releases/download/2.0.0/SpaceGrotesk-2.0.0.zip",
+    "sha256": "53b415577d4139248555300710bea0d268c7a5be67b93de53b716a9736cabffd",
+    "files": "SpaceGrotesk[wght].woff2",
+    "licence": "SIL Open Font License 1.1",
+    "licence_url": "https://raw.githubusercontent.com/floriankarsten/space-grotesk/2.0.0/OFL.txt"
   }
 ]

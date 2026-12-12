@@ -26,7 +26,7 @@ BUILD_DIR = ROOT / "data" / "build" / "history"
 REFERENCE_FILE = ROOT / "data" / "reference" / "historical-geography.json"
 OUTPUT = ROOT / "frontend" / "public" / "map-assets" / "history.pmtiles"
 MAX_TILE_ZOOM = 6
-USER_AGENT = "HistoryGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29"
+USER_AGENT = "TimeByGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29"
 
 CLIO_VERSION = "v0.2.2"
 CLIO_BASE = (
@@ -121,7 +121,7 @@ def main() -> int:
         # cut the largest world tile from about 1.1 MB to 0.7 MB (with ancient places from zoom
         # 3) and looked the same on screen (Phase 10b).
         "--low-detail=9",
-        "--name=History Globe historical geography",
+        "--name=TimeByGlobe historical geography",
         "--attribution=Cliopatria (Seshat, CC BY 4.0); Pleiades (CC BY 3.0)",
         "--quiet",
         *layer_args,

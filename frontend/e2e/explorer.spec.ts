@@ -4,12 +4,12 @@ import { mapSettled, openExplorer, param } from './helpers';
 test('home page leads to the explorer', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Explore world history by place and time.',
+    'Explore the world through time.',
   );
   await page.getByRole('link', { name: 'Start exploring' }).click();
   await expect(page).toHaveURL(/\/explore/);
   await mapSettled(page);
-  await expect(page).toHaveTitle('Explore — History Globe');
+  await expect(page).toHaveTitle('Explore — TimeByGlobe');
 });
 
 test('switching projection keeps the view', async ({ page }) => {

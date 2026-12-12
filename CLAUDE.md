@@ -1,4 +1,4 @@
-# History Globe — agent rules
+# TimeByGlobe (formerly History Globe) — agent rules
 
 Interactive historical atlas (rebuild of a university CS project): explore world history by place and time on a 2D map / 3D globe with a timeline. Portfolio-grade, educational, read-only. Full spec: `docs/SPEC.md` — read ONLY the sections relevant to the current phase. Progress: `docs/PROGRESS.md`.
 
@@ -30,6 +30,7 @@ Interactive historical atlas (rebuild of a university CS project): explore world
 Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`). Run from the repo root.
 - Install: `npm ci --prefix frontend && (cd backend && uv sync) && (cd data-pipeline && uv sync)`
 - Map + font assets (Natural Earth → PMTiles; Cliopatria + Pleiades → history.pmtiles; Source Serif/Sans → glyph PBFs + renamed WOFF2 subsets HG Serif/Sans, which also regenerates `frontend/src/styles/fonts.css`; gitignored except that CSS): `npm run map:build` (parts: `map:data`, `map:history`, `map:fonts`)
+- Brand icons (favicons, header icon; resized from `docs/brand/`, owner's artwork, never redrawn): `uv run --script data-pipeline/brand/icons.py`
 - Seed data (Wikidata, ≤1 req/s, cached in data/raw): `npm run data:manifest` (names → QIDs → data/manifests/events.toml) then `npm run data:seed` (→ data/seed/events.json + report.md; add `-- --refresh` to re-fetch)
 - Design fixture (Phase 2, Wikidata): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Local DB (Colima + Docker, PostGIS): `colima start` once per boot, then `npm run db:up` (needs repo-root `.env` from `.env.example`) → `npm run db:migrate` → `npm run db:seed` (events + `data/collections/collections.toml`); stop with `npm run db:down`

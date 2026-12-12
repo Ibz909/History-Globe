@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "HistoryGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29"
+USER_AGENT = "TimeByGlobe/0.1 (https://github.com/Ibz909/History-Globe) httpx/0.29"
 API_URL = "https://www.wikidata.org/w/api.php"
 COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php"
 # Commons file metadata we read for licensing and attribution (SPEC §8).
