@@ -1,5 +1,5 @@
 {
-  "name": "history-globe",
+  "name": "timebyglobe",
   "private": true,
   "description": "Root task runner. Each part keeps its own dependencies.",
   "engines": { "node": ">=24 <25" },

@@ -14,9 +14,9 @@ from app.api.meta import router as meta_router
 from app.config import settings
 
 app = FastAPI(
-    title="History Globe API",
+    title="TimeByGlobe API",
     version="0.1.0",
-    description="Read-only API for the History Globe atlas. Years are astronomical (1 BCE = 0).",
+    description="Read-only API for the TimeByGlobe atlas. Years are astronomical (1 BCE = 0).",
     openapi_url="/api/v1/openapi.json",
     docs_url="/api/v1/docs",
     redoc_url=None,

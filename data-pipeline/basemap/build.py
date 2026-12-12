@@ -81,7 +81,7 @@ def main() -> int:
         "-r1",  # never drop points by density: label/city visibility is decided in the style
         "--detect-shared-borders",
         "--no-tile-size-limit",
-        "--name=History Globe basemap",
+        "--name=TimeByGlobe basemap",
         "--attribution=Natural Earth (public domain)",
         "--quiet",
         *layer_args,

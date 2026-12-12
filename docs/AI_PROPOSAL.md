@@ -1,4 +1,4 @@
-# AI in History Globe — proposal (Phase 12)
+# AI in TimeByGlobe — proposal (Phase 12)
 
 **Status: proposal only. Nothing here is built, no AI provider account or key exists, and the site
 works exactly as before.** Any step below needs the owner's approval as its own phase. Written

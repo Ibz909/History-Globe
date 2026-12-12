@@ -6,7 +6,7 @@ import { mapSettled } from './helpers';
 test('the list and the map share their filters', async ({ page }) => {
   await page.goto('events?cat=wars&from=1000&to=1499');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Events in order of time');
-  await expect(page).toHaveTitle('Events — History Globe');
+  await expect(page).toHaveTitle('Events — TimeByGlobe');
   const results = page.getByRole('region', { name: 'Results' });
   const count = await results.getByText(/match(es)? the filters/).textContent();
   const listed = Number(/\d+/.exec(count ?? '')?.[0]);

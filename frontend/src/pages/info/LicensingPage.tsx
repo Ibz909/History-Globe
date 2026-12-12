@@ -11,8 +11,8 @@ export function LicensingPage() {
       <h1 className="mt-3 mb-8 text-4xl">Copyright and licensing</h1>
       <Prose>
         <p>
-          History Globe uses only material whose licence allows it, and records that licence for
-          every item.
+          TimeByGlobe uses only material whose licence allows it, and records that licence for every
+          item.
         </p>
         <h2>Facts and the map</h2>
         <ul>
@@ -56,7 +56,7 @@ export function LicensingPage() {
           <Link to="/sources">Sources &amp; credits</Link>.
         </p>
         <p>
-          The images are displayed from Wikimedia’s servers, unchanged. History Globe does not store
+          The images are displayed from Wikimedia’s servers, unchanged. TimeByGlobe does not store
           copies.
         </p>
         <h2>Fonts</h2>
@@ -69,11 +69,22 @@ export function LicensingPage() {
           , <a href={`${import.meta.env.BASE_URL}fonts/web/LICENSE-source-sans.md`}>sans licence</a>
           ).
         </p>
+        <p>
+          The TimeByGlobe name is set in Space Grotesk, © The Space Grotesk Project Authors, under
+          the same licence (
+          <a href={`${import.meta.env.BASE_URL}fonts/web/LICENSE-space-grotesk.txt`}>
+            Space Grotesk licence
+          </a>
+          ). The site serves a copy cut down to the letters of the name.
+        </p>
         <h2>This project</h2>
         <p>
-          A licence for History Globe’s own code and text has not been chosen yet. Until it is,
-          please ask before reusing them. The data and images above remain under their own licences
-          either way.
+          A licence for TimeByGlobe’s own code and text has not been chosen yet. Until it is, please
+          ask before reusing them. The data and images above remain under their own licences either
+          way.
+        </p>
+        <p>
+          The TimeByGlobe icon was supplied by the project’s owner, who reserves all rights in it.
         </p>
         <p>
           If you believe something here infringes your rights, please{' '}

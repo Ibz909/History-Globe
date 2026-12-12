@@ -1,5 +1,53 @@
 # Progress
 
+## Phase 14 — Rebrand to TimeByGlobe ✅ approved 2026-12-12
+Branch `feat/phase-14-rebrand` (from `main`). Reviewed and approved 2026-12-12 ("Approve and
+merge"); committed only after that review, as the owner asked. Plan approved 2026-12-12 ("Approve as recommended"): icon recorded as the
+owner's, all rights reserved; a minimal web app manifest; meta description says "guided
+collections" (the site has no "stories"); screenshots and link preview retaken.
+
+### Done
+- **Name and tagline:** TimeByGlobe everywhere visible (header, explorer phone bar, tab titles,
+  About, Licensing, Privacy, API title, map style name, tile metadata, pipeline User-Agent).
+  "Explore the world through time." is the home heading and opens About. Home tab title
+  "TimeByGlobe — Interactive World History"; other pages "<Page> — TimeByGlobe".
+- **Wordmark:** owner's icon + "TimeBy" (ink) "Globe" (bronze) in Space Grotesk 600; one link named
+  "TimeByGlobe", icon `alt=""`. The xl-only "An atlas of world history" label is gone.
+- **Icons:** `data-pipeline/brand/icons.py` resizes the unchanged master
+  (`docs/brand/TimeByGlobe-historical-favicon.png`) into favicon.ico (16/32/48), 16 and 32 PNGs,
+  Apple touch icon (180, corners filled navy), icon-192/512 and brand-icon.webp (96).
+- **Font:** Space Grotesk 2.0.0 (OFL, no Reserved Font Name) added to the font pipeline; a 2 KB
+  subset of the wordmark letters at 600, preloaded; licence served and credited.
+- **Metadata:** title, description, Open Graph, application name, manifest (`site.webmanifest`,
+  no service worker). npm and Python package names renamed (`timebyglobe*`), lockfiles refreshed
+  (names only).
+- **Header fit (found while testing):** the icon made the 768 px header 33 px too wide, and the
+  explorer header at 1024 px already overflowed by 136 px on the live site. The short data notice
+  now shows below lg (below xl when the header holds search), and the explorer search is w-80
+  below xl. No header overflows at 375, 768, 1024 or 1280.
+- **Docs:** README, CLAUDE.md, ADR-045, DESIGN_SYSTEM (Type, Brand), DATA_LICENSES,
+  THIRD_PARTY_NOTICES, DATA_SOURCES, METHODOLOGY, AI_PROPOSAL, SPEC note, screenshots.
+
+### Kept on purpose
+Repository name and `/History-Globe/` path, `history_globe` database and Docker names, `hg-`
+prefixes (settings key `hg-map-settings`), HG Serif/HG Sans, internal plugin and logger names.
+
+### Validation (all run 2026-12-12)
+- Typecheck, lint (ESLint, Prettier, Ruff) OK; Vitest 190/190 (new wordmark test); backend 56/56;
+  pipeline 52/52; `build:pages` OK; e2e + axe 44/44 (re-run after the header fixes).
+- Browser (local Pages stand-in): Space Grotesk 600 loaded; icons, manifest and font return 200
+  under `/History-Globe/`; titles correct; only 404s are deep-link documents (Pages' fallback).
+
+### Known issues and limitations
+- At 16×16 the icon reads as a blue-and-gold disc; landmarks, hand and arrow are lost. Kept as
+  supplied; a simplified small-size version needs the owner's approval.
+- icon-512.png is 367 KB (detailed artwork); only fetched by Android home-screen installs.
+- The browser tab favicon was checked as served files, not viewed in a real tab strip.
+
+### Next step
+Merge and deploy; update the repo About description. The owner uploads the GitHub social
+preview image (`frontend/public/social-preview.png`) in the repo settings.
+
 ## Phase 13 — Events list ✅ approved 2026-12-10
 Branch `feat/phase-13-list-view` (from `main`). Plan approved 2026-12-10 ("Approve"). Closes the
 SPEC §14 gap (an accessible, non-map list of the same events; desktop had none) and the SPEC §3

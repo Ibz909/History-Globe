@@ -44,6 +44,7 @@ stop. Status is tracked in `PROGRESS.md`.
 | `feat/phase-11b-launch` | `main` | Phase 11b approved 2026-12-10; PR #14; merged into `main` 2026-12-10 and deployed |
 | `feat/phase-12-ai-proposal` | `main` | Phase 12 approved 2026-12-10; PR #15; merged into `main` 2026-12-10 and deployed |
 | `feat/phase-13-list-view` | `main` | Phase 13 approved 2026-12-10; PR #16; merged into `main` 2026-12-10 and deployed |
+| `feat/phase-14-rebrand` | `main` | Phase 14 (TimeByGlobe rebrand) approved 2026-12-12; merged into `main` and deployed |
 
 ## Cost estimate
 | Phase | Expected cost | Notes |

@@ -528,9 +528,9 @@ export function ExplorerPage() {
 
   return (
     <div className="hg-explorer flex h-dvh flex-col overflow-hidden bg-paper">
-      <h1 className="sr-only">Explore — History Globe</h1>
+      <h1 className="sr-only">Explore — TimeByGlobe</h1>
       <div className="hidden lg:block">
-        <TopNav search={<div className="w-96">{search()}</div>} />
+        <TopNav search={<div className="w-80 xl:w-96">{search()}</div>} />
       </div>
 
       <div className="relative flex min-h-0 flex-1">

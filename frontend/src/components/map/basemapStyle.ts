@@ -174,7 +174,7 @@ export function buildBasemapStyle(
   const isOcean: ExpressionSpecification = ['==', ['get', 'featurecla'], 'ocean'];
   return {
     version: 8,
-    name: 'History Globe',
+    name: 'TimeByGlobe',
     glyphs: `${origin}/fonts/{fontstack}/{range}.pbf`,
     sources: {
       [BASEMAP_SOURCE]: {

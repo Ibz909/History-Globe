@@ -103,7 +103,7 @@ describe('events page', () => {
       'href',
       '/explore',
     );
-    expect(document.title).toBe('Events — History Globe');
+    expect(document.title).toBe('Events — TimeByGlobe');
   });
 
   it('applies the URL filters and carries them to the map', async () => {

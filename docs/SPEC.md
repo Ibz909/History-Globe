@@ -1,5 +1,7 @@
 # History Globe — Specification
 
+> The project was renamed **TimeByGlobe** in Phase 14 (ADR-045). This spec keeps its original name.
+
 Read only the sections you need. Rules and fixed decisions live in `/CLAUDE.md`.
 
 ## 1. Vision & audience

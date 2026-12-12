@@ -11,7 +11,7 @@ export function PrivacyPage() {
       <h1 className="mt-3 mb-8 text-4xl">Privacy</h1>
       <Prose>
         <p>
-          History Globe has no accounts, no advertising and no analytics or tracking, and sets no
+          TimeByGlobe has no accounts, no advertising and no analytics or tracking, and sets no
           cookies. It does not ask for or collect personal information.
         </p>
         <h2>What is stored on your device</h2>
@@ -43,9 +43,9 @@ export function PrivacyPage() {
         </p>
         <h2>Hosting and server logs</h2>
         <p>
-          History Globe is hosted on GitHub Pages, run by GitHub. GitHub says that when anyone
-          visits a GitHub Pages site, the visitor’s IP address is logged and stored for security
-          purposes, whether or not they are signed in to GitHub. The{' '}
+          TimeByGlobe is hosted on GitHub Pages, run by GitHub. GitHub says that when anyone visits
+          a GitHub Pages site, the visitor’s IP address is logged and stored for security purposes,
+          whether or not they are signed in to GitHub. The{' '}
           <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
             GitHub Privacy Statement
           </a>{' '}

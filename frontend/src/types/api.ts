@@ -1,4 +1,4 @@
-/** Response shapes of the History Globe API (/api/v1; see backend/app/schemas.py). */
+/** Response shapes of the TimeByGlobe API (/api/v1; see backend/app/schemas.py). */
 import type { CalendarModel, CategoryId, DatePrecision } from './event';
 
 export interface ApiDate {

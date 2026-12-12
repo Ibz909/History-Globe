@@ -1,6 +1,6 @@
 # Data methodology
 
-How events get into History Globe, and what the data does and does not claim.
+How events get into TimeByGlobe, and what the data does and does not claim.
 
 ## 1. Selecting events
 - Events come from a **curated list**, never from broad queries. The list is

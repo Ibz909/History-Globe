@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Wordmark } from '../src/components/layout/TopNav';
 import { CollectionPage } from '../src/pages/CollectionPage';
 import { EventPage } from '../src/pages/EventPage';
 import { PrivacyPage } from '../src/pages/info/PrivacyPage';
@@ -132,7 +133,7 @@ describe('collection page', () => {
     // No intro yet: a labelled placeholder, and a note that the selection is unreviewed.
     expect(screen.getByText(/the introduction will be written/i)).toBeInTheDocument();
     expect(screen.getByText(/not yet been reviewed/i)).toBeInTheDocument();
-    expect(document.title).toBe('The Roman world — History Globe');
+    expect(document.title).toBe('The Roman world — TimeByGlobe');
   });
 
   it('says so when the collection does not exist', async () => {
@@ -148,6 +149,17 @@ describe('event page', () => {
     renderAt('/events/not-a-qid', '/events/:id', <EventPage />);
     expect(screen.getByRole('heading', { name: 'Event not found' })).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining('/events/'), expect.anything());
+  });
+});
+
+describe('branding', () => {
+  it('the wordmark is one link named TimeByGlobe, with a decorative icon', () => {
+    renderAt('/', '/', <Wordmark />);
+    const link = screen.getByRole('link', { name: 'TimeByGlobe' });
+    expect(link).toHaveAttribute('href', '/');
+    const icon = link.querySelector('img');
+    expect(icon).toHaveAttribute('alt', '');
+    expect(icon?.getAttribute('src')).toMatch(/brand-icon\.webp$/);
   });
 });
 
