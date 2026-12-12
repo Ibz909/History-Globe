@@ -89,13 +89,13 @@ test('a category filter narrows the events to the count it advertises', async ({
 test('playback plays and pauses', async ({ page }) => {
   await openExplorer(page, '?from=1000&to=1100');
   const timeline = page.getByRole('region', { name: 'Timeline' });
-  await expect(timeline.getByText('Not playing')).toBeVisible();
+  await expect(timeline.getByText('Play through time')).toBeVisible();
   const button = (name: string) => timeline.getByRole('button', { name, exact: true });
-  await button('Play').click();
+  await button('Play through time').click();
   await expect(button('Pause')).toBeVisible();
-  await expect(timeline.getByText('Not playing')).toBeHidden();
+  await expect(timeline.getByText('Play through time')).toBeHidden();
   await button('Pause').click();
-  await expect(button('Play')).toBeVisible();
+  await expect(button('Play through time')).toBeVisible();
 });
 
 test('sources page lists data sources and image credits', async ({ page }) => {

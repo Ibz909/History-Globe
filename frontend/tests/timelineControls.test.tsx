@@ -138,7 +138,7 @@ describe('PlaybackControls', () => {
         activeCount={null}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Play' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Play through time' })).toBeDisabled();
     expect(screen.getByText('No events')).toBeInTheDocument();
   });
 });
