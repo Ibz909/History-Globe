@@ -34,6 +34,7 @@ Node 24 must be first on PATH (`export PATH="/opt/homebrew/opt/node@24/bin:$PATH
 - Seed data (Wikidata, ≤1 req/s, cached in data/raw): `npm run data:manifest` (names → QIDs → data/manifests/events.toml) then `npm run data:seed` (→ data/seed/events.json + report.md; add `-- --refresh` to re-fetch)
 - Design fixture (Phase 2, Wikidata): `cd data-pipeline && uv run python -m fixtures.design_fixture` → `frontend/src/fixtures/designEvents.json`
 - Local DB (Colima + Docker, PostGIS): `colima start` once per boot, then `npm run db:up` (needs repo-root `.env` from `.env.example`) → `npm run db:migrate` → `npm run db:seed` (events + `data/collections/collections.toml`); stop with `npm run db:down`
+- Event text and review status: edit `data/reviews/events.toml` (how-to at the top; only the owner sets `verified`), then `npm run db:seed` and `npm run data:export`
 - Static data (the site reads it, not the API; rerun after seeding): `npm run data:export` → `frontend/public/data/` (gitignored)
 - Dev server: `npm run dev` → http://localhost:5173 · API (optional, for its docs and the perf timings): `npm run api` → http://localhost:8000/api/v1/docs
 - Typecheck: `npm run typecheck`

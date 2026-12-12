@@ -6,6 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from app import importer
 from app.config import ROOT, settings
 
 SEED = json.loads((ROOT / "data" / "seed" / "events.json").read_text())["events"]
@@ -162,7 +163,7 @@ def test_event_detail_keeps_bce_julian_and_uncertainty(client: TestClient) -> No
     body = client.get("/api/v1/events/Q31900").json()
     assert body["start"] == {**body["start"], "year": -489, "calendar": "julian"}  # 490 BCE
     assert body["date_uncertain"] is True and len(body["date_variants"]) >= 2
-    assert body["summary"] is None
+    assert body["summary"] == []
     assert {(s["kind"], s["use"]) for s in body["sources"]} >= {("wikidata", "facts")}
     assert body["countries"] == [{"id": "GRC", "name": "Greece"}]
 
@@ -231,10 +232,23 @@ def test_only_get_is_allowed(client: TestClient) -> None:
 def test_only_visible_statuses_are_served(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    reviews = importer.load_reviews(importer.REVIEWS, set(BY_ID))
+    verified = sum(r["status"] == "verified" for r in reviews.values())
     monkeypatch.setattr(settings, "visible_statuses", ["verified"])
-    assert client.get("/api/v1/events").json()["total"] == 0
-    assert client.get("/api/v1/events/Q31900").status_code == 404
-    assert client.get("/api/v1/metadata").json()["events"] == 0
+    assert client.get("/api/v1/events").json()["total"] == verified
+    assert client.get("/api/v1/events/Q31900").status_code == 404  # no review entry
+    assert client.get("/api/v1/metadata").json()["events"] == verified
+
+
+def test_event_detail_serves_cited_text(client: TestClient) -> None:
+    body = client.get("/api/v1/events/Q179591").json()  # Cannae, in data/reviews/events.toml
+    claims = body["summary"] + body["significance"]
+    assert body["summary"] and body["significance"]
+    numbers = {n for c in claims for n in c["cites"]}
+    assert numbers == set(range(1, len(body["citations"]) + 1))
+    assert all(c["url"].startswith("https://") and c["licence"] for c in body["citations"])
+    plain = client.get("/api/v1/events/Q31900").json()
+    assert plain["summary"] == plain["significance"] == plain["citations"] == []
 
 
 def test_production_requires_verified_only() -> None:

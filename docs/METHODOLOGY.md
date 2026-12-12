@@ -22,9 +22,8 @@ How events get into TimeByGlobe, and what the data does and does not claim.
 - Facts (title, aliases, description, dates, coordinates, countries, participants, related events)
   come **only from Wikidata, under CC0**. Each record links its Wikidata page and retrieval time.
 - The English Wikipedia article is linked as a **reference only** (CC BY-SA 4.0). No text is copied.
-- **No prose is generated.** `summary` and `significance` are empty and appear in the app as labelled
-  placeholders. Any future drafted prose must cite sources and stay `pending_review` until the owner
-  verifies it.
+- **The pipeline generates no prose.** Written text lives in `data/reviews/events.toml` (section
+  10). An event without an entry there shows only its recorded facts.
 - Every pipeline record has status `imported`. Only the owner may set `verified`, and the schema
   rejects `verified` from the pipeline.
 
@@ -92,3 +91,18 @@ How events get into TimeByGlobe, and what the data does and does not claim.
   each shown for the span of its dated attestations (modern-name records excluded), and only up to
   AD 640.
 - Neither source is edited here; the changes made for the map are listed in `DATA_LICENSES.md`.
+
+## 10. Written text and review
+- `data/reviews/events.toml` holds each event's summary, "why it matters" and review status. It is
+  the source of truth: `npm run db:seed` applies it on every run, locally and in the deploy.
+- **Every sentence names its sources**, with the place to look where there is one (such as a
+  chapter). The importer refuses an uncited sentence, an unknown source or an unused one.
+- **Drafting:** Claude read the cited sources and wrote the text in its own words. Ancient
+  translations and the 1911 Britannica are public domain; Wikipedia (CC BY-SA 4.0) is a reference
+  only, cited by exact version, and no text is copied from it. Where sources disagree (casualties,
+  dates, damage), the text says so instead of choosing.
+- **Review:** drafts are `pending_review` and labelled "Drafted with AI … Not yet checked by the
+  editor" on the site. Only the owner sets `verified`. `CHECK` comments in the file point out known
+  doubts, such as a Wikidata date that no cited source supports.
+- **Limits:** the 1911 Britannica and the older translations are dated, and Wikipedia is a tertiary
+  source. The reviewer should prefer a current scholarly source where one is at hand.

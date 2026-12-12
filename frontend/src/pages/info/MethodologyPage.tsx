@@ -38,8 +38,9 @@ export function MethodologyPage() {
             The Wikipedia article is linked for further reading only; no text is copied from it.
           </li>
           <li>
-            No prose is generated. Summaries and significance are blank placeholders until written
-            from cited sources and reviewed by the editor.
+            Summaries and “why it matters” sections are drafted with AI from the sources listed
+            under them, and every sentence links to what it is based on. Each one says whether the
+            editor has checked it. Events without written text show only their recorded facts.
           </li>
         </ul>
         <h2>Dates</h2>
@@ -105,8 +106,9 @@ export function MethodologyPage() {
         </p>
         <h2>Review</h2>
         <p>
-          Every imported record starts as unverified. Only the editor can mark a record as verified,
-          and the public site will show verified records only.
+          Every imported record and every drafted text starts as unverified. Only the editor can
+          mark an event as verified, after checking it against its sources. This site is a preview
+          that also shows unverified events, and says so.
         </p>
         <h2>Known limits</h2>
         <p>

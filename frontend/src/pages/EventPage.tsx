@@ -2,13 +2,14 @@ import { ArrowRight, MapPin, MapPinOff } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { EventSources } from '../components/explorer/EventSources';
+import { EventText, VerifiedBadge } from '../components/explorer/EventText';
 import { ImageFigure } from '../components/explorer/ImageFigure';
 import { PageShell } from '../components/layout/PageShell';
 import { useDocumentTitle } from '../components/layout/useDocumentTitle';
 import { EventTimelineList, type TimelineItem } from '../components/pages/EventTimelineList';
 import { MapPreview } from '../components/pages/MapPreview';
 import { CategoryBadge } from '../components/ui/CategoryBadge';
-import { DataNotice, EmptyState, PlaceholderText } from '../components/ui/Notices';
+import { DataNotice, EmptyState } from '../components/ui/Notices';
 import { fromDetail } from '../features/events/adapters';
 import { useEvent, useRelated } from '../services/queries';
 import type { ApiRelated } from '../types/api';
@@ -81,7 +82,7 @@ export function EventPage() {
           <header className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <CategoryBadge category={event.category} />
-              <DataNotice short />
+              {event.status === 'verified' ? <VerifiedBadge /> : <DataNotice short />}
             </div>
             <h1 className="text-4xl first-letter:uppercase lg:text-5xl">{event.title}</h1>
             {detail.alt_names.length > 0 && (
@@ -162,14 +163,7 @@ export function EventPage() {
               </p>
             </section>
           )}
-          <section className="space-y-2">
-            <h2 className="text-2xl">Summary</h2>
-            <PlaceholderText what="summary" />
-          </section>
-          <section className="space-y-2">
-            <h2 className="text-2xl">Why it matters</h2>
-            <PlaceholderText what="significance" />
-          </section>
+          <EventText event={event} heading="h2" />
 
           {(detail.participants.length > 0 || detail.historical_context.length > 0) && (
             <section className="space-y-2">

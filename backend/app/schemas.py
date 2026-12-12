@@ -42,6 +42,20 @@ class SourceOut(BaseModel):
     retrieved: dt.datetime | None
 
 
+class Claim(BaseModel):
+    """One written sentence and the citations (1-based numbers) that support it."""
+
+    text: str
+    cites: list[int]
+
+
+class Citation(BaseModel):
+    title: str
+    url: str
+    licence: str
+    locator: str | None  # where to look, e.g. "3.83"
+
+
 class ImageOut(BaseModel):
     """An image plus everything needed to credit it; shown with creator, licence and source."""
 
@@ -83,8 +97,10 @@ class EventDetail(EventSummary):
     wikidata_id: str
     alt_names: list[str]
     description: str | None
-    summary: str | None
-    significance: str | None
+    summary: list[Claim]  # empty when nothing has been written
+    significance: list[Claim]
+    citations: list[Citation]
+    ai_drafted: bool
     date_property: str
     date_variants: list[DateOut]
     earliest: DateOut | None

@@ -37,12 +37,13 @@ export function AboutPage() {
             has reviewed them. A public release will show reviewed records only.
           </li>
           <li>
-            Event summaries, “why it matters” sections and collection introductions are still to be
-            written. They appear as labelled placeholders.
+            Only some events have a written summary and a “why it matters” section so far. These are
+            drafted with AI from listed sources, and each one says whether the editor has checked
+            it. Collection introductions are still to be written.
           </li>
           <li>
-            Borders on the map are today’s borders, even when you are looking at the past.
-            Historical borders will be added only from openly licensed, verified datasets.
+            The map shows today’s borders, even when you are looking at the past, unless you turn on
+            the historical borders layer. Those borders are approximate.
           </li>
         </ul>
         <p>

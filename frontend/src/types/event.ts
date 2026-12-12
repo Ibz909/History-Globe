@@ -39,6 +39,20 @@ export interface EventLocation {
   lat: number;
 }
 
+/** One written sentence; `cites` are 1-based numbers into the event's citations. */
+export interface Claim {
+  text: string;
+  cites: number[];
+}
+
+export interface Citation {
+  title: string;
+  url: string;
+  licence: string;
+  /** Where to look in the source, e.g. "3.83". */
+  locator: string | null;
+}
+
 /** The SPEC §6 event fields the UI uses (adapted from API records in features/events/adapters). */
 export interface HistoricalEvent {
   id: string;
@@ -61,6 +75,11 @@ export interface HistoricalEvent {
   participants?: string[];
   /** Other dates on record when sources disagree (dateDisputed). */
   dateVariants?: HistoricalDate[];
+  /** Written text from data/reviews/events.toml; empty or absent when nothing is written. */
+  summary?: Claim[];
+  significance?: Claim[];
+  citations?: Citation[];
+  aiDrafted?: boolean;
   /** Licensed Wikimedia Commons image with its credit (Phase 8a). */
   image?: EventImage | null;
 }

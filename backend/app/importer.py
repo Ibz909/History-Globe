@@ -10,8 +10,8 @@
   are removed.
 * Collections (data/collections/collections.toml) are replaced on every run: the file is the
   source of truth, edited by the owner (intros, `verified`). Every event they name must exist.
-* Review decisions are never overwritten: an existing event whose status is not `imported`
-  (verified, disputed, pending_review, rejected) keeps its status and its prose fields.
+* Event reviews (data/reviews/events.toml) work the same way: the file decides each event's status
+  and written text on every run. An event without an entry has the seed's status and no text.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ SEED = ROOT / "data" / "seed" / "events.json"
 COUNTRIES = ROOT / "frontend" / "src" / "data" / "countries.json"
 CATEGORIES = ROOT / "data" / "reference" / "categories.json"
 COLLECTIONS = ROOT / "data" / "collections" / "collections.toml"
-REVIEW_STATUSES = {"verified", "disputed", "pending_review", "rejected"}
+REVIEWS = ROOT / "data" / "reviews" / "events.toml"
 
 
 class Strict(BaseModel):
@@ -182,6 +182,73 @@ class CollectionsFile(Strict):
     collections: list[SeedCollection]
 
 
+class ReviewSource(Strict):
+    title: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https://")
+    licence: str = Field(min_length=1)
+
+
+class ReviewClaim(Strict):
+    text: str = Field(min_length=1, max_length=400)
+    cite: list[str] = Field(min_length=1)  # "source-key" or "source-key: where to look"
+
+
+class EventReview(Strict):
+    id: str = Field(pattern=r"^Q[1-9][0-9]*$")
+    status: Literal["pending_review", "verified", "disputed", "rejected"]
+    ai_drafted: bool = False
+    summary: list[ReviewClaim] = []
+    significance: list[ReviewClaim] = []
+
+
+class ReviewsFile(Strict):
+    sources: dict[str, ReviewSource] = {}
+    events: list[EventReview] = []
+
+
+NO_REVIEW: dict[str, Any] = {
+    "summary": [],
+    "significance": [],
+    "citations": [],
+    "ai_drafted": False,
+}
+
+
+def load_reviews(path: Path, event_ids: set[str]) -> dict[str, dict[str, Any]]:
+    """Event columns set by the review file, by event id, with citations numbered per event."""
+    data = ReviewsFile.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+    used: set[str] = set()
+    out: dict[str, dict[str, Any]] = {}
+    for r in data.events:
+        if r.id in out:
+            raise ValueError(f"reviews: {r.id} has two entries")
+        if r.id not in event_ids:
+            raise ValueError(f"reviews: {r.id} is not in the seed")
+        # distinct citations in order of first use; their position is the number readers see
+        cited = list(dict.fromkeys(x for c in r.summary + r.significance for x in c.cite))
+        citations = []
+        for cite in cited:
+            key, _, locator = cite.partition(": ")
+            if key not in data.sources:
+                raise ValueError(f"reviews: {r.id} cites an unknown source: {key!r}")
+            used.add(key)
+            citations.append({**data.sources[key].model_dump(), "locator": locator or None})
+        out[r.id] = {
+            "status": r.status,
+            "ai_drafted": r.ai_drafted,
+            "citations": citations,
+            "summary": _claims(r.summary, cited),
+            "significance": _claims(r.significance, cited),
+        }
+    if unused := sorted(set(data.sources) - used):
+        raise ValueError(f"reviews: sources never cited: {unused}")
+    return out
+
+
+def _claims(claims: list[ReviewClaim], cited: list[str]) -> list[dict[str, Any]]:
+    return [{"text": c.text, "cites": [cited.index(x) + 1 for x in c.cite]} for c in claims]
+
+
 def import_collections(session: Session, path: Path, event_ids: set[str]) -> int:
     data = CollectionsFile.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
     slugs = [c.slug for c in data.collections]
@@ -272,9 +339,13 @@ def _date_fields(prefix: str, d: SeedDate | None) -> dict[str, Any]:
     }
 
 
-def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -> dict[str, int]:
+def import_events(
+    session: Session,
+    seed: SeedFile,
+    known_countries: set[str],
+    reviews: dict[str, dict[str, Any]],
+) -> dict[str, int]:
     existing = {e.id: e for e in session.scalars(select(Event))}
-    kept_review = 0
     for s in seed.events:
         search_text = " ".join(
             [s.title, *s.alt_names, s.description or "", *s.location_names]
@@ -304,18 +375,17 @@ def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -
             "retrieved": _ts(s.retrieved),
             "search_text": search_text,
             "search_vector": func.to_tsvector("simple", search_text),
+            "status": s.status,
+            **NO_REVIEW,
+            **reviews.get(s.id, {}),
         }
         event = existing.get(s.id)
         if event is None:
-            event = Event(id=s.id, status=s.status, summary=None, significance=None, **fields)
+            event = Event(id=s.id, **fields)
             session.add(event)
         else:
             for key, value in fields.items():
                 setattr(event, key, value)
-            if event.status in REVIEW_STATUSES:
-                kept_review += 1  # owner's decision (and any reviewed prose) stays
-            else:
-                event.status = s.status
         event.locations = [
             EventLocation(position=i, geom=_point(loc.lng, loc.lat))
             for i, loc in enumerate(s.locations)
@@ -343,15 +413,17 @@ def import_events(session: Session, seed: SeedFile, known_countries: set[str]) -
     stale = set(existing) - {s.id for s in seed.events}
     if stale:
         session.execute(delete(Event).where(Event.id.in_(stale)))
-    return {"events": len(seed.events), "removed": len(stale), "kept_review_status": kept_review}
+    return {"events": len(seed.events), "removed": len(stale), "reviewed": len(reviews)}
 
 
 def run(
     seed_path: Path = SEED,
     session: Session | None = None,
     collections_path: Path = COLLECTIONS,
+    reviews_path: Path = REVIEWS,
 ) -> dict[str, int]:
     seed = SeedFile.model_validate_json(seed_path.read_text(encoding="utf-8"))
+    reviews = load_reviews(reviews_path, {e.id for e in seed.events})
     own = session is None
     session = session or SessionLocal()
     try:
@@ -364,7 +436,7 @@ def run(
         )
         if unknown_categories:
             raise ValueError(f"seed uses unknown categories: {sorted(unknown_categories)}")
-        counts = import_events(session, seed, known)
+        counts = import_events(session, seed, known, reviews)
         session.flush()
         collections = import_collections(session, collections_path, {e.id for e in seed.events})
         session.add(
