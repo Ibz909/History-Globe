@@ -22,6 +22,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    false,
     func,
     text,
 )
@@ -81,8 +82,12 @@ class Event(Base):
     title: Mapped[str] = mapped_column(Text)
     alt_names: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
     description: Mapped[str | None] = mapped_column(Text)
-    summary: Mapped[str | None] = mapped_column(Text)  # written prose only after review
-    significance: Mapped[str | None] = mapped_column(Text)
+    # Written text from data/reviews/events.toml: [{text, cites: [1-based index into citations]}]
+    summary: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'"))
+    significance: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'"))
+    # [{title, url, licence, locator}] in order of first use
+    citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'"))
+    ai_drafted: Mapped[bool] = mapped_column(Boolean, server_default=false())
 
     start_year: Mapped[int] = mapped_column(Integer)
     start_month: Mapped[int | None] = mapped_column(SmallInteger)

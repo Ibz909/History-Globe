@@ -574,3 +574,15 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
 - **Icons:** resized from the unchanged master by `data-pipeline/brand/icons.py` (Pillow via
   `uv run --script`, no project dependency). A minimal web app manifest (name and icons; no
   service worker) gives Android home screens the icon.
+
+## ADR-046 — Event text and review in one file (2026-12-12)
+- **Decision:** `data/reviews/events.toml` is the source of truth for written event text and for
+  review status, like `collections.toml` (ADR for Phase 8b). The public site is rebuilt from the
+  repository with a throwaway database, so a decision stored only in a database could never reach it.
+- **Replaces** the importer rule that kept a status already in the database: an event without an
+  entry now always has the seed's status (`imported`) and no text.
+- **Shape:** text is a list of sentences, each citing named sources with an optional locator. The
+  importer numbers citations per event; `summary`, `significance` and `citations` are JSONB columns
+  (migration 0004) and lists in the API. `ai_drafted` drives the label on the site.
+- **Display:** events without text show no Summary or "Why it matters" section (the placeholder
+  boxes are gone). Citation numbers link straight to the source.

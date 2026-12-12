@@ -36,6 +36,10 @@ export function fromDetail(e: ApiEventDetail): HistoricalEvent {
     participants: e.participants.map((p) => p.label),
     image: e.images[0] ? fromApiImage(e.images[0], e.title) : null,
     dateVariants: e.date_variants,
+    summary: e.summary,
+    significance: e.significance,
+    citations: e.citations,
+    aiDrafted: e.ai_drafted,
   };
 }
 

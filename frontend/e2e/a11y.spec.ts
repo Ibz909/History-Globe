@@ -15,6 +15,7 @@ const PAGES: [name: string, path: string, map?: boolean][] = [
   ['events list', 'events'],
   ['events list, filtered', 'events?cat=wars&from=1000&to=1499'],
   ['event page', 'events/Q83224'],
+  ['event page, written text', 'events/Q179591'],
   ['country page', 'countries/EGY'],
   ['collections', 'collections'],
   ['collection', 'collections/crusades'],
@@ -48,6 +49,7 @@ for (const [name, path] of [
   ['home', './'],
   ['explorer', 'explore'],
   ['explorer, event selected', 'explore?event=Q83224'],
+  ['event page, written text', 'events/Q179591'],
   ['events list', 'events'],
 ] as const) {
   test(`@mobile axe: ${name}`, async ({ page }) => {

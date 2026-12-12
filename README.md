@@ -121,15 +121,16 @@ CI runs all of them on every pull request. The site is deployed from `main` and 
 
 Details are in `docs/DATA_LICENSES.md`, `docs/DATA_SOURCES.md` and `THIRD_PARTY_NOTICES.md`.
 
-**Content policy:** event facts come from Wikidata, never from AI. Summaries are blank, labelled
-placeholders until written from cited sources and reviewed. Only the editor can mark a record
-verified.
+**Content policy:** event facts come from Wikidata, never from AI. Summaries are drafted
+with AI from cited public-domain and reference sources, labelled as AI-drafted, and kept in
+[data/reviews/events.toml](data/reviews/events.toml). Only the editor can mark an event verified.
 
 **Project licence:** none chosen yet, so the code is all rights reserved for now. The data and
 media keep their own licences, listed above.
 
 ## Limitations
-- No event is verified yet; the site is a preview of Wikidata imports.
+- No event is verified yet. 15 events (the Roman world collection) have a drafted summary; the rest
+  show recorded facts only.
 - 433 events is a curated sample, not a complete history. Coverage is measured in
   `data/seed/report.md`.
 - 191 of the 433 events have no coordinates on Wikidata, so they are not drawn on the map; the
@@ -139,7 +140,8 @@ media keep their own licences, listed above.
 - Deep links are served by GitHub Pages' 404 page, so search engines may not index them.
 
 ## Roadmap
-- Review and verify events, then write sourced summaries and introductions for the collections.
+- Review the drafted summaries, add more in small batches, and write introductions for the
+  collections.
 - Fill data gaps: coordinates for unmapped events, and more events from the Americas before 1500.
 - Optional AI, as a proposal only (`docs/AI_PROPOSAL.md`): first a plain-English search that needs
   no AI, then drafting help for the editor, and visitor-facing AI only once content is verified.

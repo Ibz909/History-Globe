@@ -45,10 +45,16 @@ def test_unknown_or_malformed_collection(client: TestClient, slug: str, status: 
 def test_unverified_collections_are_hidden_in_verified_only_mode(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The owner verifies entries in these files over time, so expect what the files say.
+    reviews = importer.load_reviews(importer.REVIEWS, set(SEED))
     monkeypatch.setattr(settings, "visible_statuses", ["verified"])
-    assert client.get("/api/v1/collections").json() == []
-    assert client.get(f"/api/v1/collections/{COLLECTIONS[0]['slug']}").status_code == 404
-    assert client.get("/api/v1/credits").json() == []
+    shown = {c["slug"] for c in client.get("/api/v1/collections").json()}
+    assert shown <= {c["slug"] for c in COLLECTIONS if c["status"] == "verified"}
+    for c in COLLECTIONS:
+        if c["status"] != "verified":
+            assert client.get(f"/api/v1/collections/{c['slug']}").status_code == 404
+    credited = {c["event_id"] for c in client.get("/api/v1/credits").json()}
+    assert credited <= {q for q, r in reviews.items() if r["status"] == "verified"}
 
 
 def test_credits_list_every_image_of_visible_events(client: TestClient) -> None:

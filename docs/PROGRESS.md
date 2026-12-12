@@ -1,5 +1,36 @@
 # Progress
 
+## Event text and review, first batch ✅ approved 2026-12-12
+Branch `feat/event-reviews` (from `main`). Plan approved 2026-12-12 ("yes, build it"). Approved
+for the public preview 2026-12-12 ("Yes, PR and merge"); the 15 texts stay `pending_review`.
+
+### Done
+- **Review file** `data/reviews/events.toml`: text, citations and status per event, with a how-to
+  and `CHECK` notes. Strictly validated by the importer (ADR-046).
+- **15 drafts** (the Roman world collection), all `pending_review` and `ai_drafted`. Sources read:
+  Polybius, Plutarch, Suetonius, Tacitus, Pliny, Eusebius, Socrates Scholasticus, Ammianus,
+  Jordanes, Procopius and Augustine in public-domain translations; the 1911 Britannica; Wikipedia
+  (exact versions, reference only).
+- **Site:** cited text in the explorer panel and event page, with a label saying it is AI-drafted
+  and unchecked; a "Verified by the editor" badge for later; no placeholder boxes on events. About
+  and Data methodology updated (About also wrongly said historical borders were still to come).
+- Migration 0004 (sentence lists, citations, `ai_drafted`).
+
+### Validation
+- Typecheck and lint OK; Vitest 193/193; backend 63/63 (migration up and down); pipeline 52/52;
+  Pages build and e2e + axe 46/46 (event page with written text added, desktop and mobile).
+- Browser: Cannae (desktop) and Vesuvius (375 px, no overflow) show text, citations and label;
+  Marathon (no entry) shows no empty boxes.
+- Not checked by a person: the drafts themselves.
+
+### Known issues
+- Dates the owner should check: Zama (exact day), Vesuvius (August or autumn), Edict of Milan
+  (February or June), Lake Trasimene (21 or 22 June). The review file can't change a date; that needs
+  a correction on Wikidata or a new override rule.
+
+### Next step
+The owner checks the drafts one at a time in `data/reviews/events.toml` and sets `verified`.
+
 ## Phase 14 — Rebrand to TimeByGlobe ✅ approved 2026-12-12
 Branch `feat/phase-14-rebrand` (from `main`). Reviewed and approved 2026-12-12 ("Approve and
 merge"); committed only after that review, as the owner asked. Plan approved 2026-12-12 ("Approve as recommended"): icon recorded as the

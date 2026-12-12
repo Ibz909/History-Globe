@@ -3,11 +3,11 @@ import { ArrowRight, Crosshair, MapPin, MapPinOff } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '../ui/Button';
 import { EventSources } from './EventSources';
+import { EventText, VerifiedBadge } from './EventText';
 import { ImageFigure } from './ImageFigure';
 import type { HistoricalEvent } from '../../types/event';
 import { calendarNote, formatEventDate, formatHistoricalDate } from '../../utils/eventDates';
 import { CategoryBadge } from '../ui/CategoryBadge';
-import { PlaceholderText } from '../ui/Notices';
 
 interface EventDetailsProps {
   event: HistoricalEvent;
@@ -30,7 +30,10 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
         </p>
       )}
       <header className="space-y-3">
-        <CategoryBadge category={event.category} />
+        <div className="flex flex-wrap items-center gap-2">
+          <CategoryBadge category={event.category} />
+          {event.status === 'verified' && <VerifiedBadge />}
+        </div>
         <h2 className="text-2xl first-letter:uppercase">{event.title}</h2>
         <dl className="space-y-1.5 text-sm">
           <div className="flex gap-2">
@@ -108,14 +111,7 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
         </section>
       )}
 
-      <section className="space-y-2">
-        <h3 className="text-lg">Summary</h3>
-        <PlaceholderText what="summary" />
-      </section>
-      <section className="space-y-2">
-        <h3 className="text-lg">Why it matters</h3>
-        <PlaceholderText what="significance" />
-      </section>
+      <EventText event={event} />
       {related && (
         <section className="space-y-2">
           <h3 className="text-lg">Related events</h3>

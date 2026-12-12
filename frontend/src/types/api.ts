@@ -1,5 +1,5 @@
 /** Response shapes of the TimeByGlobe API (/api/v1; see backend/app/schemas.py). */
-import type { CalendarModel, CategoryId, DatePrecision } from './event';
+import type { CalendarModel, CategoryId, Citation, Claim, DatePrecision } from './event';
 
 export interface ApiDate {
   year: number; // astronomical
@@ -54,8 +54,10 @@ export interface ApiEventDetail extends ApiEventSummary {
   wikidata_id: string;
   alt_names: string[];
   description: string | null;
-  summary: string | null;
-  significance: string | null;
+  summary: Claim[];
+  significance: Claim[];
+  citations: Citation[];
+  ai_drafted: boolean;
   date_property: string;
   date_variants: ApiDate[];
   locations: ApiPoint[];

@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import Country, Event, EventCountry, EventImage, EventLocation
 from app.schemas import (
+    Citation,
+    Claim,
     CountryRef,
     DateOut,
     EventDetail,
@@ -213,8 +215,10 @@ def detail(session: Session, e: Event) -> EventDetail:
         wikidata_id=e.id,
         alt_names=e.alt_names,
         description=e.description,
-        summary=e.summary,
-        significance=e.significance,
+        summary=[Claim(**c) for c in e.summary],
+        significance=[Claim(**c) for c in e.significance],
+        citations=[Citation(**c) for c in e.citations],
+        ai_drafted=e.ai_drafted,
         date_property=e.date_property,
         date_variants=[DateOut(**d) for d in e.date_variants],
         earliest=DateOut(**e.earliest) if e.earliest else None,

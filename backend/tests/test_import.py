@@ -1,4 +1,4 @@
-"""Importer: validation, idempotency, review decisions preserved, stale removal."""
+"""Importer: validation, idempotency, reviews read from their file, stale removal."""
 
 import json
 from pathlib import Path
@@ -38,19 +38,61 @@ def test_reimport_is_idempotent(session_factory: sessionmaker[Session]) -> None:
         assert counts(s) == before
 
 
-def test_review_decisions_survive_reimport(session_factory: sessionmaker[Session]) -> None:
+def test_reviews_come_from_the_file(session_factory: sessionmaker[Session], tmp_path: Path) -> None:
+    path = tmp_path / "reviews.toml"
+    path.write_text(
+        '[sources.a]\ntitle = "A"\nurl = "https://example.org/a"\nlicence = "Public domain"\n'
+        '[sources.b]\ntitle = "B"\nurl = "https://example.org/b"\nlicence = "CC0"\n'
+        '[[events]]\nid = "Q31900"\nstatus = "verified"\nai_drafted = true\n'
+        'summary = [{ text = "One.", cite = ["b: ch. 2"] },'
+        ' { text = "Two.", cite = ["a", "b: ch. 2"] }]\n'
+        'significance = [{ text = "Three.", cite = ["b: ch. 9"] }]\n'
+    )
     with session_factory() as s:
-        event = s.get(Event, "Q31900")
-        assert event is not None
-        event.status = "verified"
-        s.commit()
-        result = importer.run(session=s)
-        assert result["kept_review_status"] == 1
+        try:
+            assert importer.run(session=s, reviews_path=path)["reviewed"] == 1
+            s.expire_all()
+            event = s.get(Event, "Q31900")
+            assert event is not None
+            assert event.status == "verified" and event.ai_drafted
+            assert event.summary == [
+                {"text": "One.", "cites": [1]},
+                {"text": "Two.", "cites": [2, 1]},
+            ]
+            assert event.significance == [{"text": "Three.", "cites": [3]}]
+            assert [(c["title"], c["locator"]) for c in event.citations] == [
+                ("B", "ch. 2"),
+                ("A", None),
+                ("B", "ch. 9"),
+            ]
+        finally:
+            importer.run(session=s)
         s.expire_all()
-        assert s.get(Event, "Q31900").status == "verified"  # type: ignore[union-attr]
-        event = s.get(Event, "Q31900")
-        event.status = "imported"  # type: ignore[union-attr]
-        s.commit()
+        event = s.get(Event, "Q31900")  # no entry in the real file: back to the seed's status
+        assert event is not None
+        assert event.status == "imported" and event.summary == [] and not event.ai_drafted
+
+
+SOURCE = '[sources.a]\ntitle = "A"\nurl = "https://example.org"\nlicence = "CC0"\n'
+EVENT = '[[events]]\nid = "Q31900"\nstatus = "pending_review"\n'
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        SOURCE,  # never cited
+        SOURCE + EVENT + 'summary = [{ text = "X.", cite = [] }]',  # uncited sentence
+        SOURCE + EVENT + 'summary = [{ text = "X.", cite = ["a", "nope"] }]',  # unknown source
+        EVENT + EVENT,  # two entries
+        EVENT.replace("Q31900", "Q1"),  # not in the seed
+        EVENT.replace("pending_review", "checked"),  # unknown status
+    ],
+)
+def test_invalid_reviews_are_rejected(tmp_path: Path, text: str) -> None:
+    path = tmp_path / "reviews.toml"
+    path.write_text(text)
+    with pytest.raises(ValueError):
+        importer.load_reviews(path, {"Q31900"})
 
 
 def test_events_removed_from_seed_are_removed(

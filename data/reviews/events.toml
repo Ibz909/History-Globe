@@ -1,0 +1,495 @@
+# Event reviews: written text and review status, one entry per event. Imported by `npm run db:seed`.
+#
+# HOW TO REVIEW (owner)
+#   1. Read each sentence and open the sources it cites (`cite` names an entry under [sources.*];
+#      what follows the colon is the place to look, such as a chapter).
+#   2. Correct the text if needed. Check the event's date, place and category on the site too.
+#      "CHECK" comments point out known doubts.
+#   3. Set status = "verified". Only the owner may do this, never Claude or a script.
+#
+# * Statuses: pending_review (shown on the preview as not yet checked), verified, disputed,
+#   rejected (hidden from the site).
+# * This file is the source of truth. An event with no entry keeps its imported facts, shows no
+#   written text and stays `imported`.
+# * ai_drafted = true says that Claude drafted the text; the site says so too. Keep it after
+#   checking; remove it only if you have rewritten the text yourself.
+# * Wikipedia is a reference only: no text is copied from it (docs/METHODOLOGY.md).
+
+[sources.polybius-1]
+title = "Polybius, The Histories, vol. 1, trans. E. S. Shuckburgh"
+url = "https://www.gutenberg.org/cache/epub/44125/pg44125-images.html"
+licence = "Public domain"
+
+[sources.polybius-2]
+title = "Polybius, The Histories, vol. 2, trans. E. S. Shuckburgh"
+url = "https://www.gutenberg.org/cache/epub/44126/pg44126-images.html"
+licence = "Public domain"
+
+[sources.britannica-punic]
+title = "“Punic Wars”, Encyclopædia Britannica, 11th ed. (1911)"
+url = "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Punic_Wars"
+licence = "Public domain"
+
+[sources.plutarch]
+title = "Plutarch, Lives, the Dryden translation, ed. A. H. Clough"
+url = "https://www.gutenberg.org/cache/epub/674/pg674-images.html"
+licence = "Public domain"
+
+[sources.suetonius]
+title = "Suetonius, The Lives of the Twelve Caesars, trans. A. Thomson, ed. T. Forester"
+url = "https://www.gutenberg.org/cache/epub/6400/pg6400-images.html"
+licence = "Public domain"
+
+[sources.tacitus]
+title = "Tacitus, Annals, trans. A. J. Church and W. J. Brodribb"
+url = "https://en.wikisource.org/wiki/The_Annals_(Tacitus)/Book_15"
+licence = "Public domain"
+
+[sources.pliny]
+title = "Pliny the Younger, Letters, trans. W. Melmoth, rev. F. C. T. Bosanquet"
+url = "https://www.gutenberg.org/cache/epub/2811/pg2811-images.html"
+licence = "Public domain"
+
+[sources.eusebius]
+title = "Eusebius, Church History, Nicene and Post-Nicene Fathers, series II, vol. 1"
+url = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_X/Chapter_5"
+licence = "Public domain"
+
+[sources.socrates-8]
+title = "Socrates Scholasticus, Church History, Nicene and Post-Nicene Fathers, series II, vol. 2"
+url = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_II/Socrates/Book_I/Chapter_8"
+licence = "Public domain"
+
+[sources.socrates-9]
+title = "Socrates Scholasticus, Church History, Nicene and Post-Nicene Fathers, series II, vol. 2"
+url = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_II/Socrates/Book_I/Chapter_9"
+licence = "Public domain"
+
+[sources.ammianus]
+title = "Ammianus Marcellinus, Roman History, trans. C. D. Yonge"
+url = "https://www.gutenberg.org/cache/epub/28587/pg28587-images.html"
+licence = "Public domain"
+
+[sources.jordanes]
+title = "Jordanes, The Origin and Deeds of the Goths, trans. C. C. Mierow"
+url = "https://www.gutenberg.org/cache/epub/14809/pg14809-images.html"
+licence = "Public domain"
+
+[sources.procopius]
+title = "Procopius, History of the Wars, books III and IV, trans. H. B. Dewing"
+url = "https://www.gutenberg.org/cache/epub/16765/pg16765-images.html"
+licence = "Public domain"
+
+[sources.augustine]
+title = "Augustine, The City of God, vol. 1, ed. M. Dods"
+url = "https://www.gutenberg.org/cache/epub/45304/pg45304-images.html"
+licence = "Public domain"
+
+[sources.wp-second-punic]
+title = "“Second Punic War”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1390536063"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-trebia]
+title = "“Battle of the Trebia”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1387822788"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-trasimene]
+title = "“Battle of Lake Trasimene”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1385377251"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-cannae]
+title = "“Battle of Cannae”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1389785101"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-zama]
+title = "“Battle of Zama”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1386140913"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-third-punic]
+title = "“Third Punic War”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1390129529"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-carrhae]
+title = "“Battle of Carrhae”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1375201063"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-caesar]
+title = "“Assassination of Julius Caesar”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1388268935"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-actium]
+title = "“Battle of Actium”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1389919017"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-fire]
+title = "“Great Fire of Rome”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1383392401"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-vesuvius]
+title = "“Eruption of Mount Vesuvius in 79 AD”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1389406659"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-milan]
+title = "“Edict of Milan”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1382088290"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-nicaea]
+title = "“First Council of Nicaea”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1391079609"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-adrianople]
+title = "“Battle of Adrianople”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1373460741"
+licence = "CC BY-SA 4.0"
+
+[sources.wp-sack]
+title = "“Sack of Rome (410)”, Wikipedia (version read 12 December 2026)"
+url = "https://en.wikipedia.org/w/index.php?oldid=1384481520"
+licence = "CC BY-SA 4.0"
+
+# Second Punic War
+[[events]]
+id = "Q6271"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "The war began after Hannibal, who commanded Carthage’s army in Spain, captured the city of Saguntum in 219 BCE and Carthage refused to hand him over to Rome."
+cite = ["britannica-punic"]
+[[events.summary]]
+text = "He marched through Gaul and over the Alps into Italy, where he defeated Roman armies at the Trebia, Lake Trasimene and Cannae."
+cite = ["wp-second-punic", "britannica-punic"]
+[[events.summary]]
+text = "Rome raised new armies, slowly retook most of the Italian cities that had changed sides, and by the end of 206 BCE had driven the Carthaginians out of Spain."
+cite = ["wp-second-punic", "britannica-punic"]
+[[events.summary]]
+text = "When the Roman general Scipio invaded North Africa, Carthage called Hannibal home, and Scipio defeated him at Zama in 202 BCE."
+cite = ["wp-second-punic", "britannica-punic"]
+[[events.significance]]
+text = "The peace terms banned Carthage from fighting wars outside Africa, and from fighting any within Africa without Rome’s consent."
+cite = ["polybius-2: 15.18", "wp-second-punic"]
+[[events.significance]]
+text = "From then on, Carthage was politically subordinate to Rome."
+cite = ["wp-second-punic"]
+
+# Battle of the Trebia
+[[events]]
+id = "Q271873"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "On a snowy midwinter day, Hannibal used his Numidian cavalry to draw the Roman army of Sempronius Longus out of camp, unfed, and across the cold, swollen River Trebia."
+cite = ["polybius-1: 3.71–72", "wp-trebia"]
+[[events.summary]]
+text = "The Roman cavalry gave way, leaving the flanks of the infantry exposed, and a hidden Carthaginian force attacked from behind."
+cite = ["polybius-1: 3.73–74"]
+[[events.summary]]
+text = "About 10,000 Romans cut their way out and reached Placentia (modern Piacenza); most of the others were killed or captured."
+cite = ["polybius-1: 3.74", "wp-trebia"]
+[[events.significance]]
+text = "This was the first major battle of the Second Punic War."
+cite = ["wp-trebia"]
+[[events.significance]]
+text = "It secured Hannibal’s position in northern Italy, and Gallic recruits flocked to his army."
+cite = ["britannica-punic", "wp-trebia"]
+
+# Battle of Lake Trasimene
+# CHECK: Wikidata says 21 June; a margin note in the Polybius translation says 22 June.
+[[events]]
+id = "Q207250"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Hannibal hid his troops overnight on the hills above a narrow valley beside the lake, and the pursuing Roman army of Gaius Flaminius marched into it at daybreak."
+cite = ["polybius-1: 3.83"]
+[[events.summary]]
+text = "In thick mist, the Romans were attacked from the front, the rear and both sides at once, before they could form a line of battle."
+cite = ["polybius-1: 3.84", "wp-trasimene"]
+[[events.summary]]
+text = "Polybius says that about 15,000 Romans were killed, Flaminius among them."
+cite = ["polybius-1: 3.84"]
+[[events.significance]]
+text = "Almost the whole Roman army of about 25,000 was killed or captured."
+cite = ["wp-trasimene"]
+[[events.significance]]
+text = "Rome then appointed Quintus Fabius Maximus as dictator; he avoided major battles and followed Hannibal’s army instead."
+cite = ["wp-trasimene", "britannica-punic"]
+
+# Battle of Cannae
+# CHECK: Ancient and modern casualty figures differ widely; the text gives the two ancient ones.
+[[events]]
+id = "Q179591"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Rome sent an unusually large army, about 86,000 men by Polybius’s count, to defeat Hannibal in open battle."
+cite = ["polybius-1: 3.107, 3.113"]
+[[events.summary]]
+text = "Hannibal let his centre fall back as the Romans pushed forward, while his troops closed in on both sides and his cavalry attacked from behind."
+cite = ["wp-cannae", "britannica-punic"]
+[[events.summary]]
+text = "The surrounded Roman army was almost destroyed: Polybius puts the infantry dead at 70,000 and Livy at 45,500, and some modern historians think both are too high."
+cite = ["polybius-1: 3.117", "wp-cannae"]
+[[events.significance]]
+text = "After the battle, Capua and several other Italian cities left Rome’s side for Carthage, but Rome refused to surrender and rebuilt its armies."
+cite = ["wp-cannae", "britannica-punic"]
+[[events.significance]]
+text = "Cannae is still studied in military academies as a classic example of encirclement."
+cite = ["wp-cannae"]
+
+# Battle of Zama
+# CHECK: Wikidata gives an exact day (19 October 202 BCE). None of the sources used here gives a
+#   day, so check it or treat the date as "202 BCE".
+[[events]]
+id = "Q200056"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "A Roman army under Scipio met Hannibal’s army in what is now Tunisia, after peace talks had broken down."
+cite = ["wp-zama", "britannica-punic"]
+[[events.summary]]
+text = "Hannibal opened with a charge of about 80 war elephants, but it was driven off and disordered his own cavalry."
+cite = ["wp-zama"]
+[[events.summary]]
+text = "The infantry fought for a long time without a result, until the Roman and Numidian cavalry returned and struck Hannibal’s line from behind."
+cite = ["polybius-2: 15.14", "wp-zama"]
+[[events.significance]]
+text = "Carthage had no army left to continue the war, and accepted Rome’s terms."
+cite = ["wp-zama", "britannica-punic"]
+[[events.significance]]
+text = "It had to give up all but ten of its warships and pay 10,000 talents of silver over fifty years."
+cite = ["polybius-2: 15.18"]
+
+# Third Punic War
+[[events]]
+id = "Q6334"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Carthage had recovered its trade and wealth, and Rome used its fighting against Masinissa of Numidia, which broke the peace treaty, as a reason for war."
+cite = ["britannica-punic", "wp-third-punic"]
+[[events.summary]]
+text = "The Carthaginians gave up their weapons, but resisted when Rome also ordered them to leave their city and move inland."
+cite = ["britannica-punic"]
+[[events.summary]]
+text = "After a long siege, the Romans under Scipio Aemilianus stormed Carthage in 146 BCE, killing many of its people and selling about 50,000 survivors into slavery."
+cite = ["wp-third-punic", "britannica-punic"]
+[[events.significance]]
+text = "Carthage was destroyed, and its territory became the Roman province of Africa."
+cite = ["wp-third-punic", "britannica-punic"]
+[[events.significance]]
+text = "It was about a century before the site was rebuilt, as a Roman city."
+cite = ["wp-third-punic"]
+
+# Battle of Carrhae
+[[events]]
+id = "Q205887"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Marcus Licinius Crassus led seven legions across the Euphrates to invade the Parthian Empire."
+cite = ["plutarch: Life of Crassus", "wp-carrhae"]
+[[events.summary]]
+text = "On open ground near Carrhae (modern Harran, Turkey), the Parthian general Surena surrounded the Roman infantry with mounted archers and armoured cavalry."
+cite = ["plutarch: Life of Crassus", "wp-carrhae"]
+[[events.summary]]
+text = "Crassus was killed when a meeting to discuss a truce turned violent; Plutarch reports that 20,000 Romans were said to have died and 10,000 to have been captured."
+cite = ["plutarch: Life of Crassus", "wp-carrhae"]
+[[events.significance]]
+text = "It was one of the first major battles between Rome and Parthia, and one of Rome’s heaviest defeats."
+cite = ["wp-carrhae"]
+[[events.significance]]
+text = "Crassus’s death ended the First Triumvirate, his political alliance with Pompey and Julius Caesar."
+cite = ["wp-carrhae"]
+
+# Assassination of Julius Caesar
+[[events]]
+id = "Q1025466"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Caesar had been made dictator for life early in 44 BCE, and a group of senators said they were defending the Republic against his power."
+cite = ["wp-caesar"]
+[[events.summary]]
+text = "About sixty people joined the plot, led by Gaius Cassius, Marcus Brutus and Decimus Brutus."
+cite = ["suetonius: Julius Caesar 80", "wp-caesar"]
+[[events.summary]]
+text = "They attacked him at a meeting of the Senate in Pompey’s senate house on the Ides of March (15 March), stabbing him 23 times."
+cite = ["suetonius: Julius Caesar 80–82", "wp-caesar"]
+[[events.significance]]
+text = "The killing did not restore the Republic: it was followed by civil war between Caesar’s supporters and his killers."
+cite = ["wp-caesar"]
+[[events.significance]]
+text = "Caesar’s will adopted his great-nephew Octavian, who later became Augustus, the first Roman emperor."
+cite = ["suetonius: Julius Caesar 83", "wp-caesar"]
+
+# Battle of Actium
+[[events]]
+id = "Q160387"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "The fleet of Octavian, commanded by Marcus Agrippa, fought the combined fleets of Mark Antony and Cleopatra off the west coast of Greece."
+cite = ["wp-actium"]
+[[events.summary]]
+text = "Plutarch describes Octavian’s light, well-crewed ships attacking Antony’s large, slow ones, with neither side ahead until Cleopatra’s sixty ships sailed away."
+cite = ["plutarch: Life of Antony"]
+[[events.summary]]
+text = "Antony left the battle to follow her, and his fleet was defeated."
+cite = ["plutarch: Life of Antony"]
+[[events.significance]]
+text = "Octavian pursued them to Egypt, where Antony and Cleopatra took their own lives in 30 BCE."
+cite = ["wp-actium"]
+[[events.significance]]
+text = "In 27 BCE the Senate gave him the title Augustus, which historians generally treat as the start of the Roman Empire."
+cite = ["wp-actium"]
+
+# Great Fire of Rome
+# CHECK: Tacitus says the first fire was stopped "after five days" in this translation; Wikipedia
+#   says six, plus three more.
+[[events]]
+id = "Q215231"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "The fire started among shops beside the Circus Maximus, and wind carried it through the city’s narrow, winding streets."
+cite = ["tacitus: 15.38"]
+[[events.summary]]
+text = "It was stopped after several days, then broke out again."
+cite = ["tacitus: 15.40", "wp-fire"]
+[[events.summary]]
+text = "Tacitus says that only four of Rome’s fourteen districts were undamaged and three were completely destroyed."
+cite = ["tacitus: 15.40"]
+[[events.significance]]
+text = "Rumours blamed the emperor Nero; according to Tacitus, he blamed the city’s Christians instead and had many of them killed."
+cite = ["tacitus: 15.44"]
+[[events.significance]]
+text = "Rome was rebuilt with wider streets, limits on the height of buildings and more use of fire-resistant stone."
+cite = ["tacitus: 15.43"]
+
+# Eruption of Mount Vesuvius in 79
+# CHECK: Wikidata gives 24 October and 23 November, and the site shows the first. Most
+#   manuscripts of Pliny give 24 August, which Wikidata's list lacks. The text says so.
+[[events]]
+id = "Q2411998"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Vesuvius threw up a huge cloud that Pliny the Younger, watching from across the bay, compared to a pine tree."
+cite = ["pliny: Letter 65", "wp-vesuvius"]
+[[events.summary]]
+text = "Ash, pumice and fast-moving currents of hot gas and rock buried Pompeii, Herculaneum and other settlements."
+cite = ["wp-vesuvius"]
+[[events.summary]]
+text = "Pliny’s uncle, the naval commander Pliny the Elder, sailed to help people on the coast and died there."
+cite = ["pliny: Letter 65"]
+[[events.summary]]
+text = "The date is disputed: most manuscripts of Pliny’s letter say 24 August, but finds at Pompeii suggest the autumn."
+cite = ["wp-vesuvius"]
+[[events.significance]]
+text = "The buried towns have shown archaeologists a great deal about how Romans lived."
+cite = ["wp-vesuvius"]
+[[events.significance]]
+text = "Pliny’s two letters are the only surviving eyewitness account of the eruption."
+cite = ["wp-vesuvius"]
+
+# Edict of Milan
+# CHECK: Wikidata says June 313, the month Licinius’s letter was posted at Nicomedia (13 June).
+#   Wikipedia dates the Milan agreement itself to February 313.
+[[events]]
+id = "Q180764"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "The emperors Constantine and Licinius met in Milan in 313 and agreed that Christians, and everyone else, should be free to follow the religion of their choice."
+cite = ["eusebius: 10.5", "wp-milan"]
+[[events.summary]]
+text = "They also ordered that meeting places and other property taken from Christians be returned without payment."
+cite = ["eusebius: 10.5"]
+[[events.summary]]
+text = "Historians generally doubt that a formal “edict” was issued at Milan; the surviving text is a letter that Licinius sent to governors in the east."
+cite = ["wp-milan"]
+[[events.significance]]
+text = "It gave Christianity legal status and relief from persecution across the empire."
+cite = ["wp-milan"]
+[[events.significance]]
+text = "It did not make Christianity the state religion; that came with the Edict of Thessalonica in 380."
+cite = ["wp-milan"]
+
+# First Council of Nicaea
+# CHECK: Sources disagree on attendance: "at least 200" (Wikipedia) and "more than 300"
+#   (Socrates).
+[[events]]
+id = "Q133331"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "The emperor Constantine called bishops to Nicaea (modern İznik, Turkey) in 325 to settle disputes that were dividing the Church."
+cite = ["wp-nicaea", "socrates-8: 1.8"]
+[[events.summary]]
+text = "The main question was whether Christ was fully divine: the council rejected the teaching of Arius and declared the Son to be “consubstantial” with the Father."
+cite = ["socrates-8: 1.8", "wp-nicaea"]
+[[events.summary]]
+text = "It also agreed on a common way to set the date of Easter."
+cite = ["socrates-9: 1.9", "wp-nicaea"]
+[[events.significance]]
+text = "The council produced the first form of the Nicene Creed."
+cite = ["wp-nicaea"]
+[[events.significance]]
+text = "It set the pattern for later general councils, which also adopted creeds and church laws."
+cite = ["wp-nicaea"]
+
+# Battle of Adrianople
+[[events]]
+id = "Q192473"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "Goths who had been allowed to settle inside the empire in 376 rebelled after being mistreated by Roman officials."
+cite = ["wp-adrianople"]
+[[events.summary]]
+text = "The eastern emperor Valens attacked them near Adrianople (modern Edirne, Turkey) without waiting for the army of his co-emperor Gratian."
+cite = ["ammianus: 31.12", "wp-adrianople"]
+[[events.summary]]
+text = "The Roman infantry was left without cavalry support and crushed together; Valens was killed, and Ammianus says that barely a third of the army escaped."
+cite = ["ammianus: 31.13"]
+[[events.significance]]
+text = "Ammianus compared the scale of the defeat to Cannae."
+cite = ["ammianus: 31.13"]
+[[events.significance]]
+text = "The Goths were never driven out, and remained a separate people inside the empire’s borders."
+cite = ["wp-adrianople"]
+
+# 410 sack of Rome
+# CHECK: Jordanes and Procopius disagree about how destructive the sack was; the text gives both.
+[[events]]
+id = "Q1463845"
+status = "pending_review"
+ai_drafted = true
+[[events.summary]]
+text = "After negotiations with the emperor Honorius failed, the Visigoths under Alaric besieged Rome and entered it through the Salarian Gate on 24 August 410."
+cite = ["wp-sack", "procopius: 3.2"]
+[[events.summary]]
+text = "They looted the city for three days."
+cite = ["wp-sack"]
+[[events.summary]]
+text = "Ancient writers disagree about the damage: Jordanes says Alaric forbade burning the city, while Procopius describes houses on fire and great loss of life."
+cite = ["jordanes: section 156", "procopius: 3.2"]
+[[events.significance]]
+text = "It was the first time in almost 800 years that a foreign enemy had taken Rome, although the city was no longer the western capital."
+cite = ["wp-sack"]
+[[events.significance]]
+text = "Some pagans blamed the disaster on Christianity, and Augustine began The City of God in reply."
+cite = ["augustine: editor’s preface"]
