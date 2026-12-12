@@ -56,7 +56,9 @@ export function PlaybackControls({
   const settingsOnly = variant === 'settings';
   const speedId = useId();
   const disabled = range === null;
-  const readout = win ? formatWindow(win) : range ? 'Not playing' : 'No events';
+  // Before playback starts, the button says what it does; after that the years take its place.
+  const idle = range !== null && win === null;
+  const readout = win ? formatWindow(win) : 'No events';
   return (
     <div className={cx('flex flex-wrap items-center gap-x-3 gap-y-2', compact && 'gap-x-2')}>
       {!settingsOnly && (
@@ -71,15 +73,19 @@ export function PlaybackControls({
               <SkipBack aria-hidden className="size-4" />
             </IconButton>
             <IconButton
-              label={playing ? 'Pause' : 'Play'}
+              label={playing ? 'Pause' : 'Play through time'}
               onClick={onPlayPause}
               disabled={disabled}
               tone="floating"
+              className={idle ? 'w-auto gap-2 px-3 lg:w-auto' : undefined}
             >
               {playing ? (
                 <Pause aria-hidden className="size-4" />
               ) : (
                 <Play aria-hidden className="size-4" />
+              )}
+              {idle && (
+                <span className="text-sm font-semibold whitespace-nowrap">Play through time</span>
               )}
             </IconButton>
             <IconButton label="Step forward" onClick={onStepForward} disabled={disabled}>
@@ -87,14 +93,16 @@ export function PlaybackControls({
             </IconButton>
           </div>
 
-          <p className="min-w-40 font-serif text-lg font-semibold text-ink tabular-nums">
-            {readout}
-            {win && activeCount !== null && (
-              <span className="ml-2 font-sans text-xs font-normal text-ink-muted">
-                {activeCount} {activeCount === 1 ? 'event' : 'events'}
-              </span>
-            )}
-          </p>
+          {!idle && (
+            <p className="min-w-40 font-serif text-lg font-semibold text-ink tabular-nums">
+              {readout}
+              {win && activeCount !== null && (
+                <span className="ml-2 font-sans text-xs font-normal text-ink-muted">
+                  {activeCount} {activeCount === 1 ? 'event' : 'events'}
+                </span>
+              )}
+            </p>
+          )}
           {/* Announce only when paused or stepping, never on every automatic step. */}
           <p className="sr-only" aria-live="polite">
             {!playing && win ? `Showing ${readout}, ${activeCount ?? 0} events` : ''}
