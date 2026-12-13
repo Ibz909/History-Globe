@@ -3,7 +3,7 @@ import { ArrowRight, Crosshair, MapPin, MapPinOff } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '../ui/Button';
 import { EventSources } from './EventSources';
-import { EventText, VerifiedBadge } from './EventText';
+import { DateCorrectionNote, EventText, VerifiedBadge } from './EventText';
 import { ImageFigure } from './ImageFigure';
 import type { HistoricalEvent } from '../../types/event';
 import { calendarNote, formatEventDate, formatHistoricalDate } from '../../utils/eventDates';
@@ -41,6 +41,14 @@ export function EventDetails({ event, loading = false, related, onShowOnMap }: E
             <dd className="text-ink">
               <span className="font-semibold">{formatEventDate(event.start, event.end)}</span>
               {note && <span className="text-ink-muted"> · {note}</span>}
+              {event.dateCorrection && (
+                <span className="mt-1 block text-ink-muted">
+                  <DateCorrectionNote
+                    correction={event.dateCorrection}
+                    citations={event.citations}
+                  />
+                </span>
+              )}
               {event.dateDisputed && (
                 <span className="mt-1 block text-ink-muted">
                   Sources give different dates for this event

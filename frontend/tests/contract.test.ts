@@ -42,6 +42,7 @@ const detail: ApiEventDetail = {
   summary: [],
   significance: [],
   citations: [],
+  date_correction: null,
   ai_drafted: false,
   date_property: 'P585',
   date_variants: [],

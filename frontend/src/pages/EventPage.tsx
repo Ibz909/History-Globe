@@ -2,7 +2,7 @@ import { ArrowRight, MapPin, MapPinOff } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { EventSources } from '../components/explorer/EventSources';
-import { EventText, VerifiedBadge } from '../components/explorer/EventText';
+import { DateCorrectionNote, EventText, VerifiedBadge } from '../components/explorer/EventText';
 import { ImageFigure } from '../components/explorer/ImageFigure';
 import { PageShell } from '../components/layout/PageShell';
 import { useDocumentTitle } from '../components/layout/useDocumentTitle';
@@ -105,6 +105,14 @@ export function EventPage() {
                     <span className="font-sans text-sm font-normal text-ink-muted"> · {note}</span>
                   )}
                 </dd>
+                {event.dateCorrection && (
+                  <dd className="text-sm text-ink-muted">
+                    <DateCorrectionNote
+                      correction={event.dateCorrection}
+                      citations={event.citations}
+                    />
+                  </dd>
+                )}
                 {event.dateDisputed && (
                   <dd className="text-sm text-ink-muted">
                     Sources give different dates for this event

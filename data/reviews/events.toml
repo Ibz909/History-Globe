@@ -14,6 +14,21 @@
 # * ai_drafted = true says that Claude drafted the text; the site says so too. Keep it after
 #   checking; remove it only if you have rewritten the text yourself.
 # * Wikipedia is a reference only: no text is copied from it (docs/METHODOLOGY.md).
+#
+# CORRECTING A DATE
+#   If Wikidata's date is wrong, add a date block to the event's entry (anywhere after `id`,
+#   `status` and `ai_drafted`, before its first [[events.summary]] line):
+#
+#     [events.date]
+#     start = "24 August 79"     # or "June 313", "202 BCE", "c. 202 BCE"
+#     end = "25 August 79"       # optional: only for events that last
+#     calendar = "julian"        # "julian" (Roman dates, and all before 1582) or "gregorian"
+#     note = "Most manuscripts of Pliny's letter give 24 August."
+#     cite = ["pliny: 6.16"]
+#
+#   The site then uses your date everywhere (map, timeline, lists) and says, next to the date,
+#   what Wikidata gives and why it differs, with your sources numbered like the text's. Month
+#   names are in English with a capital. Remove the block to go back to Wikidata's date.
 
 [sources.polybius-1]
 title = "Polybius, The Histories, vol. 1, trans. E. S. Shuckburgh"

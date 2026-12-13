@@ -586,3 +586,17 @@ the Phase 2 overlap at 500 and stops the two sides drifting apart.
   (migration 0004) and lists in the API. `ai_drafted` drives the label on the site.
 - **Display:** events without text show no Summary or "Why it matters" section (the placeholder
   boxes are gone). Citation numbers link straight to the source.
+
+## ADR-047 — Date corrections in the review file (2026-12-13)
+- **Decision:** an entry in `data/reviews/events.toml` may hold an `[events.date]` block (start,
+  optional end, calendar, note, cited sources) that replaces Wikidata's date. It lives in the
+  review file for the same reason as the text (ADR-046): the deploy rebuilds from the repository.
+- **Format:** dates are written as people write them ("24 August 79", "June 313", "c. 202 BCE");
+  the importer turns them into astronomical years with day, month or year precision and refuses
+  anything it can't read, a day that doesn't exist, an end before the start or a missing source.
+- **Effect:** the start and end columns hold the editor's date, so map, timeline, filters and
+  lists use it. `date_uncertain`, the Wikidata variants and earliest/latest are cleared, and
+  `date_correction` (JSONB, migration 0005) keeps the note, its citation numbers and the date it
+  replaced. The event views show "Wikidata gives …" with the note and sources next to the date.
+- **Not changed:** Wikidata itself. Fixing a date there as well is up to the owner.
+

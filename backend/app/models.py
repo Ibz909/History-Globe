@@ -88,6 +88,8 @@ class Event(Base):
     # [{title, url, licence, locator}] in order of first use
     citations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'"))
     ai_drafted: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    # Set when the review file changes the date: {note, cites, replaced_start, replaced_end}
+    date_correction: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
     start_year: Mapped[int] = mapped_column(Integer)
     start_month: Mapped[int | None] = mapped_column(SmallInteger)

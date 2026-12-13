@@ -1,5 +1,29 @@
 # Progress
 
+## Date corrections in the review file
+Branch `feat/date-corrections` (from `main`). Asked for 2026-12-13 ("add a way to correct dates in
+the review file").
+
+### Done
+- **Review file:** an optional `[events.date]` block (start, end, calendar, note, cite) replaces
+  Wikidata's date; how-to at the top of `data/reviews/events.toml` (ADR-047).
+- **Importer:** reads dates like "24 August 79" or "c. 202 BCE" into astronomical years and
+  refuses unreadable dates, impossible days, an end before the start and uncited corrections.
+- **Site:** the event page and explorer panel say what Wikidata gives and why the date differs,
+  with numbered sources; the corrected date is used on the map, timeline and lists.
+- Migration 0005 (`date_correction`).
+- No date has been changed: which of the four doubtful dates to correct is the owner's decision.
+
+### Validation
+- Typecheck and lint OK; Vitest 195/195; backend 68/68 (incl. migration up and down); pipeline
+  52/52; e2e + axe 46/46.
+- Browser, with a temporary Vesuvius date block (not committed): the event page and explorer panel
+  show the new date and "Wikidata gives 24 October 79 CE" with the note; no console errors.
+
+### Next step
+The owner decides on the four doubtful dates (Zama, Vesuvius, Edict of Milan, Lake Trasimene) and
+adds a date block where Wikidata is wrong.
+
 ## Event text and review, first batch ✅ approved 2026-12-12
 Branch `feat/event-reviews` (from `main`). Plan approved 2026-12-12 ("yes, build it"). Approved
 for the public preview 2026-12-12 ("Yes, PR and merge"); the 15 texts stay `pending_review`.
@@ -25,8 +49,8 @@ for the public preview 2026-12-12 ("Yes, PR and merge"); the 15 texts stay `pend
 
 ### Known issues
 - Dates the owner should check: Zama (exact day), Vesuvius (August or autumn), Edict of Milan
-  (February or June), Lake Trasimene (21 or 22 June). The review file can't change a date; that needs
-  a correction on Wikidata or a new override rule.
+  (February or June), Lake Trasimene (21 or 22 June). Date blocks in the review file can now
+  correct them (see above).
 
 ### Next step
 The owner checks the drafts one at a time in `data/reviews/events.toml` and sets `verified`.
