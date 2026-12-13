@@ -10,14 +10,17 @@
   are removed.
 * Collections (data/collections/collections.toml) are replaced on every run: the file is the
   source of truth, edited by the owner (intros, `verified`). Every event they name must exist.
-* Event reviews (data/reviews/events.toml) work the same way: the file decides each event's status
-  and written text on every run. An event without an entry has the seed's status and no text.
+* Event reviews (data/reviews/events.toml) work the same way: the file decides each event's status,
+  written text and, when the editor corrects it, date on every run. An event without an entry has
+  the seed's status and date and no text.
 """
 
 from __future__ import annotations
 
+import calendar
 import datetime as dt
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -193,10 +196,60 @@ class ReviewClaim(Strict):
     cite: list[str] = Field(min_length=1)  # "source-key" or "source-key: where to look"
 
 
+MONTHS = {name: i for i, name in enumerate(calendar.month_name) if name}
+DATE_TEXT = re.compile(
+    r"^(?P<approx>c\. )?(?:(?:(?P<day>\d{1,2}) )?(?P<month>[A-Z][a-z]+) )?"
+    r"(?P<year>[1-9]\d{0,4})(?P<era> BCE| CE)?$"
+)
+
+
+def parse_date(text: str, cal: str) -> SeedDate:
+    """A date as people write it ("24 August 79", "June 313", "c. 202 BCE") → astronomical year."""
+    m = DATE_TEXT.match(text)
+    if not m or (m["month"] and m["month"] not in MONTHS):
+        raise ValueError(
+            f"reviews: can't read the date {text!r}; write it like "
+            '"24 August 79", "June 313", "202 BCE" or "c. 202 BCE"'
+        )
+    year = int(m["year"])
+    if m["era"] == " BCE":
+        year = 1 - year  # 1 BCE = 0
+    month = MONTHS[m["month"]] if m["month"] else None
+    day = int(m["day"]) if m["day"] else None
+    # 29 February is allowed in any year: this only checks that the day can exist
+    longest = 29 if month == 2 else calendar.monthrange(2001, month or 1)[1]
+    if day is not None and not 1 <= day <= longest:
+        raise ValueError(f"reviews: {text!r} is not a real day")
+    precision = "day" if day else "month" if month else "year"
+    return SeedDate(
+        year=year,
+        month=month,
+        day=day,
+        precision=precision,
+        calendar=cal,  # type: ignore[arg-type]
+        approximate=bool(m["approx"]),
+    )
+
+
+def _order(d: SeedDate) -> tuple[int, int, int]:
+    return (d.year, d.month or 1, d.day or 1)
+
+
+class ReviewDate(Strict):
+    """The editor's date for an event, replacing Wikidata's."""
+
+    start: str
+    end: str | None = None
+    calendar: Literal["julian", "gregorian"]
+    note: str = Field(min_length=1, max_length=400)  # why it differs from Wikidata
+    cite: list[str] = Field(min_length=1)
+
+
 class EventReview(Strict):
     id: str = Field(pattern=r"^Q[1-9][0-9]*$")
     status: Literal["pending_review", "verified", "disputed", "rejected"]
     ai_drafted: bool = False
+    date: ReviewDate | None = None
     summary: list[ReviewClaim] = []
     significance: list[ReviewClaim] = []
 
@@ -211,6 +264,7 @@ NO_REVIEW: dict[str, Any] = {
     "significance": [],
     "citations": [],
     "ai_drafted": False,
+    "date_correction": None,
 }
 
 
@@ -224,8 +278,12 @@ def load_reviews(path: Path, event_ids: set[str]) -> dict[str, dict[str, Any]]:
             raise ValueError(f"reviews: {r.id} has two entries")
         if r.id not in event_ids:
             raise ValueError(f"reviews: {r.id} is not in the seed")
-        # distinct citations in order of first use; their position is the number readers see
-        cited = list(dict.fromkeys(x for c in r.summary + r.significance for x in c.cite))
+        # distinct citations in order of first use (the date is shown first); their position is
+        # the number readers see
+        date_cites = r.date.cite if r.date else []
+        cited = list(
+            dict.fromkeys([*date_cites, *(x for c in r.summary + r.significance for x in c.cite)])
+        )
         citations = []
         for cite in cited:
             key, _, locator = cite.partition(": ")
@@ -240,6 +298,17 @@ def load_reviews(path: Path, event_ids: set[str]) -> dict[str, dict[str, Any]]:
             "summary": _claims(r.summary, cited),
             "significance": _claims(r.significance, cited),
         }
+        if r.date:
+            start = parse_date(r.date.start, r.date.calendar)
+            end = parse_date(r.date.end, r.date.calendar) if r.date.end else None
+            if end is not None and _order(end) < _order(start):
+                raise ValueError(f"reviews: {r.id} ends before it starts")
+            out[r.id]["date"] = {
+                "start": start,
+                "end": end,
+                "note": r.date.note,
+                "cites": [cited.index(x) + 1 for x in r.date.cite],
+            }
     if unused := sorted(set(data.sources) - used):
         raise ValueError(f"reviews: sources never cited: {unused}")
     return out
@@ -347,6 +416,8 @@ def import_events(
 ) -> dict[str, int]:
     existing = {e.id: e for e in session.scalars(select(Event))}
     for s in seed.events:
+        review = dict(reviews.get(s.id, {}))
+        corrected = review.pop("date", None)
         search_text = " ".join(
             [s.title, *s.alt_names, s.description or "", *s.location_names]
         ).strip()
@@ -377,8 +448,24 @@ def import_events(
             "search_vector": func.to_tsvector("simple", search_text),
             "status": s.status,
             **NO_REVIEW,
-            **reviews.get(s.id, {}),
+            **review,
         }
+        if corrected:
+            # the editor's date replaces Wikidata's everywhere; the imported one is kept for display
+            fields |= {
+                **_date_fields("start", corrected["start"]),
+                **_date_fields("end", corrected["end"]),
+                "date_uncertain": False,
+                "date_variants": [],
+                "earliest": None,
+                "latest": None,
+                "date_correction": {
+                    "note": corrected["note"],
+                    "cites": corrected["cites"],
+                    "replaced_start": s.start.model_dump(),
+                    "replaced_end": s.end.model_dump() if s.end else None,
+                },
+            }
         event = existing.get(s.id)
         if event is None:
             event = Event(id=s.id, **fields)

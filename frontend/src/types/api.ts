@@ -58,6 +58,12 @@ export interface ApiEventDetail extends ApiEventSummary {
   significance: Claim[];
   citations: Citation[];
   ai_drafted: boolean;
+  date_correction: {
+    note: string;
+    cites: number[];
+    replaced_start: ApiDate;
+    replaced_end: ApiDate | null;
+  } | null;
   date_property: string;
   date_variants: ApiDate[];
   locations: ApiPoint[];

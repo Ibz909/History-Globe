@@ -56,6 +56,15 @@ class Citation(BaseModel):
     locator: str | None  # where to look, e.g. "3.83"
 
 
+class DateCorrection(BaseModel):
+    """Why the date differs from Wikidata's, and the imported date it replaced."""
+
+    note: str
+    cites: list[int]
+    replaced_start: DateOut
+    replaced_end: DateOut | None
+
+
 class ImageOut(BaseModel):
     """An image plus everything needed to credit it; shown with creator, licence and source."""
 
@@ -101,6 +110,7 @@ class EventDetail(EventSummary):
     significance: list[Claim]
     citations: list[Citation]
     ai_drafted: bool
+    date_correction: DateCorrection | None
     date_property: str
     date_variants: list[DateOut]
     earliest: DateOut | None

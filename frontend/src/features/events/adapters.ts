@@ -40,6 +40,12 @@ export function fromDetail(e: ApiEventDetail): HistoricalEvent {
     significance: e.significance,
     citations: e.citations,
     aiDrafted: e.ai_drafted,
+    dateCorrection: e.date_correction && {
+      note: e.date_correction.note,
+      cites: e.date_correction.cites,
+      replacedStart: e.date_correction.replaced_start,
+      replacedEnd: e.date_correction.replaced_end,
+    },
   };
 }
 

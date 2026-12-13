@@ -53,6 +53,14 @@ export interface Citation {
   locator: string | null;
 }
 
+/** The editor's reason for a date that differs from Wikidata's; `cites` as in Claim. */
+export interface DateCorrection {
+  note: string;
+  cites: number[];
+  replacedStart: HistoricalDate;
+  replacedEnd: HistoricalDate | null;
+}
+
 /** The SPEC §6 event fields the UI uses (adapted from API records in features/events/adapters). */
 export interface HistoricalEvent {
   id: string;
@@ -80,6 +88,8 @@ export interface HistoricalEvent {
   significance?: Claim[];
   citations?: Citation[];
   aiDrafted?: boolean;
+  /** Set when the editor changed the date (data/reviews/events.toml). */
+  dateCorrection?: DateCorrection | null;
   /** Licensed Wikimedia Commons image with its credit (Phase 8a). */
   image?: EventImage | null;
 }

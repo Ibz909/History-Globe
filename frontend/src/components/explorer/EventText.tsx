@@ -1,5 +1,6 @@
 import { BadgeCheck, ExternalLink, ShieldAlert } from 'lucide-react';
-import type { Citation, Claim, HistoricalEvent } from '../../types/event';
+import type { Citation, Claim, DateCorrection, HistoricalEvent } from '../../types/event';
+import { formatEventDate } from '../../utils/eventDates';
 
 const link = 'text-focus underline decoration-focus/40 underline-offset-2 hover:decoration-focus';
 
@@ -27,6 +28,28 @@ function reviewNote({ status, aiDrafted }: HistoricalEvent): string {
     : `${who} from the numbered sources. Not yet checked by the editor.`;
 }
 
+function Cites({ cites, citations }: { cites: number[]; citations: Citation[] }) {
+  return cites.map((n) => {
+    const source = citations[n - 1];
+    return (
+      source && (
+        <sup key={n} className="text-xs">
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener"
+            title={citationLabel(source)}
+            aria-label={`Source ${n}: ${citationLabel(source)} (opens in a new tab)`}
+            className={`${link} px-0.5`}
+          >
+            {n}
+          </a>
+        </sup>
+      )
+    );
+  });
+}
+
 function Claims({ claims, citations }: { claims: Claim[]; citations: Citation[] }) {
   return (
     <p className="leading-relaxed text-ink">
@@ -34,28 +57,27 @@ function Claims({ claims, citations }: { claims: Claim[]; citations: Citation[] 
         <span key={i}>
           {i > 0 && ' '}
           {claim.text}
-          {claim.cites.map((n) => {
-            const source = citations[n - 1];
-            return (
-              source && (
-                <sup key={n} className="text-xs">
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener"
-                    title={citationLabel(source)}
-                    aria-label={`Source ${n}: ${citationLabel(source)} (opens in a new tab)`}
-                    className={`${link} px-0.5`}
-                  >
-                    {n}
-                  </a>
-                </sup>
-              )
-            );
-          })}
+          <Cites cites={claim.cites} citations={citations} />
         </span>
       ))}
     </p>
+  );
+}
+
+/** Why the date shown differs from Wikidata's, with its sources (numbered with the text's). */
+export function DateCorrectionNote({
+  correction,
+  citations = [],
+}: {
+  correction: DateCorrection;
+  citations?: Citation[];
+}) {
+  return (
+    <>
+      Wikidata gives {formatEventDate(correction.replacedStart, correction.replacedEnd)}.{' '}
+      {correction.note}
+      <Cites cites={correction.cites} citations={citations} />
+    </>
   );
 }
 
@@ -68,7 +90,7 @@ export function EventText({
   heading?: 'h2' | 'h3';
 }) {
   const { summary = [], significance = [], citations = [] } = event;
-  if (summary.length === 0 && significance.length === 0) return null;
+  if (summary.length === 0 && significance.length === 0 && !event.dateCorrection) return null;
   const size = Heading === 'h2' ? 'text-2xl' : 'text-lg';
   const Icon = event.status === 'verified' ? BadgeCheck : ShieldAlert;
   return (

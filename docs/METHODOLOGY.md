@@ -104,5 +104,8 @@ How events get into TimeByGlobe, and what the data does and does not claim.
 - **Review:** drafts are `pending_review` and labelled "Drafted with AI … Not yet checked by the
   editor" on the site. Only the owner sets `verified`. `CHECK` comments in the file point out known
   doubts, such as a Wikidata date that no cited source supports.
+- **Date corrections:** when Wikidata's date is wrong, the entry's `[events.date]` block gives the
+  editor's date with a note and sources. The site then uses it everywhere and shows, next to it,
+  the date Wikidata gives and why it differs. Like the text, a correction is checked by the owner.
 - **Limits:** the 1911 Britannica and the older translations are dated, and Wikipedia is a tertiary
   source. The reviewer should prefer a current scholarly source where one is at hand.

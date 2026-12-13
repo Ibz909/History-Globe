@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { EventText } from '../src/components/explorer/EventText';
+import { DateCorrectionNote, EventText } from '../src/components/explorer/EventText';
 import type { HistoricalEvent } from '../src/types/event';
 
 const event: HistoricalEvent = {
@@ -61,5 +61,49 @@ describe('EventText', () => {
     rerender(<EventText event={{ ...event, status: 'verified' }} />);
     expect(screen.getByText(/Drafted with AI.*and checked by the editor/)).toBeInTheDocument();
     expect(screen.queryByText(/Not yet checked/)).toBeNull();
+  });
+
+  it('keeps the sources box when only the date was corrected', () => {
+    render(
+      <EventText
+        event={{
+          ...event,
+          summary: [],
+          dateCorrection: {
+            note: 'Why.',
+            cites: [1],
+            replacedStart: event.start,
+            replacedEnd: null,
+          },
+        }}
+      />,
+    );
+    expect(screen.queryByRole('heading', { name: 'Summary' })).toBeNull();
+    expect(screen.getByRole('list', { name: 'Sources for this text' })).toBeInTheDocument();
+  });
+});
+
+describe('DateCorrectionNote', () => {
+  it("names Wikidata's date and cites the editor's sources", () => {
+    render(
+      <p>
+        <DateCorrectionNote
+          correction={{
+            note: 'Most manuscripts give 24 August.',
+            cites: [2],
+            replacedStart: { ...event.start, year: 79, month: 10, day: 24, precision: 'day' },
+            replacedEnd: null,
+          }}
+          citations={event.citations}
+        />
+      </p>,
+    );
+    expect(
+      screen.getByText(/Wikidata gives 24 October 79 CE\. Most manuscripts give 24 August\./),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Source 2: Book B/ })).toHaveAttribute(
+      'href',
+      'https://example.org/b',
+    );
   });
 });
